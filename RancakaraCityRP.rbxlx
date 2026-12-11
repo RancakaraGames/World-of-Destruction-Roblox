@@ -106667,9 +106667,8 @@ for _, player in ipairs(Players:GetPlayers()) do task.spawn(setupPlayer, player)
 -- TrafficAndNPCAIService.script.luau
 -- Manages Rancakara City's living, chaotic traffic and pedestrian world:
 -- 1. Synchronized intersection traffic light cycling (Green -> Yellow -> Red) with orthogonal NS/EW phases.
--- 2. 36 Autonomous AI traffic vehicles (NYC Yellow Taxis, MTA City Buses, Delivery Vans, Fuel Tankers,
---    NYPD Patrols, and Sports Cars) welded with rigid C0/C1 Welds so they NEVER separate into planks!
--- 3. 48 Articulated NYC pedestrians with animated walking arm/leg swing cycles, chatter bubbles, and comical dodge leaps!
+-- 2. A capped fleet of 8 lightweight AI traffic vehicles, updated only near players.
+-- 3. A capped group of 10 lightweight pedestrians, updated only near players.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -106816,7 +106815,6 @@ local VEHICLE_TYPES = {
 	"YellowTaxi",
 	"SchoolBus",
 	"Ambulance",
-	"HolidayTruck",
 	"CityTransitBus",
 	"SportsCar",
 	"DeliveryVan",
