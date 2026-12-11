@@ -1,6 +1,6 @@
 --!strict
 -- TrafficAndNPCAIService.script.luau
--- Manages Leo City's living, chaotic New York traffic and pedestrian world:
+-- Manages Rancakara City's living, chaotic traffic and pedestrian world:
 -- 1. Synchronized intersection traffic light cycling (Green -> Yellow -> Red) with orthogonal NS/EW phases.
 -- 2. 36 Autonomous AI traffic vehicles (NYC Yellow Taxis, MTA City Buses, Delivery Vans, Fuel Tankers,
 --    NYPD Patrols, and Sports Cars) welded with rigid C0/C1 Welds so they NEVER separate into planks!
