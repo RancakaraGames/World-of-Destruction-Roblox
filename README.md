@@ -2,40 +2,42 @@
 
 A mobile-first Roblox open-world city roleplay project maintained by **RancakaraGames**.
 
-The project is being cleaned up and converted from its original arcade/destruction-oriented foundation into a city RP experience. The intended core is a walkable city with drivable vehicles, traffic and pedestrians, player data/economy, vehicle ownership and garage, and roleplay activities such as taxi, police, and ambulance work.
+## Current direction
+
+The old arcade/destruction experience is being retired. The active game loop is a direct-entry city RP experience: spawn in the city, walk or drive, choose a role, complete jobs, earn cash, and use vehicles and city services.
 
 ## Open the place
 
-Open `RancakaraCityRP.rbxlx` in Roblox Studio or a compatible Roblox place editor.
+Open `RancakaraCityRP.rbxlx` in Roblox Studio on a computer. The file is Roblox XML place format; it is not intended to be read as a text document.
 
-## Source layout
+## Active gameplay
 
-The Luau source is mapped by `default.project.json`:
+- Direct city entry: the old home lobby, play card, and lobby camera are removed.
+- Roleplay roles and jobs: Citizen, Taxi Driver, Police Officer, Paramedic, and Delivery Driver.
+- Player vehicles, garage/shop, avatar customization, mobile driving controls, on-foot controls, camera, and city HUD.
+- Taxi and paramedic shift characters are lightweight static visuals created only while a shift is active.
+- Player data and cash economy remain active for roleplay job payouts and vehicle purchases.
 
-- `src/ReplicatedStorage/Shared`: shared configuration, vehicle catalog, and remotes
-- `src/ServerScriptService`: city generation, vehicles, traffic/NPCs, player data, police, and gameplay services
-- `src/StarterPlayer/StarterPlayerScripts`: driving, camera, touch, and on-foot controllers
-- `src/StarterGui`: menus, HUD, garage, character, and player interfaces
+## Retired systems
 
-## Roleplay cleanup
+- Old home lobby and lobby camera.
+- Arcade landmark mission beacons, floating smash arrows, and smash-tier tutorial UI.
+- Vehicle smash sweeps, destructible prop simulation, explosion/debris effects, and stunt smash client effects.
+- Timed chaos missions, seasonal/event crowds, holiday decorations, and concert-stage content. World generation includes a cleanup pass for seasonal/event-only instances.
+- No event crowd spawns; no harbor boat AI.
 
-- Seasonal/live-event decorations, Christmas content, and concert markers have been removed from the city map and mission landmark definitions.
-- The playtime gift and rebirth feature has been removed because it is not part of the core RP loop.
-- Added a mobile-friendly role panel with Citizen, Taxi Driver, Police Officer, Paramedic, and Delivery Driver roles.
-- Added server-validated route jobs with destination checks and cash payouts for taxi, police patrol, paramedic, and delivery shifts.
-- Reworked the home screen, HUD, city map labels, and garage language toward RP; arcade jackpot/combo/launch panels are hidden.
-- Vehicles, traffic, pedestrians, police response, player data, garage, and mobile driving controls remain part of the project.
-- Timed live-chaos missions and the old five-act arcade campaign are disabled. Legacy destruction and combo server systems are still present because other systems reference their events; they are not yet fully removed. Their dependencies need a safe final audit before deletion.
-- Taxi and paramedic shifts spawn one lightweight visual passenger/patient only while the relevant job is active. Taxi pickup requires the player to be seated in their own vehicle; the passenger visual is then welded to the vehicle chassis for the ride and removed when the shift ends. The passenger is a visual rig, not a Humanoid-driven NPC. The paramedic patient remains a static interaction character; patient loading/transport is not implemented.
+## Mobile performance profile
 
-## Mobile performance
+- Ambient AI: 4 traffic vehicles, 0 boats, 4 pedestrians.
+- AI movement is updated at 5 Hz and remains distance-gated around nearby players.
+- Decorative parked city vehicles are capped at 3; each player still receives their own vehicle.
+- Workspace streaming remains enabled (64-stud minimum, 256-stud target radius).
+- The project avoids the old client-side collision sweep, destructible debris, and explosion VFX loops.
 
-Roblox instance streaming is enabled. Generated city shadows, light ranges, sign resolution, and particle counts have been reduced. The current ambient population is capped at 8 traffic vehicles, 2 harbor boats, and 10 pedestrians; AI movement updates at 10 Hz and pauses outside nearby-player activation ranges. Seasonal traffic/event crowds are disabled. Actual Android frame rate still needs to be verified in the game client.
+## Validation boundary
+
+GitHub Actions builds the place file from the Luau source and runs syntax/integration checks. This does not replace a Roblox Studio server/client play test or a real Android FPS and control test. Those still need to be performed in Roblox Studio and the Roblox client.
 
 ## Upstream attribution
 
 This repository is a fork of [Bigliassi/World-of-Destruction-Roblox](https://github.com/Bigliassi/World-of-Destruction-Roblox). Upstream provenance is retained. The upstream repository currently declares no license file, so third-party code and assets must be checked for reuse and redistribution rights.
-
----
-
-Maintained by **RancakaraGames**.
