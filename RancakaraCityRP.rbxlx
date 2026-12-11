@@ -107352,6 +107352,8 @@ local function spawnBillboard(pos: Vector3, yawDeg: number, slogan: string, acce
 end
 
 local function spawnJackpotCrate(pos: Vector3)
+	-- Seasonal/event decoration retired; do not generate these parts.
+	return
 	local m = Instance.new("Model")
 	m.Name = "JackpotCrate"
 
@@ -107520,10 +107522,10 @@ end
 
 local function spawnSnowyChristmasTree(pos: Vector3)
 	local m = Instance.new("Model")
-	m.Name = "SnowyChristmasTree"
+	m.Name = "CityTree"
 
 	local pineColor = Color3.fromRGB(26, 86, 48)
-	local snowColor = Color3.fromRGB(238, 244, 252)
+	local snowColor = pineColor
 	local trunk = makePart(m, "Trunk", Vector3.new(1.8, 5.2, 1.8), CFrame.new(pos + Vector3.new(0, 2.6, 0)), Color3.fromRGB(104, 68, 42), Enum.Material.Wood, true)
 	trunk.Shape = Enum.PartType.Cylinder
 	trunk.CFrame = CFrame.new(pos + Vector3.new(0, 2.6, 0)) * CFrame.Angles(0, 0, math.rad(90))
@@ -107552,7 +107554,7 @@ local function spawnSnowyChristmasTree(pos: Vector3)
 			false
 		)
 
-		for a = 0, 3 do
+		for a = 0, -1 do
 			local angle = math.rad(a * 90 + idx * 30)
 			local radius = t.r * 0.72
 			local ornPos = pos + Vector3.new(math.cos(angle) * radius, t.y - t.h * 0.22, math.sin(angle) * radius)
@@ -107574,6 +107576,8 @@ end
 local spawnPalmTree = spawnSnowyChristmasTree
 
 local function spawnSnowman(pos: Vector3, yawDeg: number?)
+	-- Seasonal/event decoration retired; do not generate these parts.
+	return
 	local m = Instance.new("Model")
 	m.Name = "HolidaySnowman"
 	local rot = CFrame.new(pos) * CFrame.Angles(0, math.rad(yawDeg or 0), 0)
@@ -107601,6 +107605,8 @@ local function spawnSnowman(pos: Vector3, yawDeg: number?)
 end
 
 local function buildGiantChristmasTree(pos: Vector3, totalHeight: number, name: string)
+	-- Seasonal/event decoration retired; do not generate these parts.
+	return
 	local m = Instance.new("Model")
 	m.Name = name
 	local pineColor = Color3.fromRGB(24, 82, 46)
@@ -108330,6 +108336,8 @@ end
 
 -- 1. Holiday Market Chalet & Golden Prometheus Monument for Rockefeller Christmas Party
 local function buildHolidayChalet(pos: Vector3, yawDeg: number, boothTitle: string)
+	-- Seasonal/event decoration retired; do not generate these parts.
+	return
 	local m = Instance.new("Model")
 	m.Name = "HolidayMarketChalet"
 	local rot = CFrame.new(pos) * CFrame.Angles(0, math.rad(yawDeg), 0)
