@@ -25,7 +25,7 @@ The Luau source is mapped by `default.project.json`:
 - Added server-validated route jobs with destination checks and cash payouts for taxi, police patrol, paramedic, and delivery shifts.
 - Reworked the home screen, HUD, city map labels, and garage language toward RP; arcade jackpot/combo/launch panels are hidden.
 - Vehicles, traffic, pedestrians, police response, player data, garage, and mobile driving controls remain part of the project.
-- Legacy destruction and combo server systems are still present because other systems reference their events; they are not yet fully removed. Their dependencies need a safe final audit before deletion.
+- Timed live-chaos missions and the old five-act arcade campaign are disabled. Legacy destruction and combo server systems are still present because other systems reference their events; they are not yet fully removed. Their dependencies need a safe final audit before deletion.
 - Taxi routes currently use waypoint check-ins; passenger NPC pickup/drop-off and full ambulance patient interactions are not implemented yet.
 
 ## Mobile performance
