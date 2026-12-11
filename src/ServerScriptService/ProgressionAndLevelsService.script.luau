@@ -1,7 +1,7 @@
 --!strict
 --[[
 	ProgressionAndLevelsService.script.luau
-	World of Destruction (Roblox) — Version 1.0
+	Rancakara City RP (Roblox) — Version 1.0
 	
 	Full 50-Level Player Progression System:
 	- Configures `Level` on `leaderstats` and Player Attributes (`Level`, `XP`,
@@ -96,7 +96,7 @@ local RANK_TIERS: { RankTier } = {
 		MinLevel = 1,
 		Title = "Street Rookie",
 		BadgeColor = Color3.fromRGB(210, 220, 235),
-		MilestoneRewardNote = "Welcome to Leo City!",
+		MilestoneRewardNote = "Welcome to Rancakara City!",
 	},
 }
 
