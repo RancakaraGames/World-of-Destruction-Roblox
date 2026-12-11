@@ -1045,7 +1045,7 @@ local function onPlayerAdded(player: Player)
 				spawnCF = CFrame.lookAt(spawnPos, spawnPos + flatLook)
 			end
 			-- Auto-seat the player in their vehicle on spawn so pressing [W] immediately drives!
-			local veh = SpawnPlayerVehicle(player, nil, spawnCF, true)
+			local veh = SpawnPlayerVehicle(player, nil, spawnCF, false)
 			if veh then
 				setModelNetworkOwner(veh, player)
 			end
