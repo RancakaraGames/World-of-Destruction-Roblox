@@ -32,6 +32,9 @@ jobs:
       - name: Build Roblox place from Luau source
         run: python tools/build_rbxlx.py
 
+      - name: Run Luau and integration checks
+        run: python tools/verify_v1.py
+
       - name: Commit rebuilt place
         run: |
           if git diff --quiet -- RancakaraCityRP.rbxlx; then
