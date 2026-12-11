@@ -118071,7 +118071,7 @@ local function runCameraAntiOcclusionPass(camPos: Vector3, vehicleRoot: BasePart
 			if (child.Position - camPos).Magnitude <= 9.0 then
 				markPartOccluded(child)
 			end
-		elseif child:IsA("Model") and child ~= char and child ~= vehicleModel and child.Name ~= "LeoCity" then
+		elseif child:IsA("Model") and child ~= char and child ~= vehicleModel and child.Name ~= "RancakaraCity" then
 			local primary = child.PrimaryPart or child:FindFirstChildWhichIsA("BasePart")
 			if primary and (primary.Position - camPos).Magnitude <= 32.0 then
 				checkContainerPartsWithin9Studs(child)
