@@ -37,8 +37,8 @@
 			<Item class="Clouds" referent="RBX0000117B">
 				<Properties>
 					<string name="Name">Clouds</string>
-					<float name="Cover">0.65</float>
-					<float name="Density">0.72</float>
+					<float name="Cover">0.35</float>
+					<float name="Density">0.40</float>
 					<Color3 name="Color"><R>0.5804</R><G>0.6235</G><B>0.7059</B></Color3>
 					<bool name="Enabled">true</bool>
 				</Properties>
@@ -90333,8 +90333,8 @@
 		<Item class="BloomEffect" referent="RBX0000117F">
 			<Properties>
 				<string name="Name">Bloom</string>
-				<bool name="Enabled">true</bool>
-				<float name="Intensity">0.52</float>
+				<bool name="Enabled">false</bool>
+				<float name="Intensity">0.20</float>
 				<float name="Size">24</float>
 				<float name="Threshold">1.15</float>
 			</Properties>
