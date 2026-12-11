@@ -1,7 +1,7 @@
 --!strict
 --[[
 	MissionService.script.luau
-	World of Destruction (Roblox)
+	Rancakara City RP (Roblox)
 
 	Main & Side Missions Engine across all Manhattan Landmarks:
 	- Creates ReplicatedStorage.Remotes:
