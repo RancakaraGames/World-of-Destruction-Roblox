@@ -1,40 +1,39 @@
-# Rancakara City RP — Android Performance Baseline
+# Rancakara City RP — Mobile Performance Baseline
 
-This is the current conservative population profile for mid-range Android devices.
+Conservative baseline for mid-range Android devices.
 
 ## Applied in source
 
-File: `src/ServerScriptService/TrafficAndNPCAIService.script.luau`
-
-| System | Current cap | Update behavior |
+| System | Current cap | Behavior |
 |---|---:|---|
-| Ambient AI traffic cars | 8 | Sleeps when no player is within 220 studs |
-| Harbor boats | 2 | Animates when a player is within 300 studs |
-| Pedestrians | 10 | Sleeps when no player is within 140 studs |
-| Event crowd/dancers | 0 | Disabled |
-| AI transforms | 10 Hz | Accumulator limits transform work to 10 updates per second |
+| Ambient traffic vehicles | 4 | AI updates at 5 Hz and only near players |
+| Harbor boats | 0 | Disabled |
+| Pedestrians | 4 | AI updates at 5 Hz and only near players |
+| Event crowds / dancers | 0 | Disabled |
+| Decorative parked vehicles | 3 | Static city display vehicles only |
+| Player-owned vehicles | 1 per player | Replaced/cleaned up when the player summons another |
 
-Seasonal HolidayTruck traffic has been removed from the active spawn roster. Other legacy code paths are retained only where removing them without a dependency audit could break shared systems.
+## Retired high-cost systems
 
-## Engine-level settings
+- Client bumper overlap sweeps and smash effects are disabled.
+- Server destructible-prop and explosion simulation is disabled.
+- Arcade mission beacons, floating waypoints, home lobby, and old smash tutorial overlays are removed.
+- Seasonal/event crowds and boats are disabled.
 
-The place configuration enables Workspace streaming with a 64-stud minimum radius and 256-stud target radius. This helps limit how much of the city is replicated to clients, but does not replace profiling.
+## Engine settings
+
+Workspace streaming remains enabled with a 64-stud minimum radius and 256-stud target radius. This limits replicated world content but does not guarantee a specific FPS.
 
 ## Not claimed as verified
 
-- No Android FPS target is guaranteed by these source limits.
-- Vehicle physics, camera feel, touch steering, and thermal behavior need a real device test.
-- Roblox Studio server/client Output must be checked during a complete job and vehicle session.
+- No Android FPS target is guaranteed by source limits alone.
+- Vehicle physics, camera feel, touch controls, heat, and network behavior still require a real device test.
+- GitHub Actions checks source structure and rebuilds the place; it does not run Roblox Studio gameplay.
 
-## Recommended test procedure
+## Recommended validation
 
-1. Use a mid-range Android device and the same network conditions for repeatable tests.
-2. Start in the city and drive for at least 5 minutes through traffic-heavy areas.
-3. Test camera movement while steering, braking, and entering/exiting a vehicle.
-4. Start a taxi shift and a paramedic shift to test temporary characters and vehicle attachments.
-5. Watch for frame drops, delayed controls, overheating, stuck NPCs, and replication spikes.
-6. If performance degrades, reduce visual effects and distant replication before reducing the core driving controls.
-
-## Build note
-
-Source files are mapped through `default.project.json`. GitHub Actions rebuilds `RancakaraCityRP.rbxlx` from source and runs `tools/verify_v1.py` on relevant source changes. Always test the latest generated place file.
+1. Open the generated place in Roblox Studio on a computer.
+2. Run a local server with at least one client.
+3. Confirm direct city spawn, on-foot movement, vehicle summon/drive, role selection, and one full taxi/delivery job.
+4. Check Studio Output for script errors.
+5. Test for at least five minutes on a mid-range Android device and record FPS, heat, and input delay.
