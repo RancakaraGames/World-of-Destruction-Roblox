@@ -102731,14 +102731,13 @@ for _, player in ipairs(Players:GetPlayers()) do task.spawn(setupPlayer, player)
 				<ProtectedString name="Source"><![CDATA[--!strict
 -- TrafficAndNPCAIService.script.luau
 -- Manages Rancakara City's living, chaotic traffic and pedestrian world:
--- 1. Synchronized intersection traffic light cycling (Green -> Yellow -> Red) with orthogonal NS/EW phases.
--- 2. A capped fleet of 8 lightweight AI traffic vehicles, updated only near players.
--- 3. A capped group of 10 lightweight pedestrians, updated only near players.
+-- 1. Synchronized intersection traffic light cycling (Green -> Yellow -> Red).
+-- 2. Four lightweight AI traffic vehicles, updated only near players.
+-- 3. Four lightweight pedestrians, updated only near players; no event crowds.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
-local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
 --------------------------------------------------------------------------------
@@ -102770,10 +102769,6 @@ HarborBoatsFolder.Parent = AIFolder
 local PedestriansFolder = Instance.new("Folder")
 PedestriansFolder.Name = "AIPedestrians"
 PedestriansFolder.Parent = AIFolder
-
-local PartyCrowdsFolder = Instance.new("Folder")
-PartyCrowdsFolder.Name = "AIPartyCrowds"
-PartyCrowdsFolder.Parent = AIFolder
 
 local roadCoords: { number } = { 0 }
 for i = -GRID_RADIUS - 1, GRID_RADIUS do
@@ -103654,98 +103649,6 @@ local function spawnPedestrians(count: number)
 end
 
 --------------------------------------------------------------------------------
--- 4. 24 LIVE EVENT CROWDS (CONCERT DANCERS & CHRISTMAS PARTYGOERS WAVING NEON GLOWSTICKS)
---------------------------------------------------------------------------------
-type AIPartyDancer = {
-	root: BasePart,
-	leftArmWeld: Weld,
-	rightArmWeld: Weld,
-	basePos: Vector3,
-	lookAtPos: Vector3,
-	phase: number,
-}
-
-local aiPartyDancers: { AIPartyDancer } = {}
-
-local function spawnEventPartyCrowds(count: number)
-	local glowColors = {
-		Color3.fromRGB(255, 65, 220),
-		Color3.fromRGB(55, 235, 255),
-		Color3.fromRGB(95, 255, 115),
-		Color3.fromRGB(255, 220, 45),
-	}
-	for i = 1, count do
-		local isConcert = (i <= math.floor(count * 0.5))
-		local center = if isConcert then Vector3.new(0, 0, -180) else Vector3.new(-46, 0, 18)
-		local angle = ((i - 1) / math.max(1, count * 0.5)) * math.pi * 2
-		local radius = if isConcert then 22.0 + (i % 3) * 4.0 else 18.0 + (i % 3) * 3.5
-		local basePos = Vector3.new(center.X + math.cos(angle) * radius, 3.3, center.Z + math.sin(angle) * radius)
-
-		local m = Instance.new("Model")
-		m.Name = if isConcert then ("ConcertDancer_" .. tostring(i)) else ("ChristmasPartygoer_" .. tostring(i))
-		local jacketCol = glowColors[((i - 1) % #glowColors) + 1]
-		local skin = SKIN_TONES[((i - 1) % #SKIN_TONES) + 1]
-
-		local root = Instance.new("Part")
-		root.Name = "Torso"
-		root.Size = Vector3.new(1.65, 2.0, 0.9)
-		root.CFrame = CFrame.lookAt(basePos, Vector3.new(center.X, 3.3, center.Z))
-		root.Color = jacketCol
-		root.Material = Enum.Material.Fabric
-		root.Anchored = true
-		root.CanCollide = false
-		root.Parent = m
-		m.PrimaryPart = root
-
-		makeWeldedPedLimb(m, root, "Head", Vector3.new(1.18, 1.18, 1.18), CFrame.new(0, 1.68, 0), skin, Enum.Material.SmoothPlastic, Enum.PartType.Ball)
-		local lArm, lArmWeld = makeWeldedPedLimb(m, root, "LeftArm", Vector3.new(0.55, 1.8, 0.55), CFrame.new(-1.12, 0.4, 0), jacketCol, Enum.Material.Fabric, nil)
-		local rArm, rArmWeld = makeWeldedPedLimb(m, root, "RightArm", Vector3.new(0.55, 1.8, 0.55), CFrame.new(1.12, 0.4, 0), jacketCol, Enum.Material.Fabric, nil)
-		makeWeldedPedLimb(m, root, "LeftLeg", Vector3.new(0.68, 1.9, 0.68), CFrame.new(-0.42, -1.95, 0), Color3.fromRGB(32, 38, 52), Enum.Material.Fabric, nil)
-		makeWeldedPedLimb(m, root, "RightLeg", Vector3.new(0.68, 1.9, 0.68), CFrame.new(0.42, -1.95, 0), Color3.fromRGB(32, 38, 52), Enum.Material.Fabric, nil)
-
-		-- Glowing Neon Concert Glowsticks in both hands
-		local stickCol = glowColors[(i % #glowColors) + 1]
-		makeWeldedPedLimb(m, lArm, "NeonGlowStickL", Vector3.new(0.22, 1.35, 0.22), CFrame.new(0, 1.1, 0), stickCol, Enum.Material.Neon, nil)
-		makeWeldedPedLimb(m, rArm, "NeonGlowStickR", Vector3.new(0.22, 1.35, 0.22), CFrame.new(0, 1.1, 0), stickCol, Enum.Material.Neon, nil)
-
-		m.Parent = PartyCrowdsFolder
-		table.insert(aiPartyDancers, {
-			root = root,
-			leftArmWeld = lArmWeld,
-			rightArmWeld = rArmWeld,
-			basePos = basePos,
-			lookAtPos = Vector3.new(center.X, 3.3, center.Z),
-			phase = i * 0.75,
-		})
-	end
-end
-
---------------------------------------------------------------------------------
--- CHAOS / DESTRUCTION PANIC HOOK
---------------------------------------------------------------------------------
-local ServerEvents = ServerStorage:FindFirstChild("ServerEvents")
-local DestructionBindable = ServerEvents and ServerEvents:FindFirstChild("DestructionOccurred") :: BindableEvent?
-if DestructionBindable then
-	DestructionBindable.Event:Connect(function(payload: { [string]: any })
-		local pos: Vector3? = payload and payload.position
-		if not pos then
-			return
-		end
-		for _, car in ipairs(aiCars) do
-			if not car.smashed and (car.primary.Position - pos).Magnitude < 95 then
-				car.panicTimer = 8.0
-				car.swerveAngle = (math.random() - 0.5) * 0.35
-			end
-		end
-		for _, ped in ipairs(aiPeds) do
-			if (ped.root.Position - pos).Magnitude < 75 then
-				triggerPedestrianDodge(ped, pos)
-			end
-		end
-	end)
-end
-
---------------------------------------------------------------------------------
 -- MAIN HEARTBEAT AI UPDATE LOOP
 --------------------------------------------------------------------------------
 -- Mobile-friendly population: keep the city active without overwhelming mid-range phones.
@@ -103753,7 +103656,6 @@ end
 spawnTrafficCars(4)
 spawnHarborBoats(0)
 spawnPedestrians(4)
-spawnEventPartyCrowds(0)
 
 -- NPC and traffic transforms do not need to be recalculated every rendered frame.
 -- A conservative 5 Hz server update reduces script and replication pressure on mobile.
@@ -103937,24 +103839,10 @@ RunService.Heartbeat:Connect(function(dt: number)
 		ped.root.CFrame = CFrame.new(basePos + ped.leapOffset) * CFrame.Angles(0, yaw, 0)
 	end
 
-	-- Event dancers only animate when visible to a nearby player.
-	for _, dancer in ipairs(aiPartyDancers) do
-		if not isNearAnyPlayer(dancer.root.Position, 300) then
-			continue
-		end
-		dancer.phase += clampedDt * 6.5
-		local bounce = math.abs(math.sin(dancer.phase)) * 0.55
-		local wave = math.sin(dancer.phase * 1.4) * math.rad(38)
-		dancer.leftArmWeld.C0 = CFrame.new(-1.12, 0.55, 0) * CFrame.Angles(math.rad(145) + wave, 0, math.rad(-18))
-		dancer.rightArmWeld.C0 = CFrame.new(1.12, 0.55, 0) * CFrame.Angles(math.rad(145) - wave, 0, math.rad(18))
-		dancer.root.CFrame = CFrame.lookAt(
-			dancer.basePos + Vector3.new(0, bounce, 0),
-			Vector3.new(dancer.lookAtPos.X, dancer.basePos.Y + bounce, dancer.lookAtPos.Z)
-		)
-	end
+
 end)
 
-print("[TrafficAndNPCAIService] Mobile profile active: distance-based AI sleep (cars 220, pedestrians 140, boats 300 studs), 8 vehicles, 2 boats, 10 pedestrians; AI updates at 10 Hz.")
+print("[TrafficAndNPCAIService] Mobile RP profile active: 4 traffic vehicles, 4 pedestrians, no boats or event crowds; 5 Hz distance-gated AI.")
 ]]></ProtectedString>
 			</Properties>
 		</Item>
