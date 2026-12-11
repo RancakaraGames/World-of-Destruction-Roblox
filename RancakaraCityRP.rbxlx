@@ -105078,42 +105078,6 @@ local function spawnBillboard(pos: Vector3, yawDeg: number, slogan: string, acce
 	tagDestructible(m, "Billboard", 85, 50, 12, false)
 end
 
-local function spawnJackpotCrate(pos: Vector3)
-	-- Seasonal/event decoration retired; do not generate these parts.
-	return
-	local m = Instance.new("Model")
-	m.Name = "JackpotCrate"
-
-	-- Festive Holiday Gift Stack (crimson, emerald, and royal-gold wrapped present boxes with metallic ribbon bands — never blinding neon yellow!)
-	local core = makePart(m, "CrimsonGiftBox", Vector3.new(3.6, 2.8, 3.6), CFrame.new(pos + Vector3.new(0, 1.4, 0)), Color3.fromRGB(186, 32, 38), Enum.Material.SmoothPlastic, true)
-	local bandX = makePart(m, "GoldRibbonX", Vector3.new(3.75, 2.86, 0.55), CFrame.new(pos + Vector3.new(0, 1.4, 0)), Color3.fromRGB(214, 172, 68), Enum.Material.Metal, false)
-	bandX.CanCollide = false
-	local bandZ = makePart(m, "GoldRibbonZ", Vector3.new(0.55, 2.86, 3.75), CFrame.new(pos + Vector3.new(0, 1.4, 0)), Color3.fromRGB(214, 172, 68), Enum.Material.Metal, false)
-	bandZ.CanCollide = false
-
-	local topBoxCF = CFrame.new(pos + Vector3.new(-0.2, 3.8, 0.15)) * CFrame.Angles(0, math.rad(18), 0)
-	local topBox = makePart(m, "EmeraldGiftBox", Vector3.new(2.5, 2.0, 2.5), topBoxCF, Color3.fromRGB(28, 118, 64), Enum.Material.SmoothPlastic, false)
-	topBox.CanCollide = false
-	local topRibbon = makePart(m, "TopGoldRibbon", Vector3.new(2.62, 2.06, 0.45), topBoxCF, Color3.fromRGB(224, 182, 76), Enum.Material.Metal, false)
-	topRibbon.CanCollide = false
-	local bowLoop = makePart(m, "HolidayGoldBow", Vector3.new(1.1, 0.45, 1.1), topBoxCF * CFrame.new(0, 1.15, 0), Color3.fromRGB(224, 182, 76), Enum.Material.Metal, false)
-	bowLoop.CanCollide = false
-
-	local sideBoxCF = CFrame.new(pos + Vector3.new(1.85, 0.95, -1.1)) * CFrame.Angles(0, math.rad(-14), 0)
-	local sideBox = makePart(m, "GoldWrappedGiftBox", Vector3.new(2.0, 1.9, 2.0), sideBoxCF, Color3.fromRGB(198, 154, 56), Enum.Material.Metal, false)
-	sideBox.CanCollide = false
-	local sideRibbon = makePart(m, "CrimsonRibbon", Vector3.new(2.1, 1.96, 0.4), sideBoxCF, Color3.fromRGB(186, 32, 38), Enum.Material.SmoothPlastic, false)
-	sideRibbon.CanCollide = false
-
-	addSurfaceSign(core, "HOLIDAY GIFT", Color3.fromRGB(248, 232, 185), Enum.NormalId.Front)
-	addSurfaceSign(core, "HOLIDAY GIFT", Color3.fromRGB(248, 232, 185), Enum.NormalId.Back)
-
-	weldChildrenToPrimary(m, core)
-	m:SetAttribute("IsJackpotCrate", true)
-	m.Parent = PropsFolder
-	tagDestructible(m, "JackpotCrate", 250, 180, 5, false)
-end
-
 local function spawnSteamingManhole(pos: Vector3)
 	local cover = makePart(
 		RoadsFolder,
@@ -105184,69 +105148,6 @@ local function spawnGasPump(pos: Vector3, yawDeg: number)
 end
 
 -- Helper: Builds a tapered 8-sided conical pine tier out of 4 pairs of back-to-back WedgeParts (0, 45, 90, 135 deg)
-local function addConicalPineFoliageTier(
-	parent: Instance,
-	tierPrefix: string,
-	centerPos: Vector3,
-	radius: number,
-	tierHeight: number,
-	pineColor: Color3,
-	snowColor: Color3,
-	anchored: boolean
-)
-	local boughThick = math.max(1.2, radius * 0.62)
-	for a = 0, 3 do
-		local yawRad = math.rad(a * 45)
-		local baseRot = CFrame.new(centerPos) * CFrame.Angles(0, yawRad, 0)
-
-		-- Pair of back-to-back WedgeParts sloping down-and-outward to form a true tapered pine cone!
-		local wFront = makeWedge(
-			parent,
-			tierPrefix .. "_ConeWedgeA_" .. tostring(a),
-			Vector3.new(boughThick, tierHeight, radius),
-			baseRot * CFrame.new(0, 0, -radius * 0.5) * CFrame.Angles(0, math.rad(180), 0),
-			pineColor,
-			Enum.Material.Grass
-		)
-		wFront.Anchored = anchored
-
-		local wBack = makeWedge(
-			parent,
-			tierPrefix .. "_ConeWedgeB_" .. tostring(a),
-			Vector3.new(boughThick, tierHeight, radius),
-			baseRot * CFrame.new(0, 0, radius * 0.5),
-			pineColor,
-			Enum.Material.Grass
-		)
-		wBack.Anchored = anchored
-
-		-- Conical snow-frosted bough tips sloping down along the upper surface
-		local snowH = math.max(0.45, tierHeight * 0.28)
-		local snowR = radius * 0.92
-		local sFront = makeWedge(
-			parent,
-			tierPrefix .. "_SnowConeA_" .. tostring(a),
-			Vector3.new(boughThick * 0.88, snowH, snowR),
-			baseRot * CFrame.new(0, tierHeight * 0.36, -snowR * 0.5) * CFrame.Angles(0, math.rad(180), 0),
-			snowColor,
-			Enum.Material.Concrete
-		)
-		sFront.Anchored = anchored
-		sFront.CanCollide = false
-
-		local sBack = makeWedge(
-			parent,
-			tierPrefix .. "_SnowConeB_" .. tostring(a),
-			Vector3.new(boughThick * 0.88, snowH, snowR),
-			baseRot * CFrame.new(0, tierHeight * 0.36, snowR * 0.5),
-			snowColor,
-			Enum.Material.Snow
-		)
-		sBack.Anchored = anchored
-		sBack.CanCollide = false
-	end
-end
-
 local function spawnCityTree(pos: Vector3)
 	-- Four-part decorative tree: no seasonal lights, snow caps, physics, or destructible metadata.
 	local model = Instance.new("Model")
@@ -105264,106 +105165,6 @@ local function spawnCityTree(pos: Vector3)
 	end
 	model.PrimaryPart = trunk
 	model.Parent = PropsFolder
-end
-
-local function spawnSnowman(pos: Vector3, yawDeg: number?)
-	-- Seasonal/event decoration retired; do not generate these parts.
-	return
-	local m = Instance.new("Model")
-	m.Name = "HolidaySnowman"
-	local rot = CFrame.new(pos) * CFrame.Angles(0, math.rad(yawDeg or 0), 0)
-	local snowCol = Color3.fromRGB(240, 246, 254)
-
-	local baseBall = makePart(m, "SnowBase", Vector3.new(3.4, 3.4, 3.4), rot * CFrame.new(0, 1.7, 0), snowCol, Enum.Material.Snow, true)
-	baseBall.Shape = Enum.PartType.Ball
-	local midBall = makePart(m, "SnowTorso", Vector3.new(2.5, 2.5, 2.5), rot * CFrame.new(0, 4.2, 0), snowCol, Enum.Material.Snow, false)
-	midBall.Shape = Enum.PartType.Ball
-	local headBall = makePart(m, "SnowHead", Vector3.new(1.8, 1.8, 1.8), rot * CFrame.new(0, 6.0, 0), snowCol, Enum.Material.Snow, false)
-	headBall.Shape = Enum.PartType.Ball
-
-	local scarf = makePart(m, "HolidayScarf", Vector3.new(2.0, 0.45, 2.0), rot * CFrame.new(0, 5.2, 0), Color3.fromRGB(196, 34, 42), Enum.Material.Fabric, false)
-	scarf.CanCollide = false
-	local nose = makePart(m, "CarrotNose", Vector3.new(0.35, 0.35, 1.0), rot * CFrame.new(0, 6.0, -1.1), Color3.fromRGB(242, 124, 32), Enum.Material.SmoothPlastic, false)
-	nose.CanCollide = false
-	local hatBrim = makePart(m, "TopHatBrim", Vector3.new(2.2, 0.25, 2.2), rot * CFrame.new(0, 6.85, 0), Color3.fromRGB(28, 32, 40), Enum.Material.Fabric, false)
-	hatBrim.CanCollide = false
-	local hatCrown = makePart(m, "TopHatCrown", Vector3.new(1.4, 1.3, 1.4), rot * CFrame.new(0, 7.55, 0), Color3.fromRGB(28, 32, 40), Enum.Material.Fabric, false)
-	hatCrown.CanCollide = false
-
-	weldChildrenToPrimary(m, baseBall)
-	m.Parent = PropsFolder
-	tagDestructible(m, "Snowman", 40, 25, 8, false, 1)
-end
-
-local function buildGiantChristmasTree(pos: Vector3, totalHeight: number, name: string)
-	-- Seasonal/event decoration retired; do not generate these parts.
-	return
-	local m = Instance.new("Model")
-	m.Name = name
-	local pineColor = Color3.fromRGB(24, 82, 46)
-	local snowColor = Color3.fromRGB(112, 119, 126)
-
-	local trunkH = totalHeight * 0.16
-	local trunk = makePart(
-		m,
-		"TreeTrunk",
-		Vector3.new(trunkH, 4.2, 4.2),
-		CFrame.new(pos + Vector3.new(0, trunkH * 0.5, 0)) * CFrame.Angles(0, 0, math.rad(90)),
-		Color3.fromRGB(96, 62, 38),
-		Enum.Material.Wood,
-		true
-	)
-	trunk.Shape = Enum.PartType.Cylinder
-
-	local tierSpecs = {
-		{ yFrac = 0.28, rFrac = 0.25, hFrac = 0.26 },
-		{ yFrac = 0.48, rFrac = 0.19, hFrac = 0.24 },
-		{ yFrac = 0.66, rFrac = 0.14, hFrac = 0.22 },
-		{ yFrac = 0.82, rFrac = 0.09, hFrac = 0.18 },
-	}
-	local ornamentColors = {
-		Color3.fromRGB(255, 216, 88),
-		Color3.fromRGB(235, 48, 52),
-		Color3.fromRGB(54, 224, 96),
-	}
-
-	for idx, spec in ipairs(tierSpecs) do
-		local tierR = totalHeight * spec.rFrac
-		local tierH = totalHeight * spec.hFrac
-		local tierY = totalHeight * spec.yFrac
-		addConicalPineFoliageTier(
-			m,
-			"EvergreenConeTier" .. idx,
-			pos + Vector3.new(0, tierY, 0),
-			tierR,
-			tierH,
-			pineColor,
-			snowColor,
-			true
-		)
-
-		for a = 0, 5 do
-			local ang = math.rad(a * 60 + idx * 25)
-			local r = tierR * 0.78
-			local oPos = pos + Vector3.new(math.cos(ang) * r, tierY - tierH * 0.22, math.sin(ang) * r)
-			local oCol = ornamentColors[((idx + a) % #ornamentColors) + 1]
-			local bulb = makePart(m, "HolidayOrnament", Vector3.new(1.2, 1.2, 1.2), CFrame.new(oPos), oCol, Enum.Material.Neon, true)
-			bulb.Shape = Enum.PartType.Ball
-			bulb.CanCollide = false
-		end
-	end
-
-	local starY = totalHeight * 0.94
-	local star = makePart(m, "GoldenStarTopper", Vector3.new(3.8, 3.8, 1.2), CFrame.new(pos + Vector3.new(0, starY, 0)), Color3.fromRGB(255, 222, 85), Enum.Material.Neon, true)
-	star.CanCollide = false
-	local starLight = Instance.new("PointLight")
-	starLight.Color = Color3.fromRGB(255, 220, 130)
-	starLight.Brightness = 3.2
-	starLight.Range = 54
-	starLight.Parent = star
-
-	m.PrimaryPart = trunk
-	m.Parent = LandmarksFolder
 end
 
 local VENDOR_VARIANTS = {
@@ -105797,15 +105598,15 @@ local function buildSkyscraper(center: Vector3, width: number, depth: number, he
 		end
 	end
 
-	-- Horizontal spandrel ledges + subtle recessed warm golden apartment/office window mullions & white snow-dusted ledges
-	local floors = math.clamp(math.floor((height - podiumH) / 16), 4, 12)
+	-- Horizontal spandrel ledges + restrained office window bands
+	local floors = math.clamp(math.floor((height - podiumH) / 18), 3, 7)
 	local warmMullionColor = Color3.fromRGB(235, 202, 145)
-	local snowLedgeColor = Color3.fromRGB(236, 242, 250)
+	local snowLedgeColor = Color3.fromRGB(112, 119, 126)
 	for f = 1, floors do
 		local y = podiumH + (f - 0.5) * ((height - podiumH - 4) / floors)
 		local tierScale = if y > lowerH then 0.80 else 1.0
 		makePart(m, "SpandrelLedge", Vector3.new(width * tierScale + 1.8, 1.1, depth * tierScale + 1.8), CFrame.new(center + Vector3.new(0, y - 2.2, 0)), Color3.fromRGB(58, 64, 76), Enum.Material.Metal, true)
-		local snowLedge = makePart(m, "ConcreteLedge", Vector3.new(width * tierScale + 2.0, 0.35, depth * tierScale + 2.0), CFrame.new(center + Vector3.new(0, y - 1.5, 0)), snowLedgeColor, Enum.Material.Snow, true)
+		local snowLedge = makePart(m, "ConcreteLedge", Vector3.new(width * tierScale + 2.0, 0.35, depth * tierScale + 2.0), CFrame.new(center + Vector3.new(0, y - 1.5, 0)), snowLedgeColor, Enum.Material.Concrete, true)
 		snowLedge.CanCollide = false
 
 		local winZ = makePart(m, "LitOfficeFloorZ", Vector3.new((width - 4.4) * tierScale, 2.2, (depth - 0.2) * tierScale), CFrame.new(center + Vector3.new(0, y, 0)), warmMullionColor, Enum.Material.SmoothPlastic, true)
@@ -105814,11 +105615,11 @@ local function buildSkyscraper(center: Vector3, width: number, depth: number, he
 		winX.Reflectance = 0.15
 	end
 
-	-- 3. Setback Crown, Concrete Cornice, Mechanical Penthouse & Rooftop Helipad / Aviation Beacons
+	-- 3. Setback Crown, neutral roof trim, Mechanical Penthouse & Rooftop Helipad
 	local crownH = math.max(10, height * 0.14)
 	local crown = makePart(m, "Crown", Vector3.new(width * 0.64, crownH, depth * 0.64), CFrame.new(center + Vector3.new(0, height + crownH * 0.5, 0)), Color3.fromRGB(148, 128, 84), Enum.Material.Metal, true)
 	makePart(m, "RoofCornice", Vector3.new(width * 0.84 + 2.0, 1.6, depth * 0.84 + 2.0), CFrame.new(center + Vector3.new(0, height + 0.8, 0)), Color3.fromRGB(132, 114, 74), Enum.Material.Metal, true)
-	local roofSnow = makePart(m, "RoofTrim", Vector3.new(width * 0.84 + 2.2, 0.45, depth * 0.84 + 2.2), CFrame.new(center + Vector3.new(0, height + 1.8, 0)), snowLedgeColor, Enum.Material.Snow, true)
+	local roofSnow = makePart(m, "RoofTrim", Vector3.new(width * 0.84 + 2.2, 0.45, depth * 0.84 + 2.2), CFrame.new(center + Vector3.new(0, height + 1.8, 0)), snowLedgeColor, Enum.Material.Concrete, true)
 	roofSnow.CanCollide = false
 
 	local penthouseTopY = height + crownH
@@ -105893,22 +105694,17 @@ local function buildMidRiseCommercialBlock(origin: Vector3, variant: number)
 		addSurfaceSign(awning, signText, Color3.fromRGB(252, 226, 164), Enum.NormalId.Back)
 	end
 
-	-- Snow-frosted Christmas trees, holiday gift stacks, snowmen, and 5th Ave vendor carts on the sidewalks
+	-- Low-part city trees, cafe seating, and street vendors
 	spawnCityTree(origin + Vector3.new(-58, 0.3, 0))
 	spawnCityTree(origin + Vector3.new(58, 0.3, 0))
 	spawnCityTree(origin + Vector3.new(0, 0.3, -58))
 	spawnCityTree(origin + Vector3.new(0, 0.3, 58))
-	spawnSnowman(origin + Vector3.new(-14, 0.3, 0), 90)
 	spawnCafePatio(origin + Vector3.new(0, 0.3, 18), 0)
 	spawnFoodVendorCart(origin + Vector3.new(0, 0.3, -22), 180, variant)
 	spawnGoldATM(origin + Vector3.new(-14, 0.3, -56), 0)
-	spawnJackpotCrate(origin + Vector3.new(14, 0.3, -56))
-	spawnCrateCluster(origin + Vector3.new(-14, 0.3, 56), 2)
 	if seed % 2 == 0 then
 		spawnBillboard(origin + Vector3.new(-56, 0.3, 56), 45, "RANCAKARA CITY DISTRICT", Color3.fromRGB(95, 185, 225))
-		spawnArmoredCashTruck(origin + Vector3.new(0, 0.3, 42), 0)
 	else
-		spawnMegaCorpSurveillanceTower(origin + Vector3.new(56, 0.3, -56), -45)
 	end
 end
 
@@ -105969,8 +105765,6 @@ local function buildIndustrialYardBlock(origin: Vector3, seed: number)
 		spawnExplosiveBarrel(bPos)
 		spawnExplosiveBarrel(bPos + Vector3.new(3.2, 0, 0))
 	end
-	spawnCrateCluster(origin + Vector3.new(-14, 0, 18), 3)
-	spawnCrateCluster(origin + Vector3.new(8, 0, -18), 3)
 	spawnConstructionBarrier(origin + Vector3.new(0, 0, -38), 0)
 	spawnConstructionBarrier(origin + Vector3.new(-38, 0, 0), 90)
 	spawnBillboard(origin + Vector3.new(-32, 0, 32), 45, "HUDSON CARGO DOCKS", Color3.fromRGB(255, 165, 50))
@@ -106000,24 +105794,6 @@ local function buildSuburbanParkBlock(origin: Vector3)
 end
 
 -- 1. Holiday Market Chalet & Golden Prometheus Monument for Rockefeller Christmas Party
-local function buildHolidayChalet(pos: Vector3, yawDeg: number, boothTitle: string)
-	-- Seasonal/event decoration retired; do not generate these parts.
-	return
-	local m = Instance.new("Model")
-	m.Name = "HolidayMarketChalet"
-	local rot = CFrame.new(pos) * CFrame.Angles(0, math.rad(yawDeg), 0)
-
-	local body = makePart(m, "ChaletCabin", Vector3.new(9.5, 6.2, 7.2), rot * CFrame.new(0, 3.1, 0), Color3.fromRGB(118, 72, 42), Enum.Material.WoodPlanks, true)
-	makeWedge(m, "RoofLeft", Vector3.new(10.5, 3.0, 4.4), rot * CFrame.new(0, 7.6, -2.2) * CFrame.Angles(0, math.rad(180), 0), Color3.fromRGB(238, 244, 252), Enum.Material.Snow)
-	makeWedge(m, "RoofRight", Vector3.new(10.5, 3.0, 4.4), rot * CFrame.new(0, 7.6, 2.2), Color3.fromRGB(238, 244, 252), Enum.Material.Snow)
-	local garland = makePart(m, "FairyLightGarland", Vector3.new(10.2, 0.45, 7.8), rot * CFrame.new(0, 6.2, 0), Color3.fromRGB(255, 220, 85), Enum.Material.Neon, false)
-	garland.CanCollide = false
-	addSurfaceSign(body, boothTitle, Color3.fromRGB(255, 232, 145), Enum.NormalId.Front)
-	weldChildrenToPrimary(m, body)
-	m.Parent = PropsFolder
-	tagDestructible(m, "Crate", 120, 85, 10, false, 1)
-end
-
 local function buildPrometheusMonument(pos: Vector3)
 	local m = Instance.new("Model")
 	m.Name = "GoldenPrometheusMonument"
@@ -106079,10 +105855,6 @@ local function buildGrandBankBlock(origin: Vector3)
 	for _, gx in ipairs({ -22, -8, 8, 22 }) do
 		spawnGoldATM(origin + Vector3.new(gx, 0.3, -6), 0)
 	end
-	spawnArmoredCashTruck(origin + Vector3.new(-18, 0.3, -38), 90)
-	spawnMegaCorpBankVault(origin + Vector3.new(0, 0.3, -18), 0)
-	spawnJackpotCrate(origin + Vector3.new(-14, 0.3, -18))
-	spawnJackpotCrate(origin + Vector3.new(14, 0.3, -18))
 end
 
 -- 4. Manhattan General Hospital Complex (`buildHospitalBlock`)
@@ -106132,8 +105904,6 @@ local function buildHospitalBlock(origin: Vector3)
 	spawnParkedAmbulanceProp(origin + Vector3.new(-28, 0.3, -24), 0)
 	spawnParkedAmbulanceProp(origin + Vector3.new(-6, 0.3, -24), 0)
 	buildMechanicRepairBay(origin + Vector3.new(34, 0, -24), 0)
-	spawnCrateCluster(origin + Vector3.new(-18, 0.3, -44), 3)
-	spawnJackpotCrate(origin + Vector3.new(0, 0.3, -44))
 end
 
 -- 5. Manhattan University & Public School District (`buildUniversityBlock` & `buildSchoolBlock`)
@@ -106166,8 +105936,6 @@ local function buildUniversityBlock(origin: Vector3)
 
 	spawnCafePatio(origin + Vector3.new(-22, 0.3, -18), 0)
 	spawnCafePatio(origin + Vector3.new(22, 0.3, -18), 0)
-	spawnJackpotCrate(origin + Vector3.new(-14, 0.3, -32))
-	spawnJackpotCrate(origin + Vector3.new(14, 0.3, -32))
 	spawnCityTree(origin + Vector3.new(-36, 0.3, -24))
 	spawnCityTree(origin + Vector3.new(36, 0.3, -24))
 end
@@ -106207,9 +105975,6 @@ local function buildSchoolBlock(origin: Vector3)
 	spawnParkedSchoolBusProp(origin + Vector3.new(-38, 0.3, -46), 90)
 	spawnParkedSchoolBusProp(origin + Vector3.new(38, 0.3, -46), 90)
 	spawnFenceRun(origin + Vector3.new(0, 0.3, -42), 0, 4, Color3.fromRGB(252, 195, 38))
-	spawnSnowman(origin + Vector3.new(-18, 0.3, -18), 45)
-	spawnSnowman(origin + Vector3.new(18, 0.3, -18), -45)
-	spawnJackpotCrate(origin + Vector3.new(0, 0.3, -22))
 end
 
 -- 6. Washington Square & Central Park Grand Marble Triumphal Arch (`buildMonumentArch`)
@@ -106222,7 +105987,7 @@ local function buildMonumentArch(pos: Vector3, yawDeg: number)
 	local leftPillar = makePart(m, "ArchPillarLeft", Vector3.new(11, 34, 12), rot * CFrame.new(-15, 17, 0), marbleCol, Enum.Material.Marble, true)
 	makePart(m, "ArchPillarRight", Vector3.new(11, 34, 12), rot * CFrame.new(15, 17, 0), marbleCol, Enum.Material.Marble, true)
 	local attic = makePart(m, "ArchAtticEntablature", Vector3.new(44, 14, 13.5), rot * CFrame.new(0, 41, 0), marbleCol, Enum.Material.Marble, true)
-	makePart(m, "ArchSnowCornice", Vector3.new(45.5, 0.8, 14.5), rot * CFrame.new(0, 48.4, 0), Color3.fromRGB(112, 119, 126), Enum.Material.Snow, true)
+	makePart(m, "ArchSnowCornice", Vector3.new(45.5, 0.8, 14.5), rot * CFrame.new(0, 48.4, 0), Color3.fromRGB(112, 119, 126), Enum.Material.Concrete, true)
 	addSurfaceSign(attic, "MANHATTAN CENTENNIAL TRIUMPHAL ARCH", Color3.fromRGB(95, 86, 68), Enum.NormalId.Front)
 	addSurfaceSign(attic, "MANHATTAN CENTENNIAL TRIUMPHAL ARCH", Color3.fromRGB(95, 86, 68), Enum.NormalId.Back)
 
@@ -106241,9 +106006,9 @@ local function buildBoatModel(pos: Vector3, yawDeg: number, boatStyle: string)
 		makeWedge(m, "YachtBow", Vector3.new(16, 5.5, 16), rot * CFrame.new(0, 1.2, -42) * CFrame.Angles(0, 0, 0), Color3.fromRGB(244, 248, 255), Enum.Material.Metal)
 		makePart(m, "DeckTier1", Vector3.new(13.5, 5.2, 46), rot * CFrame.new(0, 6.5, 4), Color3.fromRGB(238, 244, 252), Enum.Material.SmoothPlastic, true)
 		makePart(m, "BridgeDeck", Vector3.new(11.5, 4.4, 28), rot * CFrame.new(0, 11.2, 8), Color3.fromRGB(85, 205, 255), Enum.Material.Glass, true)
-		makePart(m, "FestiveStringLights", Vector3.new(14.2, 0.5, 48), rot * CFrame.new(0, 9.2, 4), Color3.fromRGB(255, 215, 65), Enum.Material.Neon, true)
+		makePart(m, "DeckLights", Vector3.new(14.2, 0.5, 48), rot * CFrame.new(0, 9.2, 4), Color3.fromRGB(255, 215, 65), Enum.Material.Neon, true)
 		addSurfaceSign(hull, "RANCAKARA HARBOR FERRY", Color3.fromRGB(24, 48, 92), Enum.NormalId.Left)
-		addSurfaceSign(hull, "MANHATTAN HOLIDAY CRUISE YACHT", Color3.fromRGB(24, 48, 92), Enum.NormalId.Right)
+		addSurfaceSign(hull, "RANCAKARA HARBOR FERRY", Color3.fromRGB(24, 48, 92), Enum.NormalId.Right)
 		m.PrimaryPart = hull
 	elseif boatStyle == "StatenIslandFerry" then
 		local hull = makePart(m, "FerryHull", Vector3.new(18, 6.0, 62), rot * CFrame.new(0, 1.4, 0), Color3.fromRGB(235, 112, 24), Enum.Material.Metal, true)
@@ -106257,8 +106022,6 @@ local function buildBoatModel(pos: Vector3, yawDeg: number, boatStyle: string)
 		local hull = makePart(m, "TugBargeHull", Vector3.new(15, 4.2, 48), rot * CFrame.new(0, 0.8, 0), Color3.fromRGB(188, 34, 38), Enum.Material.Metal, true)
 		makePart(m, "TugWheelhouse", Vector3.new(9.5, 7.2, 12), rot * CFrame.new(0, 6.4, -12), Color3.fromRGB(32, 36, 44), Enum.Material.Metal, true)
 		makePart(m, "TugSmokestack", Vector3.new(2.8, 6.5, 2.8), rot * CFrame.new(0, 12.2, -10), Color3.fromRGB(235, 185, 38), Enum.Material.Metal, true)
-		spawnJackpotCrate((rot * CFrame.new(0, 2.9, 6)).Position)
-		spawnCrateCluster((rot * CFrame.new(0, 2.9, 15)).Position, 3)
 		m.PrimaryPart = hull
 	end
 
@@ -106315,10 +106078,6 @@ local function buildHarborPortAndBoats(origin: Vector3, isEastSide: boolean, bz:
 
 	-- Shipping containers, festive trees, and smashable cargo crates right on the pier deck
 	buildShippingContainerStack(origin, Vector3.new(outDir * 22, 0.3, -34), 0)
-	spawnJackpotCrate(pierCenter + Vector3.new(outDir * 18, 0.4, -10))
-	spawnJackpotCrate(pierCenter + Vector3.new(outDir * 18, 0.4, 10))
-	spawnCrateCluster(pierCenter + Vector3.new(0, 0.4, -14), 3)
-	spawnCrateCluster(pierCenter + Vector3.new(0, 0.4, 14), 3)
 	spawnExplosiveBarrel(pierCenter + Vector3.new(outDir * 28, 0.4, 0))
 	spawnCityTree(origin + Vector3.new(outDir * 18, 0.36, 36))
 
@@ -106455,22 +106214,12 @@ local function buildRancakaraCity()
 			if bx == 0 and bz == 0 then
 				-- 5TH AVENUE & CENTRAL PARK SOUTH PLAZA (180x180 Block):
 				-- Central 5th Avenue driving lanes (X = -19..19) are 100% wide-open so the player looks straight down the towering Manhattan skyscraper canyon!
-				-- Holiday Gift Stacks, snowmen, and crates are placed along the curb/plaza edges (never blocking the center driving lane of 5th Avenue!).
-				spawnJackpotCrate(origin + Vector3.new(-22, 0.3, 8))
-				spawnJackpotCrate(origin + Vector3.new(22, 0.3, 8))
-				spawnJackpotCrate(origin + Vector3.new(-22, 0.3, -18))
-				spawnJackpotCrate(origin + Vector3.new(22, 0.3, -18))
-				spawnCrateCluster(origin + Vector3.new(-24, 0.3, -32), 2)
-				spawnCrateCluster(origin + Vector3.new(24, 0.3, -32), 2)
+				-- Keep the central driving lane open; plaza uses benches, trees, and city services.
 				spawnFireHydrant(origin + Vector3.new(-21, 0.3, -24))
 				spawnFireHydrant(origin + Vector3.new(21, 0.3, -24))
 
-				-- 52-stud Rockefeller / Plaza Christmas Tree at (-46, 0.3, 18) surrounded by Holiday Market Chalet Booths, Golden Prometheus Statue, and Gift Stacks!
+				-- Open city plaza with the Prometheus monument, city trees, and a fountain.
 				buildPrometheusMonument(origin + Vector3.new(-46, 0.3, -4))
-				spawnJackpotCrate(origin + Vector3.new(-36, 0.3, 18))
-				spawnJackpotCrate(origin + Vector3.new(-46, 0.3, 8))
-				spawnSnowman(origin + Vector3.new(-36, 0.3, 26), 135)
-				spawnSnowman(origin + Vector3.new(-54, 0.3, 10), 45)
 				spawnCityTree(origin + Vector3.new(-58, 0.3, 42))
 				spawnCityTree(origin + Vector3.new(58, 0.3, 42))
 
@@ -106481,19 +106230,16 @@ local function buildRancakaraCity()
 				local tier = makePart(LandmarksFolder, "FountainWaterTier", Vector3.new(1.4, 12, 12), CFrame.new(fCenter + Vector3.new(0, 3.4, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(105, 165, 195), Enum.Material.Glass, true)
 				tier.Shape = Enum.PartType.Cylinder
 				tier.Transparency = 0.15
-				local spire = makePart(LandmarksFolder, "FountainWaterSpire", Vector3.new(7.5, 2.4, 2.4), CFrame.new(fCenter + Vector3.new(0, 6.8, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(130, 185, 205), Enum.Material.Ice, true)
+				local spire = makePart(LandmarksFolder, "FountainWaterSpire", Vector3.new(7.5, 2.4, 2.4), CFrame.new(fCenter + Vector3.new(0, 6.8, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(130, 185, 205), Enum.Material.Glass, true)
 				spire.Shape = Enum.PartType.Cylinder
 				spire.CanCollide = false
-				tagDestructible(fountain, "PlazaFountain", 500, 300, 75, false, 4)
+				fountain:SetAttribute("LandmarkType", "PublicFountain")
 
 				-- Tiered Heist Targets neatly arranged along the East & West Plaza Walkways (well clear of SpeedShop at (52, 0, -22)!)
 				spawnFoodVendorCart(origin + Vector3.new(-26, 0.3, 14), 90, 1)
 				spawnFoodVendorCart(origin + Vector3.new(26, 0.3, 14), -90, 2)
 				spawnGoldATM(origin + Vector3.new(-26, 0.3, -2), 90)
 				spawnGoldATM(origin + Vector3.new(26, 0.3, -2), -90)
-				spawnArmoredCashTruck(origin + Vector3.new(26, 0.3, 44), 0)
-				spawnMegaCorpBankVault(origin + Vector3.new(48, 0.3, 44), -25)
-
 				buildSpeedShop(origin + Vector3.new(52, 0, -22), -90)
 				buildMechanicRepairBay(origin + Vector3.new(-52, 0, -22), 90)
 			elseif bx == 1 and bz == 0 then
@@ -106536,12 +106282,9 @@ local function buildRancakaraCity()
 				spawnCityTree(origin + Vector3.new(-24, 0.3, 0))
 				spawnCityTree(origin + Vector3.new(24, 0.3, 0))
 				spawnBusStop(origin + Vector3.new(-24, 0.3, -52), 90)
-				spawnJackpotCrate(origin + Vector3.new(24, 0.3, -14))
 				spawnGoldATM(origin + Vector3.new(-24, 0.3, 14), 90)
 				spawnFoodVendorCart(origin + Vector3.new(24, 0.3, 18), -90, bz)
 				if isRancakaraBlock then
-					spawnMegaCorpBankVault(origin + Vector3.new(44, 0.3, 0), -90)
-					spawnArmoredCashTruck(origin + Vector3.new(26, 0.3, 48), 0)
 				elseif bz == -2 then
 					buildMechanicRepairBay(origin + Vector3.new(-44, 0, 0), 90)
 					buildGasStation(origin + Vector3.new(44, 0, 0))
@@ -106561,7 +106304,7 @@ local function buildRancakaraCity()
 				buildMidRiseCommercialBlock(origin, bx * 5 + bz * 11)
 				buildIndustrialYardBlock(origin + Vector3.new(0, 0.3, 0), bx * 7 + bz * 13)
 			elseif bx <= -1 and bz >= 1 then
-				-- Snowy Christmas Central Park (expanded across the Southwest sector facing Central Park South & 5th Ave!)
+				-- Green Central Park district
 				buildSuburbanParkBlock(origin)
 			elseif math.abs(bx) <= 1 and math.abs(bz) <= 1 then
 				-- Dense 4-Tower Downtown Manhattan Skyscraper Core (165 to 285 studs tall)
@@ -106575,14 +106318,10 @@ local function buildRancakaraCity()
 				spawnCityTree(origin + Vector3.new(-58, 0.3, 0))
 				spawnCityTree(origin + Vector3.new(58, 0.3, 0))
 				spawnBusStop(origin + Vector3.new(-edge + 2, 0.3, 0), 90)
-				spawnCrateCluster(origin + Vector3.new(0, 0.3, -54), 3)
-				spawnJackpotCrate(origin + Vector3.new(0, 0.3, -16))
 				spawnGoldATM(origin + Vector3.new(-16, 0.3, 0), 0)
-				spawnArmoredCashTruck(origin + Vector3.new(0, 0.3, 52), 90)
 				spawnFoodVendorCart(origin + Vector3.new(-54, 0.3, 24), 0, bx + bz)
-				spawnMegaCorpSurveillanceTower(origin + Vector3.new(54, 0.3, -54), 180)
 			else
-				-- Dense 4-Tower Manhattan Midtown / West-Side Skyscraper & Holiday Storefront Blocks
+				-- Dense 4-Tower Midtown / West-Side commercial blocks
 				buildMidRiseCommercialBlock(origin, bx * 5 + bz * 11)
 			end
 		end
