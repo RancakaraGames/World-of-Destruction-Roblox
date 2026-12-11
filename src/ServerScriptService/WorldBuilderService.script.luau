@@ -1755,7 +1755,7 @@ local function buildHarborPortAndBoats(origin: Vector3, isEastSide: boolean, bz:
 end
 
 --------------------------------------------------------------------------------
--- BUILD FULL LEO CITY (MOODY DARK CLOUDY, SNOWY, RAINY NYC WINTER EDITION)
+-- BUILD RANCAKARA CITY (MOODY, DYNAMIC WEATHER CITY ENVIRONMENT)
 --------------------------------------------------------------------------------
 
 local function buildLeoCity()
