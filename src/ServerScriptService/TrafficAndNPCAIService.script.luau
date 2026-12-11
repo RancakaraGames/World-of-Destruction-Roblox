@@ -1021,7 +1021,7 @@ end
 -- MAIN HEARTBEAT AI UPDATE LOOP
 --------------------------------------------------------------------------------
 -- Mobile-friendly population: keep the city active without overwhelming mid-range phones.
--- Source is packed into RancakaraCityRP.rbxlx by the repository build workflow.
+-- Source is packed into RancakaraCityRP.rbxlx by the repository build workflow. QA is checked before each rebuilt place commit.
 spawnTrafficCars(18)
 spawnHarborBoats(2)
 spawnPedestrians(25)
