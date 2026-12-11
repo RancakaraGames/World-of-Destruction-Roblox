@@ -106446,10 +106446,14 @@ local function removeInstance(instance: Instance?)
 	if instance then instance:Destroy() end
 end
 
-local function removeJobObjects(state: JobState)
+local function removeJobMarker(state: JobState)
 	removeInstance(state.marker)
-	removeInstance(state.actor)
 	state.marker = nil
+end
+
+local function removeJobObjects(state: JobState)
+	removeJobMarker(state)
+	removeInstance(state.actor)
 	state.actor = nil
 end
 
@@ -106497,6 +106501,16 @@ local function spawnJobCharacter(player: Player, role: string, point: JobPoint):
 	root.Parent = model
 	model.PrimaryPart = root
 
+	-- Join the lightweight visual body to its invisible root; no Humanoid or AI.
+	for _, descendant in ipairs(model:GetDescendants()) do
+		if descendant:IsA("BasePart") and descendant ~= root then
+			local weld = Instance.new("WeldConstraint")
+			weld.Part0 = root
+			weld.Part1 = descendant
+			weld.Parent = root
+		end
+	end
+
 	local billboard = Instance.new("BillboardGui")
 	billboard.Name = "JobCharacterLabel"
 	billboard.Size = UDim2.fromOffset(150, 34)
@@ -106518,6 +106532,44 @@ local function spawnJobCharacter(player: Player, role: string, point: JobPoint):
 	return model
 end
 
+local function attachPassengerToVehicle(player: Player, actor: Instance): (boolean, string)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local seatPart = humanoid and humanoid.SeatPart
+	if not seatPart or seatPart.Name ~= "DriveSeat" then
+		return false, "Enter your vehicle and sit in the driver seat before picking up the passenger."
+	end
+
+	local vehicle = seatPart:FindFirstAncestorOfClass("Model")
+	local chassis = vehicle and (vehicle.PrimaryPart or vehicle:FindFirstChild("Chassis"))
+	if not vehicle or not chassis or not chassis:IsA("BasePart") then
+		return false, "Your vehicle could not be found. Get into your vehicle and try again."
+	end
+	if tonumber(vehicle:GetAttribute("OwnerUserId")) ~= player.UserId then
+		return false, "Use your own vehicle for this taxi shift."
+	end
+
+	local actorModel = actor :: Model
+	local root = actorModel.PrimaryPart
+	if not root then return false, "Passenger model is unavailable. Restart the shift." end
+
+	-- Place the passenger beside the driver, then weld the visual rig to the chassis.
+	local passengerCFrame = seatPart.CFrame * CFrame.new(-1.05, 1.55, 0)
+	actorModel:PivotTo(passengerCFrame)
+	for _, descendant in ipairs(actorModel:GetDescendants()) do
+		if descendant:IsA("BasePart") then
+			descendant.Anchored = false
+			descendant.Massless = true
+		end
+	end
+	local vehicleWeld = Instance.new("WeldConstraint")
+	vehicleWeld.Name = "TaxiPassengerVehicleWeld"
+	vehicleWeld.Part0 = chassis
+	vehicleWeld.Part1 = root
+	vehicleWeld.Parent = root
+	return true, "Passenger picked up. Drive to the Bank District drop-off."
+end
+
 local function clearJob(player: Player, state: JobState, message: string)
 	removeJobObjects(state)
 	state.active = false
@@ -106533,7 +106585,7 @@ local function clearJob(player: Player, state: JobState, message: string)
 end
 
 local function setTarget(player: Player, state: JobState, role: string, point: JobPoint)
-	removeJobObjects(state)
+	removeJobMarker(state)
 	state.target = point.position
 	state.targetName = point.name
 	player:SetAttribute("JobTargetName", point.name)
@@ -106575,6 +106627,22 @@ local function setTarget(player: Player, state: JobState, role: string, point: J
 		local root = character and character:FindFirstChild("HumanoidRootPart")
 		if not (root and root:IsA("BasePart")) then return end
 		if (root.Position - marker.Position).Magnitude > 16 then return end
+
+		if role == "Taxi Driver" and state.stage == 1 then
+			if not state.actor then
+				sendMessage(player, "Passenger is missing. Cancel and restart the taxi shift.")
+				return
+			end
+			local attached, message = attachPassengerToVehicle(player, state.actor)
+			if not attached then
+				sendMessage(player, message)
+				return
+			end
+			state.stage = 2
+			sendMessage(player, message)
+			setTarget(player, state, role, routes[role][2])
+			return
+		end
 
 		if role == "Police Officer" then
 			state.checkpoint = (state.checkpoint % #routes[role]) + 1
