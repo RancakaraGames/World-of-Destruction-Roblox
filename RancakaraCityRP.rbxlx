@@ -111448,6 +111448,42 @@ local function buildRancakaraCity()
 end
 
 buildRancakaraCity()
+
+-- Remove seasonal/event-only content from the generated city.
+-- Core gameplay BindableEvents/RemoteEvents are intentionally kept; other services depend on them.
+local EVENT_CONTENT_NAME = {
+ Christmas = true,
+ Holiday = true,
+ Snowman = true,
+ Concert = true,
+ Party = true,
+ NewYear = true,
+ Firework = true,
+ LiveEvent = true,
+ EventStage = true,
+}
+local function isEventOnlyInstance(instance: Instance): boolean
+ local lowerName = string.lower(instance.Name)
+ for token in pairs(EVENT_CONTENT_NAME) do
+  if string.find(lowerName, string.lower(token), 1, true) then
+   return true
+  end
+ end
+ return false
+end
+
+-- Destroy matching top-level models first so their decorative children are removed together.
+for _, child in ipairs(CityRoot:GetChildren()) do
+ if isEventOnlyInstance(child) then
+  child:Destroy()
+ end
+end
+for _, descendant in ipairs(CityRoot:GetDescendants()) do
+ if descendant.Parent and descendant:IsDescendantOf(CityRoot) and isEventOnlyInstance(descendant) then
+  descendant:Destroy()
+ end
+end
+
 Workspace:SetAttribute("RancakaraCityReady", true)
 print(string.format("[WorldBuilderService] Rancakara City built with %d destructible props!", #CollectionService:GetTagged("Destructible")))
 ]]></ProtectedString>
