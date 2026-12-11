@@ -106570,6 +106570,46 @@ local function attachPassengerToVehicle(player: Player, actor: Instance): (boole
 	return true, "Passenger picked up. Drive to the Bank District drop-off."
 end
 
+local function attachPatientToAmbulance(player: Player, actor: Instance): (boolean, string)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local seatPart = humanoid and humanoid.SeatPart
+	if not seatPart or seatPart.Name ~= "DriveSeat" then
+		return false, "Enter your medical SUV and sit in the driver seat before loading the patient."
+	end
+
+	local vehicle = seatPart:FindFirstAncestorOfClass("Model")
+	local chassis = vehicle and (vehicle.PrimaryPart or vehicle:FindFirstChild("Chassis"))
+	if not vehicle or not chassis or not chassis:IsA("BasePart") then
+		return false, "Your medical vehicle could not be found. Try again."
+	end
+	if tonumber(vehicle:GetAttribute("OwnerUserId")) ~= player.UserId then
+		return false, "Use your own vehicle for this paramedic shift."
+	end
+	if tostring(vehicle:GetAttribute("VehicleType") or "") ~= "SUV" then
+		return false, "For now, use your own SUV as the medical response vehicle."
+	end
+
+	local patientModel = actor :: Model
+	local root = patientModel.PrimaryPart
+	if not root then return false, "Patient model is unavailable. Restart the shift." end
+
+	-- Temporary medical transport uses the SUV's rear cargo area until a dedicated ambulance model is added.
+	patientModel:PivotTo(chassis.CFrame * CFrame.new(0, 2.0, 4.1))
+	for _, descendant in ipairs(patientModel:GetDescendants()) do
+		if descendant:IsA("BasePart") then
+			descendant.Anchored = false
+			descendant.Massless = true
+		end
+	end
+	local vehicleWeld = Instance.new("WeldConstraint")
+	vehicleWeld.Name = "ParamedicPatientVehicleWeld"
+	vehicleWeld.Part0 = chassis
+	vehicleWeld.Part1 = root
+	vehicleWeld.Parent = root
+	return true, "Patient loaded. Drive back to the medical center."
+end
+
 local function clearJob(player: Player, state: JobState, message: string)
 	removeJobObjects(state)
 	state.active = false
@@ -106634,6 +106674,22 @@ local function setTarget(player: Player, state: JobState, role: string, point: J
 				return
 			end
 			local attached, message = attachPassengerToVehicle(player, state.actor)
+			if not attached then
+				sendMessage(player, message)
+				return
+			end
+			state.stage = 2
+			sendMessage(player, message)
+			setTarget(player, state, role, routes[role][2])
+			return
+		end
+
+		if role == "Paramedic" and state.stage == 1 then
+			if not state.actor then
+				sendMessage(player, "Patient is missing. Cancel and restart the paramedic shift.")
+				return
+			end
+			local attached, message = attachPatientToAmbulance(player, state.actor)
 			if not attached then
 				sendMessage(player, message)
 				return
