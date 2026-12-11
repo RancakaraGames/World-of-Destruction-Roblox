@@ -30,7 +30,7 @@ The Luau source is mapped by `default.project.json`:
 
 ## Mobile performance
 
-Roblox instance streaming is enabled. Generated city shadows, light ranges, sign resolution, and particle counts have been reduced. Traffic and pedestrian counts and update frequency were also reduced in earlier passes. Actual Android frame rate still needs to be verified in the game client.
+Roblox instance streaming is enabled. Generated city shadows, light ranges, sign resolution, and particle counts have been reduced. The current ambient population is capped at 8 traffic vehicles, 2 harbor boats, and 10 pedestrians; AI movement updates at 10 Hz and pauses outside nearby-player activation ranges. Seasonal traffic/event crowds are disabled. Actual Android frame rate still needs to be verified in the game client.
 
 ## Upstream attribution
 
