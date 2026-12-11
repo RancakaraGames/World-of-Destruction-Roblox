@@ -19,7 +19,7 @@ The Luau source is mapped by `default.project.json` and organized under `src/`:
 
 ## Mobile performance direction
 
-The Android optimization pass will prioritize fewer active traffic vehicles and pedestrians, reduced per-frame NPC work, restrained visual effects, and preservation of touch driving and camera controls.
+The first Android optimization pass is now applied in the Luau source: 18 traffic cars, 2 harbor boats, 25 pedestrians, event dancers disabled, and NPC/traffic transforms updated at 20 Hz instead of every Heartbeat. Vehicle driving, camera, and touch-control scripts were left unchanged. The standalone `.rbxlx` place file has not yet been rebuilt from the updated source.
 
 ## Upstream attribution
 
