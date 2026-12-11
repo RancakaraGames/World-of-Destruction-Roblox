@@ -9,8 +9,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
--- Clean up any legacy LeoCityViralZones folder if present
-local existingZones = Workspace:FindFirstChild("LeoCityViralZones")
+-- Clean up any legacy RancakaraCityViralZones folder if present
+local existingZones = Workspace:FindFirstChild("RancakaraCityViralZones")
 if existingZones then
 	existingZones:Destroy()
 end
