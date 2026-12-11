@@ -3,7 +3,7 @@
 	Remotes.luau
 	Auto-creates (on Server) or fetches (on Client) the `Remotes` folder in
 	`ReplicatedStorage` with all RemoteEvent and RemoteFunction instances needed
-	across World of Destruction v1.0.
+	across Rancakara City RP v1.0.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
