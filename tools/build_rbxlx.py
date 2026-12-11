@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
 build_rbxlx.py
-Discovers all .luau scripts under Roblox/src/, pre-bakes a rich 3D LeoCity_EditPreview
+Discovers all .luau scripts under src/, pre-bakes a rich 3D RancakaraCity_EditPreview
 inside Workspace (with Workspace.Camera positioned at (0, 45, 85) looking toward (0, 10, 0)),
-and builds a complete, valid Roblox XML place file at Roblox/WorldOfDestruction.rbxlx.
+and builds a complete, valid Roblox XML place file at Roblox/RancakaraCityRP.rbxlx.
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ from typing import List, Optional, Tuple
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 SRC_DIR = ROOT_DIR / "src"
-OUTPUT_FILE = ROOT_DIR / "WorldOfDestruction.rbxlx"
+OUTPUT_FILE = ROOT_DIR / "RancakaraCityRP.rbxlx"
 
 # Roblox Enum.Material numeric token values
 MAT_PLASTIC = 256
@@ -433,8 +433,8 @@ def build_speed_shop_preview(
             MAT_METAL,
             yaw_deg,
             children_xml=[
-                make_surface_sign_xml(ref, "LEO SPEED SHOP & DEALER", (40, 240, 255), FACE_FRONT, indent + 2),
-                make_surface_sign_xml(ref, "LEO SPEED SHOP & DEALER", (40, 240, 255), FACE_BACK, indent + 2),
+                make_surface_sign_xml(ref, "RANCAKARA SPEED SHOP & DEALER", (40, 240, 255), FACE_FRONT, indent + 2),
+                make_surface_sign_xml(ref, "RANCAKARA SPEED SHOP & DEALER", (40, 240, 255), FACE_BACK, indent + 2),
             ],
             indent=indent + 1,
         ),
@@ -540,7 +540,7 @@ def build_skyscraper_preview(
     height: float,
     tint: Tuple[int, int, int],
     name: str,
-    is_leo_tower: bool = False,
+    is_rancakara_tower: bool = False,
     indent: int = 4,
 ) -> str:
     """
@@ -551,7 +551,7 @@ def build_skyscraper_preview(
     lower_h = height * 0.72
     mid_h = height * 0.28
     pier_col = (max(18, tint[0] - 14), max(20, tint[1] - 14), max(24, tint[2] - 12))
-    trim_col = (148, 128, 84) if is_leo_tower else (96, 104, 118)
+    trim_col = (148, 128, 84) if is_rancakara_tower else (96, 104, 118)
     snow_col = (236, 242, 250)
     warm_mullion = (235, 202, 145)
 
@@ -638,10 +638,10 @@ def build_skyscraper_preview(
 
     crown_h = max(10.0, height * 0.14)
     crown_children: List[str] = []
-    if is_leo_tower:
+    if is_rancakara_tower:
         crown_children = [
-            make_surface_sign_xml(ref, "LEO TOWER", (255, 215, 65), FACE_FRONT, indent + 2),
-            make_surface_sign_xml(ref, "LEO TOWER", (255, 215, 65), FACE_BACK, indent + 2),
+            make_surface_sign_xml(ref, "RANCAKARA TOWER", (255, 215, 65), FACE_FRONT, indent + 2),
+            make_surface_sign_xml(ref, "RANCAKARA TOWER", (255, 215, 65), FACE_BACK, indent + 2),
         ]
     parts.append(
         make_part_xml(
@@ -668,11 +668,11 @@ def build_skyscraper_preview(
         )
     )
 
-    if is_leo_tower:
+    if is_rancakara_tower:
         parts.append(
             make_part_xml(
                 ref,
-                "LeoSpire",
+                "RancakaraSpire",
                 (3.2, 34.0, 3.2),
                 (cx, cy + height + crown_h + 17.0, cz),
                 (255, 215, 65),
@@ -767,10 +767,10 @@ def build_christmas_tree_preview(
     return make_model_xml(ref, name, parts, indent=indent)
 
 
-def build_leo_city_edit_preview_xml(ref: RefGen) -> str:
+def build_rancakara_city_edit_preview_xml(ref: RefGen) -> str:
     """
-    Builds Workspace.LeoCity_EditPreview so that opening WorldOfDestruction.rbxlx in Roblox Studio
-    Edit Mode immediately displays the moody dark cloudy/snowy NYC Leo City (tight 140-stud blocks,
+    Builds Workspace.RancakaraCity_EditPreview so that opening RancakaraCityRP.rbxlx in Roblox Studio
+    Edit Mode immediately displays the moody dark cloudy/snowy NYC Rancakara City (tight 140-stud blocks,
     zero-flicker Y elevations, and Tier 1..5 destruction targets) in front of the viewport camera.
     Replaced cleanly at runtime by WorldBuilderService.script.luau.
     """
@@ -869,7 +869,7 @@ def build_leo_city_edit_preview_xml(ref: RefGen) -> str:
                 )
             )
 
-    # Crosswalks around the central Downtown & Leo Plaza intersections
+    # Crosswalks around the central Downtown & Rancakara Plaza intersections
     for rx in (-210.0, -70.0, 70.0, 210.0):
         for rz in (-210.0, -70.0, 70.0, 210.0):
             for s in (-2, -1, 1, 2):
@@ -896,7 +896,7 @@ def build_leo_city_edit_preview_xml(ref: RefGen) -> str:
                     )
                 )
 
-    # City blocks, wet slate sidewalks (Y = 0.20, Size Y = 0.20 -> top Y = 0.30), Leo Plaza fountain, Speed Shops, Mechanic Bays, Stunt Ramps, and Art Deco Skyscrapers
+    # City blocks, wet slate sidewalks (Y = 0.20, Size Y = 0.20 -> top Y = 0.30), Rancakara Plaza fountain, Speed Shops, Mechanic Bays, Stunt Ramps, and Art Deco Skyscrapers
     for bx in range(-grid_radius, grid_radius + 1):
         for bz in range(-grid_radius, grid_radius + 1):
             ox, oz = bx * block_size, bz * block_size
@@ -951,7 +951,7 @@ def build_leo_city_edit_preview_xml(ref: RefGen) -> str:
                 landmarks_items.append(
                     make_part_xml(
                         ref,
-                        "LeoPlazaFountain",
+                        "RancakaraPlazaFountain",
                         (16.0, 3.2, 16.0),
                         (ox - 46.0, 1.8, oz + 42.0),
                         (235, 238, 245),
@@ -1008,7 +1008,7 @@ def build_leo_city_edit_preview_xml(ref: RefGen) -> str:
                 )
                 # Stunt Ramp on side plaza at (-30, 0.3, -52) so 5th Avenue center canyon view is 100% open!
                 zones_items.append(
-                    build_stunt_ramp_preview(ref, (ox - 30.0, 0.3, oz - 52.0), 0.0, 24.0, 5.8, 34.0, "LeoPlazaRamp", indent=4)
+                    build_stunt_ramp_preview(ref, (ox - 30.0, 0.3, oz - 52.0), 0.0, 24.0, 5.8, 34.0, "RancakaraPlazaRamp", indent=4)
                 )
                 zones_items.append(
                     build_speed_shop_preview(ref, (ox + 52.0, 0.0, oz - 22.0), -90.0, "PlazaSpeedShop", indent=4)
@@ -1087,12 +1087,12 @@ def build_leo_city_edit_preview_xml(ref: RefGen) -> str:
                     )
             elif bx == 0 and bz != 0:
                 # 5TH AVENUE SKYSCRAPER CANYON: 4 tall Manhattan skyscrapers (160 to 310 studs tall) flanking both sides of 5th Avenue
-                is_leo_block = bz == -1
+                is_rancakara_block = bz == -1
                 seed = abs(bz * 19)
-                h_nw = 310.0 if is_leo_block else float(185 + (seed % 95))
-                h_ne = 265.0 if is_leo_block else float(170 + ((seed + 37) % 105))
-                h_sw = 240.0 if is_leo_block else float(160 + ((seed + 61) % 110))
-                h_se = 280.0 if is_leo_block else float(195 + ((seed + 83) % 95))
+                h_nw = 310.0 if is_rancakara_block else float(185 + (seed % 95))
+                h_ne = 265.0 if is_rancakara_block else float(170 + ((seed + 37) % 105))
+                h_sw = 240.0 if is_rancakara_block else float(160 + ((seed + 61) % 110))
+                h_se = 280.0 if is_rancakara_block else float(195 + ((seed + 83) % 95))
                 buildings_items.append(
                     build_skyscraper_preview(
                         ref,
@@ -1101,8 +1101,8 @@ def build_leo_city_edit_preview_xml(ref: RefGen) -> str:
                         36.0,
                         h_nw,
                         (58, 68, 86),
-                        "LeoTower" if is_leo_block else "FifthAveTowerNW",
-                        is_leo_tower=is_leo_block,
+                        "RancakaraTower" if is_rancakara_block else "FifthAveTowerNW",
+                        is_rancakara_tower=is_rancakara_block,
                         indent=4,
                     )
                 )
@@ -1142,7 +1142,7 @@ def build_leo_city_edit_preview_xml(ref: RefGen) -> str:
                         indent=4,
                     )
                 )
-                if is_leo_block:
+                if is_rancakara_block:
                     zones_items.append(
                         build_stunt_ramp_preview(
                             ref,
@@ -1253,7 +1253,7 @@ def build_leo_city_edit_preview_xml(ref: RefGen) -> str:
                             qh,
                             qtint,
                             f"ManhattanTower_{q_idx}",
-                            is_leo_tower=False,
+                            is_rancakara_tower=False,
                             indent=4,
                         )
                     )
@@ -1265,7 +1265,7 @@ def build_leo_city_edit_preview_xml(ref: RefGen) -> str:
         make_folder_item(ref, "InteractiveZones", zones_items, indent=3),
         make_folder_item(ref, "Buildings", buildings_items, indent=3),
     ]
-    return make_model_xml(ref, "LeoCity_EditPreview", subfolders, indent=2)
+    return make_model_xml(ref, "RancakaraCity_EditPreview", subfolders, indent=2)
 
 
 def build_workspace_xml(ref: RefGen) -> str:
@@ -1276,7 +1276,7 @@ def build_workspace_xml(ref: RefGen) -> str:
 
     cam_cframe_xml = cframe_look_at_xml((0.0, 45.0, 85.0), (0.0, 10.0, 0.0), indent=4, name="CFrame")
     cam_focus_xml = cframe_yaw_xml(0.0, 10.0, 0.0, 0.0, indent=4, name="Focus")
-    edit_preview_xml = build_leo_city_edit_preview_xml(ref)
+    edit_preview_xml = build_rancakara_city_edit_preview_xml(ref)
     spawn_color_xml = color_xml(55, 65, 85, indent=4)
 
     return f"""\t<Item class="Workspace" referent="{ws_ref}">
@@ -1495,7 +1495,7 @@ def main() -> None:
     OUTPUT_FILE.write_text(xml_content, encoding="utf-8")
 
     print(f"Built Roblox XML place: {OUTPUT_FILE}")
-    print("Pre-baked Workspace.LeoCity_EditPreview + Camera CFrame at (0, 45, 85) -> (0, 10, 0)")
+    print("Pre-baked Workspace.RancakaraCity_EditPreview + Camera CFrame at (0, 45, 85) -> (0, 10, 0)")
     print(f"Packed {len(manifest)} Luau scripts:")
     for container, name, path in manifest:
         rel = path.relative_to(ROOT_DIR)
