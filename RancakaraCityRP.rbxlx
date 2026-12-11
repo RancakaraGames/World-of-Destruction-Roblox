@@ -109604,6 +109604,7 @@ local function makePart(parent: Instance, name: string, size: Vector3, cf: CFram
 	p.Color = color
 	p.Material = mat
 	p.Anchored = if anchored == nil then true else anchored
+	p.CastShadow = false -- mobile render optimization: generated city geometry does not cast expensive shadows
 	p.TopSurface = Enum.SurfaceType.Smooth
 	p.BottomSurface = Enum.SurfaceType.Smooth
 	p.Parent = parent
@@ -109618,6 +109619,7 @@ local function makeWedge(parent: Instance, name: string, size: Vector3, cf: CFra
 	w.Color = color
 	w.Material = mat
 	w.Anchored = true
+	w.CastShadow = false
 	w.TopSurface = Enum.SurfaceType.Smooth
 	w.BottomSurface = Enum.SurfaceType.Smooth
 	w.Parent = parent
@@ -109629,7 +109631,7 @@ local function addSurfaceSign(part: BasePart, text: string, textColor: Color3, f
 	sg.Name = "SignGui"
 	sg.Face = face or Enum.NormalId.Front
 	sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-	sg.PixelsPerStud = 24
+	sg.PixelsPerStud = 12 -- lower SurfaceGui resolution for mobile GPUs
 	sg.LightInfluence = 0
 	sg.Parent = part
 
@@ -109758,8 +109760,8 @@ local function spawnStreetLight(pos: Vector3, yawDeg: number)
 
 	local light = Instance.new("PointLight")
 	light.Color = Color3.fromRGB(255, 212, 145)
-	light.Range = 38
-	light.Brightness = 1.75
+	light.Range = 24
+	light.Brightness = 0.9
 	light.Parent = bulb
 
 	weldChildrenToPrimary(m, pole)
@@ -109935,8 +109937,8 @@ local function spawnSteamingManhole(pos: Vector3)
 		NumberSequenceKeypoint.new(0.6, 0.72),
 		NumberSequenceKeypoint.new(1, 1.0),
 	})
-	steam.Lifetime = NumberRange.new(1.8, 2.8)
-	steam.Rate = 14
+	steam.Lifetime = NumberRange.new(1.2, 1.8)
+	steam.Rate = 5
 	steam.Speed = NumberRange.new(3.5, 6.5)
 	steam.SpreadAngle = Vector2.new(14, 14)
 	steam.EmissionDirection = Enum.NormalId.Right
@@ -110919,8 +110921,8 @@ local function buildConcertStage(pos: Vector3, yawDeg: number)
 		local lamp = makePart(m, "StageSpotLamp_" .. i, Vector3.new(2.0, 1.6, 2.0), rot * CFrame.new(lx, 22.0, -2), beamColors[i], Enum.Material.Neon, true)
 		local spot = Instance.new("SpotLight")
 		spot.Color = beamColors[i]
-		spot.Brightness = 4.5
-		spot.Range = 48
+		spot.Brightness = 2.0
+		spot.Range = 30
 		spot.Angle = 55
 		spot.Face = Enum.NormalId.Bottom
 		spot.Parent = lamp
