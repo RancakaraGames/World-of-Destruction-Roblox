@@ -37,18 +37,29 @@
       "$properties": {
         "FilteringEnabled": true,
         "Gravity": 196.2,
-        "FallenPartsDestroyHeight": -250
+        "FallenPartsDestroyHeight": -250,
+        "StreamingEnabled": true,
+        "StreamingMinRadius": 64,
+        "StreamingTargetRadius": 256
       }
     },
     "Lighting": {
       "$className": "Lighting",
       "$properties": {
-        "Ambient": [0.35, 0.38, 0.45],
+        "Ambient": [
+          0.35,
+          0.38,
+          0.45
+        ],
         "Brightness": 2.5,
         "ClockTime": 15.5,
-        "GeographicLatitude": 35.0,
+        "GeographicLatitude": 35,
         "GlobalShadows": true,
-        "OutdoorAmbient": [0.55, 0.52, 0.48],
+        "OutdoorAmbient": [
+          0.55,
+          0.52,
+          0.48
+        ],
         "Technology": "Future"
       }
     },
