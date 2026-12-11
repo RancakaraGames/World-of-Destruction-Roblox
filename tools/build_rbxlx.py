@@ -28,8 +28,8 @@ MAT_CORRODED_METAL = 1040
 MAT_METAL = 1088
 MAT_GRASS = 1280
 MAT_SAND = 1296
-MAT_SNOW = 1328
-MAT_ICE = 1536
+MAT_CONCRETE = 1328
+MAT_GLASS = 1536
 MAT_ASPHALT = 1376
 MAT_GLASS = 1568
 
@@ -596,10 +596,10 @@ def build_skyscraper_preview(
             can_collide=False,
             indent=indent + 1,
         ),
-        # Recessed Dark Brass & Glass Lobby
+        # Ground-floor glass entrance
         make_part_xml(
             ref,
-            "GlassLobby",
+            "GlassEntrance",
             (width * 0.82, 14.0, depth + 0.6),
             (cx, cy + 7.0, cz),
             (255, 205, 125),
@@ -662,7 +662,7 @@ def build_skyscraper_preview(
             (width * 0.84 + 2.2, 0.45, depth * 0.84 + 2.2),
             (cx, cy + height + 1.8, cz),
             snow_col,
-            MAT_SNOW,
+            MAT_CONCRETE,
             can_collide=False,
             indent=indent + 1,
         )
@@ -906,7 +906,7 @@ def build_rancakara_city_edit_preview_xml(ref: RefGen) -> str:
                         (12.0, 1.4, 12.0),
                         (ox - 46.0, 3.6, oz + 42.0),
                         (165, 215, 248),
-                        MAT_ICE,
+                        MAT_GLASS,
                         transparency=0.15,
                         indent=4,
                     )
