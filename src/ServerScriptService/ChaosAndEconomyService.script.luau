@@ -1,7 +1,7 @@
 --!strict
 --[[
 	ChaosAndEconomyService.script.luau
-	World of Destruction (Roblox)
+	Rancakara City RP (Roblox)
 	
 	Core Gameplay Loop, Chaos Combo Tracker, Cash Economy & Live Chaos Missions:
 	- Configures Roblox `leaderstats` (`Cash`, `ChaosScore`, `MaxCombo`, `HeatLevel`)
@@ -60,7 +60,7 @@ local WANTED_BOUNTY_MULTIPLIER: { [number]: number } = {
 }
 
 --------------------------------------------------------------------------------
--- 5-Act Story Campaign ("OPERATION: TAKE BACK LEO CITY") + Live Chaos Missions
+-- 5-Act Story Campaign ("OPERATION: TAKE BACK RANCAKARA CITY") + Live Chaos Missions
 --------------------------------------------------------------------------------
 export type CampaignActDefinition = {
 	Act: number,
@@ -79,9 +79,9 @@ local CAMPAIGN_ACTS: { CampaignActDefinition } = {
 	{
 		Act = 1,
 		Id = "act_1_break_out",
-		ActBadge = "ACT 1/5: BREAK OUT OF LEO PLAZA",
-		Title = "ACT 1/5: BREAK OUT OF LEO PLAZA",
-		StoryText = "Mayor Vance & MegaCorp have locked down Leo Plaza with surveillance barriers. Spark the uprising!",
+		ActBadge = "ACT 1/5: BREAK OUT OF RANCAKARA PLAZA",
+		Title = "ACT 1/5: BREAK OUT OF RANCAKARA PLAZA",
+		StoryText = "Mayor Vance & MegaCorp have locked down Rancakara Plaza with surveillance barriers. Spark the uprising!",
 		ObjectiveText = "Smash 12 MegaCorp Props or Barriers to spark the uprising!",
 		Goal = 12,
 		RewardCash = 2500,
@@ -129,7 +129,7 @@ local CAMPAIGN_ACTS: { CampaignActDefinition } = {
 		Id = "act_5_goliath_finale",
 		ActBadge = "ACT 5/5 FINALE: DEFEAT MAYOR VANCE'S GOLIATH CONVOY",
 		Title = "ACT 5/5: DEFEAT MAYOR VANCE'S GOLIATH CONVOY",
-		StoryText = "FINAL SHOWDOWN! Mayor Vance's armored Boss Goliath is patrolling Grand Central Ave. Ram it to liberate Leo City!",
+		StoryText = "FINAL SHOWDOWN! Mayor Vance's armored Boss Goliath is patrolling Grand Central Ave. Ram it to liberate Rancakara City!",
 		ObjectiveText = "Ram & Destroy Mayor Vance's Boss Goliath Convoy on Grand Central Ave!",
 		Goal = 1000,
 		RewardCash = 50000,
@@ -868,7 +868,7 @@ local function advanceCampaignProgress(player: Player, eventKind: string, amount
 				xpEvent:Fire(player, 5000, "CampaignVictory")
 			end
 
-			local victoryMsg = "VICTORY! LEO CITY LIBERATED! +$50,000"
+			local victoryMsg = "VICTORY! RANCAKARA CITY LIBERATED! +$50,000"
 			StyleCalloutRemote:FireClient(player, {
 				Callout = victoryMsg,
 				Multiplier = 10,
