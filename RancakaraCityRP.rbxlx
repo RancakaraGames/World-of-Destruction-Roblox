@@ -113452,9 +113452,9 @@ RunService.RenderStepped:Connect(function(dt: number)
 		end
 
 		-- Cyan Blips for landmarks inside Workspace.ManhattanMissionZones
-		local leoCity = Workspace:FindFirstChild("LeoCity")
+		local rancakaraCity = Workspace:FindFirstChild("RancakaraCity")
 		local missionZonesFolder = Workspace:FindFirstChild("ManhattanMissionZones")
-			or (leoCity and leoCity:FindFirstChild("ManhattanMissionZones"))
+			or (rancakaraCity and rancakaraCity:FindFirstChild("ManhattanMissionZones"))
 		local zoneChildren = missionZonesFolder and missionZonesFolder:GetChildren() or {}
 		for i, mzBlip in ipairs(missionZoneBlipPool) do
 			local zoneInst = zoneChildren[i]
@@ -114218,7 +114218,7 @@ end)
 				<ProtectedString name="Source"><![CDATA[--!strict
 --[[
 	MissionMapAndVisualGuideUI.client.luau
-	World of Destruction (Roblox)
+	Rancakara City RP (Roblox)
 
 	Kid-Friendly 3D Visual Guide + Self-Explanatory Picture Progress Strip + Interactive Manhattan Map:
 	1. 3D Overhead Direction Arrow (`WODKidGuideArrow3D`):
