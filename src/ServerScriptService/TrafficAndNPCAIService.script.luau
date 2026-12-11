@@ -1022,14 +1022,14 @@ end
 --------------------------------------------------------------------------------
 -- Mobile-friendly population: keep the city active without overwhelming mid-range phones.
 -- Source is packed into RancakaraCityRP.rbxlx by the repository build workflow. QA is checked before each rebuilt place commit.
-spawnTrafficCars(18)
+spawnTrafficCars(8)
 spawnHarborBoats(2)
-spawnPedestrians(25)
+spawnPedestrians(10)
 spawnEventPartyCrowds(0)
 
 -- NPC and traffic transforms do not need to be recalculated every rendered frame.
 -- A steady 20 Hz server update reduces script and replication pressure while preserving motion.
-local AI_UPDATE_INTERVAL = 1 / 20
+local AI_UPDATE_INTERVAL = 1 / 10
 local aiUpdateAccumulator = 0
 
 RunService.Heartbeat:Connect(function(dt: number)
@@ -1100,7 +1100,7 @@ RunService.Heartbeat:Connect(function(dt: number)
 		end
 
 		-- Cars outside the active bubble sleep in place and resume when a player approaches.
-		if not isNearAnyPlayer(car.primary.Position, 520) then
+		if not isNearAnyPlayer(car.primary.Position, 220) then
 			continue
 		end
 
@@ -1135,7 +1135,7 @@ RunService.Heartbeat:Connect(function(dt: number)
 
 	-- Harbor boats only animate while a player is close enough to see them.
 	for _, boat in ipairs(aiHarborBoats) do
-		if not isNearAnyPlayer(boat.primary.Position, 650) then
+		if not isNearAnyPlayer(boat.primary.Position, 300) then
 			continue
 		end
 		boat.phase += clampedDt * 2.2
@@ -1153,7 +1153,7 @@ RunService.Heartbeat:Connect(function(dt: number)
 
 	-- Pedestrians outside the active bubble stop walking, chatter and limb animation.
 	for _, ped in ipairs(aiPeds) do
-		if not isNearAnyPlayer(ped.root.Position, 300) then
+		if not isNearAnyPlayer(ped.root.Position, 140) then
 			continue
 		end
 		ped.phase += clampedDt * 8.5
@@ -1226,4 +1226,4 @@ RunService.Heartbeat:Connect(function(dt: number)
 	end
 end)
 
-print("[TrafficAndNPCAIService] Mobile profile active: distance-based AI sleep (cars 520, pedestrians 300, boats 650 studs), 18 vehicles, 2 boats, 25 pedestrians; AI updates at 20 Hz.")
+print("[TrafficAndNPCAIService] Mobile profile active: distance-based AI sleep (cars 220, pedestrians 140, boats 300 studs), 8 vehicles, 2 boats, 10 pedestrians; AI updates at 10 Hz.")
