@@ -12,26 +12,19 @@ local ServerStorage = game:GetService("ServerStorage")
 -- SHARED EVENTS & FOLDERS
 --------------------------------------------------------------------------------
 local function ensureEvents()
+	-- Only service interactions remain; retired destruction/stunt events are not created.
 	local serverEvents = ServerStorage:FindFirstChild("ServerEvents")
 	if not serverEvents then
 		serverEvents = Instance.new("Folder")
 		serverEvents.Name = "ServerEvents"
 		serverEvents.Parent = ServerStorage
 	end
-	if not serverEvents:FindFirstChild("DestructionOccurred") then
-		local be = Instance.new("BindableEvent")
-		be.Name = "DestructionOccurred"
-		be.Parent = serverEvents
-	end
-	if not serverEvents:FindFirstChild("MechanicTriggered") then
-		local be = Instance.new("BindableEvent")
-		be.Name = "MechanicTriggered"
-		be.Parent = serverEvents
-	end
-	if not serverEvents:FindFirstChild("SpeedShopTriggered") then
-		local be = Instance.new("BindableEvent")
-		be.Name = "SpeedShopTriggered"
-		be.Parent = serverEvents
+	for _, name in ipairs({ "MechanicTriggered", "SpeedShopTriggered" }) do
+		if not serverEvents:FindFirstChild(name) then
+			local event = Instance.new("BindableEvent")
+			event.Name = name
+			event.Parent = serverEvents
+		end
 	end
 
 	local repEvents = ReplicatedStorage:FindFirstChild("Remotes")
@@ -40,11 +33,11 @@ local function ensureEvents()
 		repEvents.Name = "Remotes"
 		repEvents.Parent = ReplicatedStorage
 	end
-	for _, name in ipairs({ "DestructionOccurred", "OpenSpeedShop", "VehicleRepaired", "StuntJumpTriggered" }) do
+	for _, name in ipairs({ "OpenSpeedShop", "VehicleRepaired" }) do
 		if not repEvents:FindFirstChild(name) then
-			local re = Instance.new("RemoteEvent")
-			re.Name = name
-			re.Parent = repEvents
+			local remote = Instance.new("RemoteEvent")
+			remote.Name = name
+			remote.Parent = repEvents
 		end
 	end
 	return serverEvents, repEvents
@@ -213,33 +206,15 @@ local PROP_DEFAULT_REQUIRED_TIER: { [string]: number } = {
 }
 
 local function tagDestructible(
-	instance: Instance,
-	propType: string,
-	cashValue: number,
-	chaosPoints: number,
-	breakThreshold: number,
-	explosive: boolean?,
-	requiredTier: number?
+	_instance: Instance,
+	_propType: string,
+	_cashValue: number,
+	_chaosPoints: number,
+	_breakThreshold: number,
+	_explosive: boolean?,
+	_requiredTier: number?
 )
-	local reqTier = requiredTier or PROP_DEFAULT_REQUIRED_TIER[propType] or 1
-	instance:SetAttribute("PropType", propType)
-	instance:SetAttribute("DestructibleType", propType)
-	instance:SetAttribute("IsDestructible", true)
-	instance:SetAttribute("CashValue", cashValue)
-	instance:SetAttribute("CashReward", cashValue)
-	instance:SetAttribute("ChaosPoints", chaosPoints)
-	instance:SetAttribute("BreakThreshold", breakThreshold)
-	instance:SetAttribute("Explosive", explosive == true)
-	instance:SetAttribute("RequiredTier", reqTier)
-	instance:SetAttribute("Destroyed", false)
-
-	if instance:IsA("Model") and instance.PrimaryPart then
-		instance:SetAttribute("OriginCFrame", instance.PrimaryPart.CFrame)
-	elseif instance:IsA("BasePart") then
-		instance:SetAttribute("OriginCFrame", instance.CFrame)
-	end
-
-	CollectionService:AddTag(instance, "Destructible")
+	-- Retired destruction/arcade metadata: city props are ordinary static scenery.
 end
 
 --------------------------------------------------------------------------------
@@ -1673,4 +1648,4 @@ for _, descendant in ipairs(CityRoot:GetDescendants()) do
 end
 
 Workspace:SetAttribute("RancakaraCityReady", true)
-print(string.format("[WorldBuilderService] Rancakara City built with %d destructible props!", #CollectionService:GetTagged("Destructible")))
+print("[WorldBuilderService] Compact Rancakara City RP built; static scenery only.")
