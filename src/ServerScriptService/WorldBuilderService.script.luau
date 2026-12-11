@@ -1,6 +1,6 @@
 --!strict
 -- WorldBuilderService.script.luau
--- Procedurally generates Rancakara City in Workspace.LeoCity with multi-block grid,
+-- Procedurally generates Rancakara City in Workspace.RancakaraCity with multi-block grid,
 -- districts (Downtown, Industrial Construction Yard, Beachfront Boardwalk, Suburban Park),
 -- interactive zones (Speed Shop, Mechanic Repair Bays, Stunt Ramps), and hundreds of
 -- CollectionService-tagged "Destructible" props.
@@ -62,16 +62,16 @@ local ROAD_WIDTH = 38 -- 4-lane NYC avenues
 local SIDEWALK_WIDTH = 10 -- bluestone sidewalk
 local GRID_RADIUS = 4 -- -4..4 = 9x9 (81) full city blocks (1,800 x 1,800 studs of dense Manhattan + Harbor!)
 
-Workspace:SetAttribute("LeoCityBlockSize", BLOCK_SIZE)
-Workspace:SetAttribute("LeoCityRoadWidth", ROAD_WIDTH)
-Workspace:SetAttribute("LeoCityGridRadius", GRID_RADIUS)
+Workspace:SetAttribute("RancakaraCityBlockSize", BLOCK_SIZE)
+Workspace:SetAttribute("RancakaraCityRoadWidth", ROAD_WIDTH)
+Workspace:SetAttribute("RancakaraCityGridRadius", GRID_RADIUS)
 
-local existingPreview = Workspace:FindFirstChild("LeoCity_EditPreview")
+local existingPreview = Workspace:FindFirstChild("RancakaraCity_EditPreview")
 if existingPreview then
 	existingPreview:Destroy()
 end
 
-local existingCity = Workspace:FindFirstChild("LeoCity")
+local existingCity = Workspace:FindFirstChild("RancakaraCity")
 if existingCity then
 	existingCity:Destroy()
 end
@@ -82,7 +82,7 @@ if defaultSpawn and defaultSpawn:IsA("SpawnLocation") then
 end
 
 local CityRoot = Instance.new("Folder")
-CityRoot.Name = "LeoCity"
+CityRoot.Name = "RancakaraCity"
 CityRoot.Parent = Workspace
 
 local RoadsFolder = Instance.new("Folder")
@@ -1174,11 +1174,11 @@ local function buildSkyscraper(center: Vector3, width: number, depth: number, he
 		beacon.CanCollide = false
 	end
 
-	if name == "LeoTower" then
-		local spire = makePart(m, "LeoSpire", Vector3.new(3.2, 34, 3.2), CFrame.new(center + Vector3.new(0, penthouseTopY + 17, 0)), Color3.fromRGB(255, 215, 65), Enum.Material.Neon, true)
+	if name == "RancakaraTower" then
+		local spire = makePart(m, "RancakaraSpire", Vector3.new(3.2, 34, 3.2), CFrame.new(center + Vector3.new(0, penthouseTopY + 17, 0)), Color3.fromRGB(255, 215, 65), Enum.Material.Neon, true)
 		spire.CanCollide = false
-		addSurfaceSign(crown, "LEO TOWER", Color3.fromRGB(255, 215, 65), Enum.NormalId.Front)
-		addSurfaceSign(crown, "LEO TOWER", Color3.fromRGB(255, 215, 65), Enum.NormalId.Back)
+		addSurfaceSign(crown, "RANCAKARA TOWER", Color3.fromRGB(255, 215, 65), Enum.NormalId.Front)
+		addSurfaceSign(crown, "RANCAKARA TOWER", Color3.fromRGB(255, 215, 65), Enum.NormalId.Back)
 	end
 
 	if hasRooftopRamp then
@@ -1267,7 +1267,7 @@ end
 
 local function buildGasStation(origin: Vector3)
 	local m = Instance.new("Model")
-	m.Name = "LeoGasStation"
+	m.Name = "RancakaraGasStation"
 	makePart(m, "Canopy", Vector3.new(44, 2.2, 28), CFrame.new(origin + Vector3.new(0, 18, 0)), Color3.fromRGB(230, 45, 45), Enum.Material.Metal, true)
 	local fascia = makePart(m, "Fascia", Vector3.new(44.8, 3.2, 28.8), CFrame.new(origin + Vector3.new(0, 19.5, 0)), Color3.fromRGB(255, 200, 40), Enum.Material.Neon, true)
 	addSurfaceSign(fascia, "BOOM GAS & NITRO", Color3.fromRGB(30, 30, 35), Enum.NormalId.Front)
@@ -1444,7 +1444,7 @@ local function buildConcertStage(pos: Vector3, yawDeg: number)
 
 	-- Illuminated DJ Booth & Neon Dance Floor in front of stage
 	local djBooth = makePart(m, "DJBooth", Vector3.new(11.0, 3.8, 4.2), rot * CFrame.new(0, 4.7, 2.0), Color3.fromRGB(255, 75, 215), Enum.Material.Neon, true)
-	addSurfaceSign(djBooth, "DJ LEO LIVE", Color3.fromRGB(255, 255, 255), Enum.NormalId.Front)
+	addSurfaceSign(djBooth, "DJ RANCAKARA LIVE", Color3.fromRGB(255, 255, 255), Enum.NormalId.Front)
 	local danceFloor = makePart(m, "NeonDanceFloor", Vector3.new(34, 0.22, 22), rot * CFrame.new(0, 0.34, -24), Color3.fromRGB(45, 195, 255), Enum.Material.Neon, true)
 	danceFloor.Transparency = 0.25
 
@@ -1758,12 +1758,12 @@ end
 -- BUILD RANCAKARA CITY (MOODY, DYNAMIC WEATHER CITY ENVIRONMENT)
 --------------------------------------------------------------------------------
 
-local function buildLeoCity()
+local function buildRancakaraCity()
 	local totalSpan = (GRID_RADIUS * 2 + 1) * BLOCK_SIZE + 240
 	-- CityBaseplate at Y = -2.2, Size Y = 4.0 -> top Y = -0.20 (strictly below Road top Y = 0.16!)
 	makePart(CityRoot, "CityBaseplate", Vector3.new(totalSpan, 4, totalSpan), CFrame.new(0, -2.2, 0), Color3.fromRGB(34, 38, 46), Enum.Material.Concrete, true)
 
-	-- Expose Landmark Coordinates on Workspace.LeoCity for the Map & Mission System
+	-- Expose Landmark Coordinates on Workspace.RancakaraCity for the Map & Mission System
 	CityRoot:SetAttribute("ChristmasPartyPos", Vector3.new(-36, 0, 18))
 	CityRoot:SetAttribute("ConcertStagePos", Vector3.new(0, 0, -180))
 	CityRoot:SetAttribute("WallStreetBankPos", Vector3.new(180, 0, 0))
@@ -1779,9 +1779,9 @@ local function buildLeoCity()
 	local westRiver = makePart(CityRoot, "HudsonRiverWater", Vector3.new(380, 3.6, totalSpan), CFrame.new(-oceanX, -1.8, 0), Color3.fromRGB(24, 48, 72), Enum.Material.Glass, true)
 	westRiver.Reflectance = 0.22
 
-	-- SpawnLocation at Leo Plaza (0, 0, 0) — flush and invisible so there is no grey studded pad or curb step!
+	-- SpawnLocation at Rancakara Plaza (0, 0, 0) — flush and invisible so there is no grey studded pad or curb step!
 	local spawnLoc = Instance.new("SpawnLocation")
-	spawnLoc.Name = "LeoPlazaSpawn"
+	spawnLoc.Name = "RancakaraPlazaSpawn"
 	spawnLoc.Size = Vector3.new(12, 0.2, 12)
 	spawnLoc.CFrame = CFrame.new(0, 0.15, 22)
 	spawnLoc.Anchored = true
@@ -1906,7 +1906,7 @@ local function buildLeoCity()
 
 				-- Ornamental Circular Marble Fountain in the West Courtyard (-46, 0.3, 42) — clear of buildings and tree!
 				local fCenter = origin + Vector3.new(-46, 0.3, 42)
-				local fountain = makePart(LandmarksFolder, "LeoPlazaFountain", Vector3.new(3.2, 16, 16), CFrame.new(fCenter + Vector3.new(0, 1.6, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(235, 238, 245), Enum.Material.Marble, true)
+				local fountain = makePart(LandmarksFolder, "RancakaraPlazaFountain", Vector3.new(3.2, 16, 16), CFrame.new(fCenter + Vector3.new(0, 1.6, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(235, 238, 245), Enum.Material.Marble, true)
 				fountain.Shape = Enum.PartType.Cylinder
 				local tier = makePart(LandmarksFolder, "FountainWaterTier", Vector3.new(1.4, 12, 12), CFrame.new(fCenter + Vector3.new(0, 3.4, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(165, 215, 248), Enum.Material.Ice, true)
 				tier.Shape = Enum.PartType.Cylinder
@@ -1952,14 +1952,14 @@ local function buildLeoCity()
 				buildMonumentArch(origin + Vector3.new(0, 0.36, -34), 0)
 			elseif bx == 0 and bz ~= 0 then
 				-- 5TH AVENUE SKYSCRAPER CANYON & TIMES SQUARE CONCERT STAGE (bz == -1)
-				local isLeoBlock = (bz == -1)
+				local isRancakaraBlock = (bz == -1)
 				local seed = math.abs(bz * 19)
-				local hNW = if isLeoBlock then 310 else 185 + (seed % 95)
-				local hNE = if isLeoBlock then 265 else 170 + ((seed + 37) % 105)
-				local hSW = if isLeoBlock then 240 else 160 + ((seed + 61) % 110)
-				local hSE = if isLeoBlock then 280 else 195 + ((seed + 83) % 95)
+				local hNW = if isRancakaraBlock then 310 else 185 + (seed % 95)
+				local hNE = if isRancakaraBlock then 265 else 170 + ((seed + 37) % 105)
+				local hSW = if isRancakaraBlock then 240 else 160 + ((seed + 61) % 110)
+				local hSE = if isRancakaraBlock then 280 else 195 + ((seed + 83) % 95)
 
-				buildSkyscraper(origin + Vector3.new(-44, 0.3, -32), 36, 36, hNW, Color3.fromRGB(58, 68, 86), if isLeoBlock then "LeoTower" else "FifthAveTowerNW", false)
+				buildSkyscraper(origin + Vector3.new(-44, 0.3, -32), 36, 36, hNW, Color3.fromRGB(58, 68, 86), if isRancakaraBlock then "RancakaraTower" else "FifthAveTowerNW", false)
 				buildSkyscraper(origin + Vector3.new(44, 0.3, -32), 36, 36, hNE, Color3.fromRGB(76, 82, 96), "FifthAveTowerNE", false)
 				buildSkyscraper(origin + Vector3.new(-44, 0.3, 32), 36, 36, hSW, Color3.fromRGB(88, 78, 70), "FifthAveTowerSW", false)
 				buildSkyscraper(origin + Vector3.new(44, 0.3, 32), 36, 36, hSE, Color3.fromRGB(64, 72, 86), "FifthAveTowerSE", false)
@@ -1970,7 +1970,7 @@ local function buildLeoCity()
 				spawnJackpotCrate(origin + Vector3.new(24, 0.3, -14))
 				spawnGoldATM(origin + Vector3.new(-24, 0.3, 14), 90)
 				spawnFoodVendorCart(origin + Vector3.new(24, 0.3, 18), -90, bz)
-				if isLeoBlock then
+				if isRancakaraBlock then
 					-- Times Square Live Concert Stage & Neon Dance Floor at (0, 0, -180)!
 					buildConcertStage(origin + Vector3.new(0, 0.3, 0), 0)
 					spawnBillboard(origin + Vector3.new(-26, 0.3, -48), 25, "TIMES SQUARE NEW YEAR LIVE!", Color3.fromRGB(255, 85, 220))
@@ -2028,6 +2028,6 @@ local function buildLeoCity()
 	end
 end
 
-buildLeoCity()
-Workspace:SetAttribute("LeoCityReady", true)
+buildRancakaraCity()
+Workspace:SetAttribute("RancakaraCityReady", true)
 print(string.format("[WorldBuilderService] Rancakara City built with %d destructible props!", #CollectionService:GetTagged("Destructible")))
