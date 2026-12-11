@@ -1,4 +1,4 @@
-# World of Destruction (Roblox) — Version 1.0 Monetization Plan & Strategy
+# Rancakara City RP (Roblox) — Version 1.0 Monetization Plan & Strategy
 
 This document details the complete **Version 1.0 Roblox Monetization Architecture** implemented in `src/ServerScriptService/MonetizationService.script.luau` and `src/StarterGui/TutorialAndGuideUI.client.luau`, covering **GamePasses**, **Developer Products**, **Studio Sandbox Testing**, **Roblox Engagement-Based Payouts (EBP)**, and step-by-step instructions for swapping placeholder IDs with live Robux Asset IDs.
 
@@ -43,7 +43,7 @@ Configured in `MonetizationService.script.luau` under `DEVPRODUCT_CATALOG` and p
 
 ## 4. Roblox Engagement-Based Payouts (Premium Payouts) & Retention Loops
 
-On Roblox, **Engagement-Based Payouts (EBP)** reward experiences based on the share of session time spent by **Roblox Premium** subscribers. World of Destruction v1.0 maximizes session length and repeat retention through four interlocking loops:
+On Roblox, **Engagement-Based Payouts (EBP)** reward experiences based on the share of session time spent by **Roblox Premium** subscribers. Rancakara City RP v1.0 maximizes session length and repeat retention through four interlocking loops:
 
 1. **The "Just One More Combo" Loop (30–90 seconds):**
    - The 4.5s dynamic combo timer + 10x OVERDRIVE tier + 25% Combo Bank Bonus keeps players chaining blocks, hydrants, and ramps continuously.
@@ -61,7 +61,7 @@ On Roblox, **Engagement-Based Payouts (EBP)** reward experiences based on the sh
 When you are ready to publish for live Robux transactions:
 
 1. Publish the place to Roblox (**File → Publish to Roblox As...**).
-2. Open the [Roblox Creator Dashboard](https://create.roblox.com/) and select your **World of Destruction** experience.
+2. Open the [Roblox Creator Dashboard](https://create.roblox.com/) and select your **Rancakara City RP** experience.
 3. Navigate to **Monetization → Passes**:
    - Create the 5 GamePasses listed in Section 2 above and copy each generated **Pass ID**.
 4. Navigate to **Monetization → Developer Products**:
