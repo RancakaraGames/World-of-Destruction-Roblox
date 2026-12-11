@@ -1,9 +1,6 @@
 --!strict
 -- TrafficAndNPCAIService.script.luau
--- Manages Rancakara City's living, chaotic traffic and pedestrian world:
--- 1. Synchronized intersection traffic light cycling (Green -> Yellow -> Red).
--- 2. Four lightweight AI traffic vehicles, updated only near players.
--- 3. Four lightweight pedestrians, updated only near players; no event crowds.
+-- Manages a small, distance-gated traffic and pedestrian population for city RP.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
