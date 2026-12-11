@@ -10,6 +10,10 @@ on:
       - ".github/workflows/build-place.yml"
   workflow_dispatch:
 
+concurrency:
+  group: rancakara-place-build-main
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
