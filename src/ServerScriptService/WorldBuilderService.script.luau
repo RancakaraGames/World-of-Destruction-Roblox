@@ -1965,6 +1965,7 @@ end
 
 buildRancakaraCity()
 
+-- RP world rule: generated city contains no seasonal/live-event content.
 -- Remove seasonal/event-only content from the generated city.
 -- Core gameplay BindableEvents/RemoteEvents are intentionally kept; other services depend on them.
 local EVENT_CONTENT_NAME = {
