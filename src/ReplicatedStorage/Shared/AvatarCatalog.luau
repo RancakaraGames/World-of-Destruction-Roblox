@@ -61,11 +61,11 @@ AvatarCatalog.Items = {
 		PrimaryColor = Color3.fromRGB(45, 55, 72), AccentColor = Color3.fromRGB(56, 189, 248),
 		Description = "Classic urban streetwear hoodie built for everyday drifting and smashing.",
 	},
-	LeoCreatorJacket = {
-		Id = "LeoCreatorJacket", Name = "Leo Creator Jacket", Category = "Outfit",
+	RancakaraCreatorJacket = {
+		Id = "RancakaraCreatorJacket", Name = "Rancakara Creator Jacket", Category = "Outfit",
 		Currency = "Free", Price = 0, Rarity = "Rare",
 		PrimaryColor = Color3.fromRGB(220, 38, 38), AccentColor = Color3.fromRGB(250, 204, 21),
-		Description = "Signature Leo varsity stunt jacket with gold trim and reinforced shoulders.",
+		Description = "Signature Rancakara varsity stunt jacket with gold trim and reinforced shoulders.",
 	},
 	DemolitionJumpsuit = {
 		Id = "DemolitionJumpsuit", Name = "Demolition Jumpsuit", Category = "Outfit",
@@ -101,7 +101,7 @@ AvatarCatalog.Items = {
 		Id = "GoldenSovereignArmor", Name = "Golden Sovereign Armor", Category = "Outfit",
 		Currency = "Robux", Price = 249, ProductId = 0, Rarity = "Legendary",
 		PrimaryColor = Color3.fromRGB(234, 179, 8), AccentColor = Color3.fromRGB(254, 240, 138),
-		Description = "Solid 24K gold battle armor worn by Leo City royalty.",
+		Description = "Solid 24K gold battle armor worn by Rancakara City royalty.",
 		PerkLabel = "+10% CASH", CashMultiplierBonus = 0.10,
 	},
 
@@ -122,7 +122,7 @@ AvatarCatalog.Items = {
 		Id = "StreetSnapback", Name = "Street Snapback", Category = "Headgear",
 		Currency = "Free", Price = 0, Rarity = "Common",
 		PrimaryColor = Color3.fromRGB(220, 38, 38), AccentColor = Color3.fromRGB(255, 255, 255),
-		Description = "Forward-facing Leo City flat-brim snapback cap.",
+		Description = "Forward-facing Rancakara City flat-brim snapback cap.",
 	},
 	HardHatYellow = {
 		Id = "HardHatYellow", Name = "Site Boss Hard Hat", Category = "Headgear",
@@ -140,7 +140,7 @@ AvatarCatalog.Items = {
 		Id = "PoliceChiefCap", Name = "Police Chief Cap", Category = "Headgear",
 		Currency = "Cash", Price = 3000, Rarity = "Rare",
 		PrimaryColor = Color3.fromRGB(30, 41, 59), AccentColor = Color3.fromRGB(250, 204, 21),
-		Description = "Gold-badged commander peaked cap from Leo PD.",
+		Description = "Gold-badged commander peaked cap from Rancakara PD.",
 	},
 	NeonVisorHelm = {
 		Id = "NeonVisorHelm", Name = "Neon Visor Helm", Category = "Headgear",
@@ -307,9 +307,9 @@ AvatarCatalog.Items = {
 
 AvatarCatalog.Presets = {
 	{
-		Id = "LeoStar", Name = "Leo Star", Badge = "FREE STARTER",
+		Id = "RancakaraStar", Name = "Rancakara Star", Badge = "FREE STARTER",
 		Loadout = {
-			Outfit = "LeoCreatorJacket", Headgear = "StreetSnapback", BackAccessory = "WreckingToolPack",
+			Outfit = "RancakaraCreatorJacket", Headgear = "StreetSnapback", BackAccessory = "WreckingToolPack",
 			HeldGear = "NeonWrench", AuraTrail = "NoneAura", SkinTone = "SkinWarmTan",
 		},
 	},
@@ -352,7 +352,7 @@ AvatarCatalog.Presets = {
 
 function AvatarCatalog.GetDefaultLoadout(): AvatarLoadout
 	return {
-		Outfit = "LeoCreatorJacket",
+		Outfit = "RancakaraCreatorJacket",
 		Headgear = "StreetSnapback",
 		BackAccessory = "WreckingToolPack",
 		HeldGear = "NeonWrench",
@@ -454,7 +454,7 @@ function AvatarCatalog.ApplyLoadoutToCharacter(character: Model, loadout: Avatar
 	local rightLeg = (character:FindFirstChild("RightLowerLeg") or character:FindFirstChild("Right Leg")) :: BasePart?
 
 	local skinItem = AvatarCatalog.Items[loadout.SkinTone or "SkinWarmTan"] or AvatarCatalog.Items.SkinWarmTan
-	local outfitItem = AvatarCatalog.Items[loadout.Outfit or "LeoCreatorJacket"] or AvatarCatalog.Items.LeoCreatorJacket
+	local outfitItem = AvatarCatalog.Items[loadout.Outfit or "RancakaraCreatorJacket"] or AvatarCatalog.Items.RancakaraCreatorJacket
 
 	-- Apply skin tone & outfit colors across character limbs
 	for _, child in ipairs(character:GetChildren()) do
