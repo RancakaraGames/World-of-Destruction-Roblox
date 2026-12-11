@@ -100751,8 +100751,8 @@ configureCrispLighting()
 	    * TeleportToMission (RemoteEvent)
 	    * MissionStateUpdated (RemoteEvent)
 	- 7 Progressive Main Missions (The Manhattan Tour) that automatically advance one after another:
-	    1. "CHRISTMAS PARTY CRASH"      — Vector3.new(-36, 0, 18)   — Smash 8  — Reward: $1,500
-	    2. "TIMES SQUARE CONCERT MAYHEM"— Vector3.new(0, 0, -180)   — Smash 10 — Reward: $3,000
+	    1. "CITY PLAZA DISTRICT"      — Vector3.new(-36, 0, 18)   — Smash 8  — Reward: $1,500
+	    2. "DOWNTOWN TRANSIT DISTRICT"— Vector3.new(0, 0, -180)   — Smash 10 — Reward: $3,000
 	    3. "WALL STREET BANK HEIST"     — Vector3.new(180, 0, 0)    — Smash 6  — Reward: $6,000
 	    4. "SCHOOL & UNIVERSITY RUN"    — Vector3.new(-360, 0, 0)   — Smash 10 — Reward: $10,000
 	    5. "HOSPITAL EMERGENCY BLITZ"   — Vector3.new(-180, 0, -180)— Smash 10 — Reward: $16,000
@@ -100763,7 +100763,7 @@ configureCrispLighting()
 	- Physical 3D Mission Beacons in Workspace.ManhattanMissionZones:
 	    * Glowing 3D Ground Ring (Radius = 14)
 	    * Giant Rotating 3D Visual Symbol floating 12 studs above it (Golden Star, Green Dollar Sign,
-	      Red Cross, Ship Anchor/Boat, Christmas Tree, Electric Guitar, Graduation Cap) so young kids
+	      Red Cross, Ship Anchor/Boat, City Plaza marker, Graduation Cap) so young kids
 	      spot every landmark visually without reading a word!
 	    * Ensures Harbor Pier deck & smashable landmark props exist around each mission zone.
 	- Syncs Player Attributes:
@@ -100840,8 +100840,8 @@ local SpawnPlayerVehicleBindable = ServerStorage:FindFirstChild("SpawnPlayerVehi
 --------------------------------------------------------------------------------
 export type MissionSymbolKind =
 	"GoldenStar"
-	| "ChristmasTree"
-	| "ConcertGuitar"
+	| "GoldenStar"
+	| "GoldenStar"
 	| "DollarSign"
 	| "SchoolCap"
 	| "HospitalCross"
@@ -100867,12 +100867,12 @@ export type MissionDef = {
 
 local MAIN_MISSIONS: { MissionDef } = {
 	{
-		Id = "Main_1_ChristmasParty",
+		Id = "Main_1_CityPlaza",
 		Order = 1,
 		Category = "MAIN",
-		Title = "CHRISTMAS PARTY CRASH",
-		LandmarkName = "Rockefeller Christmas Plaza",
-		MapPinLabel = "CHRISTMAS PARTY",
+		Title = "CITY PLAZA DISTRICT",
+		LandmarkName = "Rancakara City Plaza",
+		MapPinLabel = "CITY PLAZA",
 		IconEmoji = "🎄",
 		TargetEmoji = "🎁",
 		Position = Vector3.new(-36, 0, 18),
@@ -100881,15 +100881,15 @@ local MAIN_MISSIONS: { MissionDef } = {
 		Goal = 8,
 		Reward = 1500,
 		Color = Color3.fromRGB(255, 215, 45),
-		SymbolKind = "ChristmasTree",
+		SymbolKind = "GoldenStar",
 	},
 	{
-		Id = "Main_2_ConcertMayhem",
+		Id = "Main_2_TransitHub",
 		Order = 2,
 		Category = "MAIN",
-		Title = "TIMES SQUARE CONCERT MAYHEM",
-		LandmarkName = "Times Square Concert Stage",
-		MapPinLabel = "CONCERT STAGE",
+		Title = "DOWNTOWN TRANSIT DISTRICT",
+		LandmarkName = "Downtown Transit Hub",
+		MapPinLabel = "TRANSIT HUB",
 		IconEmoji = "🎸",
 		TargetEmoji = "🔊",
 		Position = Vector3.new(0, 0, -180),
@@ -100898,7 +100898,7 @@ local MAIN_MISSIONS: { MissionDef } = {
 		Goal = 10,
 		Reward = 3000,
 		Color = Color3.fromRGB(255, 85, 220),
-		SymbolKind = "ConcertGuitar",
+		SymbolKind = "GoldenStar",
 	},
 	{
 		Id = "Main_3_BankHeist",
@@ -100989,12 +100989,12 @@ local MAIN_MISSIONS: { MissionDef } = {
 
 local SIDE_MISSIONS: { MissionDef } = {
 	{
-		Id = "Side_ChristmasMarket",
+		Id = "Side_CityPlaza",
 		Order = 1,
 		Category = "SIDE",
-		Title = "CHRISTMAS PARTY CRASH",
-		LandmarkName = "🎄 Christmas Market",
-		MapPinLabel = "🎄 Christmas Market",
+		Title = "CITY PLAZA DISTRICT",
+		LandmarkName = "🏙️ City Plaza",
+		MapPinLabel = "🏙️ City Plaza",
 		IconEmoji = "🎄",
 		TargetEmoji = "🎁",
 		Position = Vector3.new(-36, 0, 18),
@@ -101003,15 +101003,15 @@ local SIDE_MISSIONS: { MissionDef } = {
 		Goal = 8,
 		Reward = 1500,
 		Color = Color3.fromRGB(65, 235, 115),
-		SymbolKind = "ChristmasTree",
+		SymbolKind = "GoldenStar",
 	},
 	{
-		Id = "Side_ConcertStage",
+		Id = "Side_TransitHub",
 		Order = 2,
 		Category = "SIDE",
-		Title = "TIMES SQUARE CONCERT MAYHEM",
-		LandmarkName = "🎸 Concert Stage",
-		MapPinLabel = "🎸 Concert Stage",
+		Title = "DOWNTOWN TRANSIT DISTRICT",
+		LandmarkName = "🚉 Transit Hub",
+		MapPinLabel = "🚉 Transit Hub",
 		IconEmoji = "🎸",
 		TargetEmoji = "🔊",
 		Position = Vector3.new(0, 0, -180),
@@ -101020,7 +101020,7 @@ local SIDE_MISSIONS: { MissionDef } = {
 		Goal = 10,
 		Reward = 3000,
 		Color = Color3.fromRGB(255, 85, 220),
-		SymbolKind = "ConcertGuitar",
+		SymbolKind = "GoldenStar",
 	},
 	{
 		Id = "Side_GoldBank",
@@ -101314,24 +101314,6 @@ local function buildRotating3DSymbol(parent: Instance, centerPos: Vector3, kind:
 		addPart("StarRay3", Vector3.new(7.2, 2.0, 1.2), CFrame.Angles(0, 0, math.rad(45)), gold)
 		addPart("StarRay4", Vector3.new(7.2, 2.0, 1.2), CFrame.Angles(0, 0, math.rad(-45)), gold)
 		addPart("StarJewel", Vector3.new(3.2, 3.2, 2.0), CFrame.identity, Color3.fromRGB(255, 250, 175), Enum.Material.Neon, Enum.PartType.Ball)
-	elseif kind == "ChristmasTree" then
-		-- Giant 3D Holiday Tree with Gold Star Topper & Ornaments
-		local green = Color3.fromRGB(40, 225, 95)
-		local gold = Color3.fromRGB(255, 220, 45)
-		addPart("TreeTrunk", Vector3.new(1.8, 2.6, 1.8), CFrame.new(0, -3.2, 0), Color3.fromRGB(125, 78, 42), Enum.Material.Wood)
-		addPart("TreeTier1", Vector3.new(6.8, 2.2, 6.8), CFrame.new(0, -1.4, 0), green)
-		addPart("TreeTier2", Vector3.new(5.0, 2.2, 5.0), CFrame.new(0, 0.6, 0), green)
-		addPart("TreeTier3", Vector3.new(3.2, 2.2, 3.2), CFrame.new(0, 2.5, 0), green)
-		addPart("TreeStarA", Vector3.new(2.6, 2.6, 0.9), CFrame.new(0, 4.4, 0) * CFrame.Angles(0, 0, math.rad(45)), gold)
-		addPart("TreeStarB", Vector3.new(2.6, 2.6, 0.9), CFrame.new(0, 4.4, 0), gold)
-	elseif kind == "ConcertGuitar" then
-		-- Giant 3D Neon Electric Guitar / Music Icon
-		local magenta = Color3.fromRGB(255, 75, 215)
-		local cyan = Color3.fromRGB(55, 235, 255)
-		addPart("GuitarBodyLower", Vector3.new(4.8, 3.4, 1.2), CFrame.new(-1.2, -1.4, 0) * CFrame.Angles(0, 0, math.rad(-35)), magenta)
-		addPart("GuitarBodyUpper", Vector3.new(3.6, 2.4, 1.2), CFrame.new(0.2, 0.2, 0) * CFrame.Angles(0, 0, math.rad(-35)), cyan)
-		addPart("GuitarNeck", Vector3.new(1.1, 6.5, 0.8), CFrame.new(1.8, 2.0, 0) * CFrame.Angles(0, 0, math.rad(-35)), Color3.fromRGB(255, 230, 85))
-		addPart("GuitarHeadstock", Vector3.new(1.8, 2.0, 1.0), CFrame.new(3.4, 4.2, 0) * CFrame.Angles(0, 0, math.rad(-35)), magenta)
 	elseif kind == "DollarSign" then
 		-- Giant 3D Green Dollar Sign ($)
 		local emerald = Color3.fromRGB(55, 255, 110)
