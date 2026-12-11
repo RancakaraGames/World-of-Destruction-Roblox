@@ -1,7 +1,7 @@
 --!strict
 --[[
 	VehicleClientController.client.luau
-	High-playability arcade driving controller for World of Destruction (Leo City).
+	High-playability arcade driving controller for Rancakara City RP (Rancakara City).
 
 	Features:
 	  - Instant-response keyboard (W/A/S/D + Arrow keys), gamepad, touch, and VehicleSeat inputs
