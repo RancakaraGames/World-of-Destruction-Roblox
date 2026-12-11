@@ -1,7 +1,7 @@
 --!strict
 --[[
 	MissionMapAndVisualGuideUI.client.luau
-	World of Destruction (Roblox)
+	Rancakara City RP (Roblox)
 
 	Kid-Friendly 3D Visual Guide + Self-Explanatory Picture Progress Strip + Interactive Manhattan Map:
 	1. 3D Overhead Direction Arrow (`WODKidGuideArrow3D`):
