@@ -119427,7 +119427,7 @@ refreshInputPlatform(nil)
 	DestructionSmashClient.client.luau
 	Client-side zero-resistance prop smashing, 5-tier destruction power system,
 	intact traffic-vehicle flip physics, responsive high-grip brake assist,
-	and dynamic brake lights + skid trails for World of Destruction (Leo City).
+	and dynamic brake lights + skid trails for Rancakara City RP (Rancakara City).
 
 	Features:
 	  1. 5-Tier Destruction Power System & Zero-Resistance Client Bumper Smash Sweep:
@@ -119692,11 +119692,11 @@ local function resolveDestructibleProp(part: BasePart, myVehicle: Model): Instan
 		return bestMatch
 	end
 
-	-- Also check if the part lives inside Workspace.LeoCity.DestructibleProps or TrafficLights
-	local leoCity = Workspace:FindFirstChild("LeoCity")
-	if leoCity then
-		local propsFolder = leoCity:FindFirstChild("DestructibleProps")
-		local lightsFolder = leoCity:FindFirstChild("TrafficLights")
+	-- Also check if the part lives inside Workspace.RancakaraCity.DestructibleProps or TrafficLights
+	local rancakaraCity = Workspace:FindFirstChild("RancakaraCity")
+	if rancakaraCity then
+		local propsFolder = rancakaraCity:FindFirstChild("DestructibleProps")
+		local lightsFolder = rancakaraCity:FindFirstChild("TrafficLights")
 		local node: Instance? = part
 		while node and node.Parent and node.Parent ~= Workspace do
 			if (propsFolder and node.Parent == propsFolder) or (lightsFolder and node.Parent == lightsFolder) then
