@@ -96471,7 +96471,6 @@ end)
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
@@ -97977,107 +97976,7 @@ end
 Players.PlayerAdded:Connect(onPlayerAdded)
 Players.PlayerRemoving:Connect(onPlayerRemoving)
 
---------------------------------------------------------------------------------
--- Main Heartbeat Loop: Dynamic Combo Timer & Live Chaos Mission Cycling
---------------------------------------------------------------------------------
-local missionSyncAccumulator = 0
-
-RunService.Heartbeat:Connect(function(dt: number)
-	missionSyncAccumulator += dt
-	local shouldBroadcastMission = missionSyncAccumulator >= 1.0
-	if shouldBroadcastMission then
-		missionSyncAccumulator = 0
-	end
-
-	-- Update Act 5 Boss Goliath Convoy patrol along Grand Central Avenue ((-140 <-> 140)) & check player ramming
-	if activeBossHull and activeBossHull.Parent and activeBossHealth > 0 then
-		bossPatrolPhase += dt * 0.45
-		local zPos = math.sin(bossPatrolPhase) * 140
-		local dirZ = math.cos(bossPatrolPhase)
-		local yaw = if dirZ >= 0 then math.pi else 0
-		activeBossHull.CFrame = CFrame.new(0, 3.8, zPos) * CFrame.Angles(0, yaw, 0)
-
-		for _, plr in ipairs(Players:GetPlayers()) do
-			local st = playerStates[plr.UserId]
-			if st and st.CampaignAct == 5 and not st.CampaignCompleted then
-				plr:SetAttribute("BossPosition", activeBossHull.Position)
-				local char = plr.Character
-				local hum = char and char:FindFirstChildOfClass("Humanoid")
-				local refPart: BasePart? = if hum and hum.SeatPart then hum.SeatPart else (char and char:FindFirstChild("HumanoidRootPart") :: BasePart?)
-				if refPart then
-					local dist = (refPart.Position - activeBossHull.Position).Magnitude
-					local spd = refPart.AssemblyLinearVelocity.Magnitude
-					if dist <= 22.0 and spd >= 24.0 then
-						damageBossConvoy(plr, math.clamp(spd * 4.0, 220, 350))
-					end
-				end
-			end
-		end
-	end
-
-	for _, player in ipairs(Players:GetPlayers()) do
-		local state = playerStates[player.UserId]
-		if not state then
-			continue
-		end
-
-		-- 1. Tick dynamic 4.5s Chaos Combo timer
-		if state.ComboCount > 0 and state.ComboTimer > 0 then
-			state.ComboTimer = math.max(0, state.ComboTimer - dt)
-			player:SetAttribute("ComboTimer", tonumber(string.format("%.2f", state.ComboTimer)))
-			player:SetAttribute("ComboTimerRatio", math.clamp(state.ComboTimer / COMBO_BASE_WINDOW, 0, 1))
-
-			if state.ComboTimer <= 0 then
-				finishAndBankCombo(player, state)
-			end
-		end
-
-		-- 1B. Tick 30s Golden 3X Frenzy Jackpot buff
-		if state.GoldenFrenzyRemaining > 0 then
-			state.GoldenFrenzyRemaining = math.max(0, state.GoldenFrenzyRemaining - dt)
-			if state.GoldenFrenzyRemaining <= 0 then
-				player:SetAttribute("Golden3xFrenzyActive", false)
-				player:SetAttribute("Golden3xFrenzyRemaining", 0)
-			elseif shouldBroadcastMission then
-				player:SetAttribute("Golden3xFrenzyRemaining", math.ceil(state.GoldenFrenzyRemaining))
-			end
-		end
-
-		-- 2. Tick Live Chaos Mission / Timed Challenge
-		if state.MissionIntermission > 0 then
-			state.MissionIntermission = math.max(0, state.MissionIntermission - dt)
-			if state.MissionIntermission <= 0 then
-				startMission(player, state, state.MissionIndex + 1)
-			end
-		elseif state.MissionTimeRemaining > 0 then
-			state.MissionTimeRemaining = math.max(0, state.MissionTimeRemaining - dt)
-
-			-- Check "Survive 3-Star Heat for 45s!" mission type
-			local def = getActiveMissionDef(state)
-			if def.Kind == "SurviveHeat" then
-				local reqStars = def.RequiredHeatStars or 3
-				local currentStars = tonumber(player:GetAttribute("HeatStars")) or 0
-				local isBusted = player:GetAttribute("IsBusted") == true
-				if currentStars >= reqStars and not isBusted then
-					state.HeatSurvivalAccumulator += dt
-					if state.HeatSurvivalAccumulator >= 1.0 then
-						local wholeSeconds = math.floor(state.HeatSurvivalAccumulator)
-						state.HeatSurvivalAccumulator -= wholeSeconds
-						advanceMissionProgress(player, "SurviveHeat", wholeSeconds)
-					end
-				end
-			end
-
-			if state.MissionTimeRemaining <= 0 and state.MissionIntermission <= 0 then
-				-- Mission timer expired; rotate to next mission after short intermission
-				state.MissionIntermission = MISSION_INTERMISSION * 0.65
-				syncMissionToPlayer(player, state, "Expired")
-			elseif shouldBroadcastMission then
-				player:SetAttribute("MissionTimeRemaining", math.max(0, math.ceil(state.MissionTimeRemaining)))
-			end
-		end
-	end
-end)
+-- Arcade combo, boss patrol, and timed mission heartbeat removed. RP jobs run independently.
 ]]></ProtectedString>
 			</Properties>
 		</Item>
