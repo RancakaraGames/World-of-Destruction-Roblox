@@ -2,7 +2,7 @@
 --[[
 	OnFootController.client.luau
 	Enhanced on-foot character movement & vehicle interaction controller
-	for World of Destruction (Leo City).
+	for Rancakara City RP (Rancakara City).
 
 	Features (inspired by OnFootController.swift & HeroCharacter.swift):
 	  - Smooth Sprint (LeftShift / L3 / Touch) with speed ramp & subtle FOV boost
