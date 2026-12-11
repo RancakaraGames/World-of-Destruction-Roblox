@@ -1,6 +1,6 @@
 --!strict
 -- DestructionService.script.luau
--- High-impact Roblox physics destruction system for Leo City with 5-Tier Destruction Power System:
+-- High-impact Roblox physics destruction system for Rancakara City with 5-Tier Destruction Power System:
 -- - Computes player SmashPowerTier (1..5) from vehicle archetype + Plow upgrade level and publishes
 --   `player:SetAttribute("SmashPowerTier", tier)`.
 -- - Enforces RequiredTier (1..5) per prop:
@@ -356,11 +356,11 @@ local function resolveDestructibleInstance(candidate: Instance?): Instance?
 		return bestMatch
 	end
 
-	-- Check if inside Workspace.LeoCity.DestructibleProps or TrafficLights
-	local leoCity = Workspace:FindFirstChild("LeoCity")
-	if leoCity then
-		local propsFolder = leoCity:FindFirstChild("DestructibleProps")
-		local lightsFolder = leoCity:FindFirstChild("TrafficLights")
+	-- Check if inside Workspace.RancakaraCity.DestructibleProps or TrafficLights
+	local rancakaraCity = Workspace:FindFirstChild("RancakaraCity")
+	if rancakaraCity then
+		local propsFolder = rancakaraCity:FindFirstChild("DestructibleProps")
+		local lightsFolder = rancakaraCity:FindFirstChild("TrafficLights")
 		local node: Instance? = candidate
 		while node and node.Parent and node.Parent ~= Workspace do
 			if (propsFolder and node.Parent == propsFolder) or (lightsFolder and node.Parent == lightsFolder) then
@@ -964,13 +964,13 @@ for _, inst in ipairs(CollectionService:GetTagged("Destructible")) do
 end
 CollectionService:GetInstanceAddedSignal("Destructible"):Connect(bindDestructible)
 
--- Also ensure any untagged props inside Workspace.LeoCity.DestructibleProps are tagged & bound
+-- Also ensure any untagged props inside Workspace.RancakaraCity.DestructibleProps are tagged & bound
 task.defer(function()
-	local leoCity = Workspace:WaitForChild("LeoCity", 15)
-	if not leoCity then
+	local rancakaraCity = Workspace:WaitForChild("RancakaraCity", 15)
+	if not rancakaraCity then
 		return
 	end
-	local propsFolder = leoCity:WaitForChild("DestructibleProps", 10)
+	local propsFolder = rancakaraCity:WaitForChild("DestructibleProps", 10)
 	if propsFolder then
 		for _, child in ipairs(propsFolder:GetChildren()) do
 			if not CollectionService:HasTag(child, "Destructible") then
