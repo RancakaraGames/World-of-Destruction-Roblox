@@ -1,18 +1,18 @@
 --!strict
 --[[
 	AutomatedSelfTest.script.luau
-	World of Destruction (Roblox) — Version 1.0
+	Rancakara City RP (Roblox) — Version 1.0
 	
 	Runs an automated diagnostic self-test on server boot in Roblox Studio,
 	verifying that:
 	1. ReplicatedStorage.Shared modules (GameConfig, Types, Remotes, VehicleCatalog) load cleanly
 	2. ReplicatedStorage.Remotes RemoteEvents & RemoteFunctions are active
-	3. Workspace.LeoCity world geometry, navigation beacons, destructibles, and vehicles exist
+	3. Workspace.RancakaraCity world geometry, navigation beacons, destructibles, and vehicles exist
 	4. ServerStorage BindableEvents & BindableFunctions are wired
 	5. Lighting post-processing & graphics atmosphere effects are active
 	6. Player leaderstats, 50-Level Progression, and Monetization services are operational
 	
-	Prints a clear formatted `=== WORLD OF DESTRUCTION v1.0 DIAGNOSTIC REPORT ===`
+	Prints a clear formatted `=== RANCAKARA CITY RP v1.0 DIAGNOSTIC REPORT ===`
 	in the Roblox Studio Output window and sets `Workspace:SetAttribute("SelfTestPassed", true)`.
 ]]
 
@@ -88,19 +88,19 @@ local function runDiagnostics()
 		string.format("%d Remote instances registered", remoteCount)
 	)
 
-	-- 3. Verify Workspace.LeoCity & Destructibles & Vehicles
-	local leoCity = Workspace:FindFirstChild("LeoCity")
-	local descCount = if leoCity then #leoCity:GetDescendants() else #Workspace:GetDescendants()
-	local gridRadius = tonumber(Workspace:GetAttribute("LeoCityGridRadius")) or 4
-	local blockSize = tonumber(Workspace:GetAttribute("LeoCityBlockSize")) or 200
+	-- 3. Verify Workspace.RancakaraCity & Destructibles & Vehicles
+	local rancakaraCity = Workspace:FindFirstChild("RancakaraCity")
+	local descCount = if rancakaraCity then #rancakaraCity:GetDescendants() else #Workspace:GetDescendants()
+	local gridRadius = tonumber(Workspace:GetAttribute("RancakaraCityGridRadius")) or 4
+	local blockSize = tonumber(Workspace:GetAttribute("RancakaraCityBlockSize")) or 200
 	recordCheck(
 		"WORLD",
-		"Leo City Map & Geometry",
+		"Rancakara City Map & Geometry",
 		descCount > 25 and gridRadius >= 4 and blockSize >= 200,
 		string.format("Active (%d world instances, %dx%d grid @ %d studs/block)", descCount, gridRadius * 2 + 1, gridRadius * 2 + 1, blockSize)
 	)
 
-	local beacons = (if leoCity then leoCity:FindFirstChild("CityNavigationBeacons") else nil)
+	local beacons = (if rancakaraCity then rancakaraCity:FindFirstChild("CityNavigationBeacons") else nil)
 		or Workspace:FindFirstChild("CityNavigationBeacons")
 	local beaconCount = if beacons then #beacons:GetChildren() else 0
 	recordCheck(
@@ -207,7 +207,7 @@ local function runDiagnostics()
 	local bannerLines = {
 		"",
 		"======================================================================",
-		"===         WORLD OF DESTRUCTION v1.0 DIAGNOSTIC REPORT            ===",
+		"===         RANCAKARA CITY RP v1.0 DIAGNOSTIC REPORT            ===",
 		"======================================================================",
 	}
 	for _, r in ipairs(results) do
