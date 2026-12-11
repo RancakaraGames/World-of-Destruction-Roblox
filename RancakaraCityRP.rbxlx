@@ -106356,7 +106356,9 @@ function SpawnPlayerVehicle(
 end
 
 local function spawnParkedCityVehicles()
+	-- Keep only three decorative parked vehicles; player-owned vehicles remain unaffected.
 	for idx, spec in ipairs(PARKED_SPAWN_SPOTS) do
+		if idx > 3 then break end
 		local color = spec.Color or VehicleCatalog.GetRandomTrafficColor()
 		local model = VehicleCatalog.BuildVehicle(spec.Archetype, {
 			PrimaryColor = color,
