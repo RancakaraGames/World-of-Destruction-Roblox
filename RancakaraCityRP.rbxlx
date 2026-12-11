@@ -106323,7 +106323,7 @@ Players.PlayerRemoving:Connect(cleanupPlayerProgression)
 				<string name="Name">RoleplayJobsService</string>
 				<ProtectedString name="Source"><![CDATA[--!strict
 -- RoleplayJobsService.script.luau
--- One lightweight, server-owned job checkpoint per active player. No roaming NPC crowds.
+-- Lightweight server-owned RP jobs. Job characters exist only during an active shift.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -106352,9 +106352,10 @@ local remotes = ensureFolder(ReplicatedStorage, "Remotes")
 local SelectRole = ensureRemote(remotes, "SelectRole")
 local StartRoleJob = ensureRemote(remotes, "StartRoleJob")
 local StopRoleJob = ensureRemote(remotes, "StopRoleJob")
-local CompleteRoleJob = ensureRemote(remotes, "CompleteRoleJob") -- compatibility with older UI versions
+local CompleteRoleJob = ensureRemote(remotes, "CompleteRoleJob")
 local markerRoot = ensureFolder(Workspace, "ActiveRoleplayJobs")
 
+-- The economy service connects to this shared server-only BindableEvent.
 local addCashEvent = ServerStorage:WaitForChild("AddCashEvent", 15)
 if not (addCashEvent and addCashEvent:IsA("BindableEvent")) then
 	local existing = ServerStorage:FindFirstChild("AddCashEvent")
@@ -106368,8 +106369,30 @@ if not (addCashEvent and addCashEvent:IsA("BindableEvent")) then
 	end
 end
 
+-- Wait briefly for the city builder to publish its landmark positions.
+local readyDeadline = os.clock() + 30
+while Workspace:GetAttribute("RancakaraCityReady") ~= true and os.clock() < readyDeadline do
+	task.wait(0.25)
+end
+local cityRoot = Workspace:FindFirstChild("RancakaraCity")
+local function landmark(attributeName: string, fallback: Vector3): Vector3
+	if cityRoot then
+		local value = cityRoot:GetAttribute(attributeName)
+		if typeof(value) == "Vector3" then return value end
+	end
+	return fallback
+end
+
 type JobPoint = { name: string, position: Vector3, action: string, object: string }
-type JobState = { active: boolean, stage: number, checkpoint: number, target: Vector3?, targetName: string, marker: Instance? }
+type JobState = {
+	active: boolean,
+	stage: number,
+	checkpoint: number,
+	target: Vector3?,
+	targetName: string,
+	marker: Instance?,
+	actor: Instance?,
+}
 
 local allowedRoles = {
 	Citizen = true,
@@ -106379,23 +106402,30 @@ local allowedRoles = {
 	["Delivery Driver"] = true,
 }
 
+local cityPlaza = landmark("ChristmasPartyPos", Vector3.new(-36, 0, 18))
+local bankDistrict = landmark("WallStreetBankPos", Vector3.new(180, 0, 0))
+local university = landmark("UniversityPos", Vector3.new(-360, 0, 0))
+local hospital = landmark("HospitalPos", Vector3.new(-180, 0, -180))
+local harbor = landmark("HarborPortPos", Vector3.new(720, 0, 0))
+local centralPark = landmark("CentralParkMonumentPos", Vector3.new(-180, 0, 180))
+
 local routes: { [string]: { JobPoint } } = {
 	["Taxi Driver"] = {
-		{ name = "Passenger pickup • City Plaza", position = Vector3.new(-36, 0, 18), action = "Pick up passenger", object = "Taxi passenger" },
-		{ name = "Passenger drop-off • Bank District", position = Vector3.new(180, 0, 0), action = "Drop off passenger", object = "Taxi destination" },
+		{ name = "Passenger pickup • City Plaza", position = cityPlaza, action = "Pick up passenger", object = "Taxi passenger" },
+		{ name = "Passenger drop-off • Bank District", position = bankDistrict, action = "Drop off passenger", object = "Taxi destination" },
 	},
 	Paramedic = {
-		{ name = "Emergency call • Hospital District", position = Vector3.new(-180, 0, -180), action = "Assist patient", object = "Emergency patient" },
-		{ name = "Return to medical center", position = Vector3.new(-132, 0, -180), action = "Check in patient", object = "Medical center" },
+		{ name = "Emergency call • Hospital District", position = hospital, action = "Assist patient", object = "Emergency patient" },
+		{ name = "Return to medical center", position = hospital + Vector3.new(48, 0, 0), action = "Check in patient", object = "Medical center" },
 	},
 	["Delivery Driver"] = {
-		{ name = "Collect cargo • Harbor", position = Vector3.new(720, 0, 0), action = "Collect package", object = "Delivery cargo" },
-		{ name = "Deliver cargo • University District", position = Vector3.new(-360, 0, 0), action = "Deliver package", object = "Delivery address" },
+		{ name = "Collect cargo • Harbor", position = harbor, action = "Collect package", object = "Delivery cargo" },
+		{ name = "Deliver cargo • University District", position = university, action = "Deliver package", object = "Delivery address" },
 	},
 	["Police Officer"] = {
-		{ name = "Patrol checkpoint • Downtown", position = Vector3.new(0, 0, -180), action = "Check patrol point", object = "Police checkpoint" },
-		{ name = "Patrol checkpoint • Bank District", position = Vector3.new(180, 0, 0), action = "Check patrol point", object = "Police checkpoint" },
-		{ name = "Patrol checkpoint • Central Park", position = Vector3.new(-180, 0, 180), action = "Check patrol point", object = "Police checkpoint" },
+		{ name = "Patrol checkpoint • Downtown", position = cityPlaza, action = "Check patrol point", object = "Police checkpoint" },
+		{ name = "Patrol checkpoint • Bank District", position = bankDistrict, action = "Check patrol point", object = "Police checkpoint" },
+		{ name = "Patrol checkpoint • Central Park", position = centralPark, action = "Check patrol point", object = "Police checkpoint" },
 	},
 }
 
@@ -106412,15 +106442,84 @@ local function pay(player: Player, amount: number, reason: string)
 	end
 end
 
-local function removeMarker(state: JobState)
-	if state.marker then
-		state.marker:Destroy()
-		state.marker = nil
-	end
+local function removeInstance(instance: Instance?)
+	if instance then instance:Destroy() end
 end
 
-local function clearJob(player: Player, state: JobState, text: string)
-	removeMarker(state)
+local function removeJobObjects(state: JobState)
+	removeInstance(state.marker)
+	removeInstance(state.actor)
+	state.marker = nil
+	state.actor = nil
+end
+
+-- Static, low-part-count character; no Humanoid, pathfinding, or background AI.
+local function spawnJobCharacter(player: Player, role: string, point: JobPoint): Model
+	local model = Instance.new("Model")
+	model.Name = (role == "Taxi Driver" and "ActivePassenger_" or "ActivePatient_") .. tostring(player.UserId)
+	local base = point.position
+	local skin = Color3.fromRGB(202, 158, 122)
+	local clothing = if role == "Taxi Driver" then Color3.fromRGB(45, 93, 145) else Color3.fromRGB(224, 230, 238)
+
+	local function part(name: string, size: Vector3, offset: Vector3, color: Color3, shape: Enum.PartType?)
+		local p = Instance.new("Part")
+		p.Name = name
+		p.Size = size
+		p.Position = base + offset
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanTouch = false
+		p.CanQuery = false
+		p.CastShadow = false
+		p.Material = Enum.Material.SmoothPlastic
+		p.Color = color
+		if shape then p.Shape = shape end
+		p.Parent = model
+		return p
+	end
+
+	part("Torso", Vector3.new(1.35, 1.65, 0.72), Vector3.new(0, 2.25, 0), clothing, nil)
+	part("Head", Vector3.new(0.9, 0.9, 0.9), Vector3.new(0, 3.55, 0), skin, Enum.PartType.Ball)
+	part("LeftArm", Vector3.new(0.38, 1.45, 0.42), Vector3.new(-0.9, 2.25, 0), clothing, nil)
+	part("RightArm", Vector3.new(0.38, 1.45, 0.42), Vector3.new(0.9, 2.25, 0), clothing, nil)
+	part("LeftLeg", Vector3.new(0.48, 1.35, 0.5), Vector3.new(-0.34, 0.85, 0), Color3.fromRGB(38, 42, 52), nil)
+	part("RightLeg", Vector3.new(0.48, 1.35, 0.5), Vector3.new(0.34, 0.85, 0), Color3.fromRGB(38, 42, 52), nil)
+
+	local root = Instance.new("Part")
+	root.Name = "VisualRoot"
+	root.Size = Vector3.new(1, 1, 1)
+	root.Transparency = 1
+	root.Anchored = true
+	root.CanCollide = false
+	root.CanTouch = false
+	root.CanQuery = false
+	root.Position = base + Vector3.new(0, 2, 0)
+	root.Parent = model
+	model.PrimaryPart = root
+
+	local billboard = Instance.new("BillboardGui")
+	billboard.Name = "JobCharacterLabel"
+	billboard.Size = UDim2.fromOffset(150, 34)
+	billboard.StudsOffset = Vector3.new(0, 2.7, 0)
+	billboard.AlwaysOnTop = true
+	billboard.MaxDistance = 90
+	billboard.Parent = root
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 0.25
+	label.BackgroundColor3 = Color3.fromRGB(20, 27, 38)
+	label.TextColor3 = Color3.fromRGB(255, 255, 255)
+	label.TextScaled = true
+	label.Font = Enum.Font.GothamBold
+	label.Text = if role == "Taxi Driver" then "PASSENGER" else "PATIENT"
+	label.Parent = billboard
+
+	model.Parent = markerRoot
+	return model
+end
+
+local function clearJob(player: Player, state: JobState, message: string)
+	removeJobObjects(state)
 	state.active = false
 	state.stage = 0
 	state.checkpoint = 0
@@ -106430,104 +106529,32 @@ local function clearJob(player: Player, state: JobState, text: string)
 	player:SetAttribute("JobTargetName", "")
 	player:SetAttribute("JobTargetPosition", nil)
 	player:SetAttribute("JobStage", 0)
-	sendMessage(player, text)
+	sendMessage(player, message)
 end
 
-local function progressJob(player: Player, state: JobState)
-	if not state.active or not state.target then return end
-	local role = tostring(player:GetAttribute("Role") or "Citizen")
-	local route = routes[role]
-	if not route then
-		clearJob(player, state, "Shift ended.")
-		return
-	end
-
-	if role == "Police Officer" then
-		state.checkpoint = (state.checkpoint % #route) + 1
-		state.stage += 1
-		if state.stage % #route == 1 then
-			pay(player, rewards[role], "PolicePatrol")
-			sendMessage(player, "Patrol circuit complete. +$" .. tostring(rewards[role]) .. ". Keep patrolling.")
-		else
-			sendMessage(player, "Checkpoint verified. Continue your patrol.")
-		end
-		local nextPoint = route[state.checkpoint]
-		state.target = nextPoint.position
-		state.targetName = nextPoint.name
-	else
-		if state.stage < #route then
-			state.stage += 1
-			local nextPoint = route[state.stage]
-			state.target = nextPoint.position
-			state.targetName = nextPoint.name
-			sendMessage(player, "Good work. Continue to the next stop.")
-		else
-			local amount = rewards[role] or 0
-			pay(player, amount, role:gsub(" ", "") .. "Job")
-			clearJob(player, state, "Shift completed. +$" .. tostring(amount) .. ". Start another shift when ready.")
-			return
-		end
-	end
-
-	player:SetAttribute("JobTargetName", state.targetName)
-	player:SetAttribute("JobTargetPosition", state.target)
-	player:SetAttribute("JobStage", state.stage)
-
-	local point = route[state.checkpoint > 0 and state.checkpoint or state.stage]
-	if role ~= "Police Officer" then point = route[state.stage] end
-	if point then
-		removeMarker(state)
-		local marker = Instance.new("Part")
-		marker.Name = "JobCheckpoint_" .. tostring(player.UserId)
-		marker.Shape = Enum.PartType.Ball
-		marker.Size = Vector3.new(4, 4, 4)
-		marker.Position = Vector3.new(state.target.X, state.target.Y + 3, state.target.Z)
-		marker.Anchored = true
-		marker.CanCollide = false
-		marker.CanTouch = false
-		marker.Material = Enum.Material.Neon
-		marker.Color = Color3.fromRGB(255, 196, 70)
-		marker.Transparency = 0.2
-		marker.Parent = markerRoot
-		local prompt = Instance.new("ProximityPrompt")
-		prompt.Name = "JobInteraction"
-		prompt.ActionText = point.action
-		prompt.ObjectText = point.object
-		prompt.HoldDuration = 0.6
-		prompt.MaxActivationDistance = 12
-		prompt.RequiresLineOfSight = false
-		prompt.Parent = marker
-		prompt.Triggered:Connect(function(triggeringPlayer)
-			if triggeringPlayer ~= player or not state.active or state.marker ~= marker then return end
-			local character = player.Character
-			local root = character and character:FindFirstChild("HumanoidRootPart")
-			if not (root and root:IsA("BasePart")) then return end
-			if (root.Position - marker.Position).Magnitude > 16 then return end
-			progressJob(player, state)
-		end)
-		state.marker = marker
-	end
-end
-
-local function setTarget(player: Player, state: JobState, point: JobPoint)
+local function setTarget(player: Player, state: JobState, role: string, point: JobPoint)
+	removeJobObjects(state)
 	state.target = point.position
 	state.targetName = point.name
 	player:SetAttribute("JobTargetName", point.name)
 	player:SetAttribute("JobTargetPosition", point.position)
 	player:SetAttribute("JobStage", state.stage)
-	removeMarker(state)
+
 	local marker = Instance.new("Part")
 	marker.Name = "JobCheckpoint_" .. tostring(player.UserId)
 	marker.Shape = Enum.PartType.Ball
 	marker.Size = Vector3.new(4, 4, 4)
-	marker.Position = Vector3.new(point.position.X, point.position.Y + 3, point.position.Z)
+	marker.Position = point.position + Vector3.new(0, 3, 0)
 	marker.Anchored = true
 	marker.CanCollide = false
 	marker.CanTouch = false
+	marker.CanQuery = false
+	marker.CastShadow = false
 	marker.Material = Enum.Material.Neon
 	marker.Color = Color3.fromRGB(255, 196, 70)
 	marker.Transparency = 0.2
 	marker.Parent = markerRoot
+
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "JobInteraction"
 	prompt.ActionText = point.action
@@ -106537,19 +106564,54 @@ local function setTarget(player: Player, state: JobState, point: JobPoint)
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = marker
 	state.marker = marker
+
+	if state.stage == 1 and (role == "Taxi Driver" or role == "Paramedic") then
+		state.actor = spawnJobCharacter(player, role, point)
+	end
+
 	prompt.Triggered:Connect(function(triggeringPlayer)
 		if triggeringPlayer ~= player or not state.active or state.marker ~= marker then return end
 		local character = player.Character
 		local root = character and character:FindFirstChild("HumanoidRootPart")
 		if not (root and root:IsA("BasePart")) then return end
 		if (root.Position - marker.Position).Magnitude > 16 then return end
-		progressJob(player, state)
+
+		if role == "Police Officer" then
+			state.checkpoint = (state.checkpoint % #routes[role]) + 1
+			state.stage += 1
+			if state.stage % #routes[role] == 0 then
+				pay(player, rewards[role], "PolicePatrol")
+				sendMessage(player, "Patrol circuit complete. +$" .. tostring(rewards[role]) .. ". Keep patrolling.")
+			else
+				sendMessage(player, "Checkpoint verified. Continue your patrol.")
+			end
+			setTarget(player, state, role, routes[role][state.checkpoint])
+			return
+		end
+
+		if state.stage < #routes[role] then
+			state.stage += 1
+			sendMessage(player, "Good work. Continue to the next stop.")
+			setTarget(player, state, role, routes[role][state.stage])
+		else
+			local amount = rewards[role] or 0
+			pay(player, amount, role:gsub(" ", "") .. "Job")
+			clearJob(player, state, "Shift completed. +$" .. tostring(amount) .. ". Start another shift when ready.")
+		end
 	end)
 end
 
 local function setupPlayer(player: Player)
 	if states[player.UserId] then return end
-	states[player.UserId] = { active = false, stage = 0, checkpoint = 0, target = nil, targetName = "", marker = nil }
+	states[player.UserId] = {
+		active = false,
+		stage = 0,
+		checkpoint = 0,
+		target = nil,
+		targetName = "",
+		marker = nil,
+		actor = nil,
+	}
 	if player:GetAttribute("Role") == nil then player:SetAttribute("Role", "Citizen") end
 	player:SetAttribute("JobActive", false)
 	player:SetAttribute("JobTargetName", "")
@@ -106578,7 +106640,7 @@ StartRoleJob.OnServerEvent:Connect(function(player: Player)
 	state.stage = 1
 	state.checkpoint = 1
 	player:SetAttribute("JobActive", true)
-	setTarget(player, state, route[1])
+	setTarget(player, state, role, route[1])
 	sendMessage(player, "Shift started. Go to the gold marker and use its interaction prompt.")
 end)
 
@@ -106587,13 +106649,13 @@ StopRoleJob.OnServerEvent:Connect(function(player: Player)
 	if state and state.active then clearJob(player, state, "Shift cancelled.") end
 end)
 
--- Older client compatibility: completion is now performed at the in-world prompt.
+-- Older client compatibility: completion is performed at the in-world prompt.
 CompleteRoleJob.OnServerEvent:Connect(function(_player: Player) end)
 
 Players.PlayerAdded:Connect(setupPlayer)
 Players.PlayerRemoving:Connect(function(player)
 	local state = states[player.UserId]
-	if state then removeMarker(state) end
+	if state then removeJobObjects(state) end
 	states[player.UserId] = nil
 end)
 for _, player in ipairs(Players:GetPlayers()) do task.spawn(setupPlayer, player) end
