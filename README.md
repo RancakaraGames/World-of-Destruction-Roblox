@@ -26,7 +26,7 @@ The Luau source is mapped by `default.project.json`:
 - Reworked the home screen, HUD, city map labels, and garage language toward RP; arcade jackpot/combo/launch panels are hidden.
 - Vehicles, traffic, pedestrians, police response, player data, garage, and mobile driving controls remain part of the project.
 - Timed live-chaos missions and the old five-act arcade campaign are disabled. Legacy destruction and combo server systems are still present because other systems reference their events; they are not yet fully removed. Their dependencies need a safe final audit before deletion.
-- Taxi and paramedic shifts now spawn one lightweight, stationary passenger/patient character only while the relevant job is active; the character is removed when the pickup/assist stage is completed or the shift ends. These are visual interaction characters, not seated vehicle passengers or moving AI pedestrians.
+- Taxi and paramedic shifts spawn one lightweight visual passenger/patient only while the relevant job is active. Taxi pickup requires the player to be seated in their own vehicle; the passenger visual is then welded to the vehicle chassis for the ride and removed when the shift ends. The passenger is a visual rig, not a Humanoid-driven NPC. The paramedic patient remains a static interaction character; patient loading/transport is not implemented.
 
 ## Mobile performance
 
