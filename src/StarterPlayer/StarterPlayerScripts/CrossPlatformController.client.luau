@@ -1,7 +1,7 @@
 --!strict
 --[[
 	CrossPlatformController.client.luau
-	Complete Cross-Platform Controller Compatibility & Haptic Feedback for World of Destruction (Leo City).
+	Complete Cross-Platform Controller Compatibility & Haptic Feedback for Rancakara City RP (Rancakara City).
 
 	Features:
 	  1. Automatic Input Device Detection ("Keyboard", "Gamepad", "Touch"):
