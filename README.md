@@ -1,91 +1,29 @@
-# World of Destruction — Roblox Edition
+# Rancakara City RP
 
-An open-world 3D vehicular destruction sandbox built in Luau for **Roblox Studio**.
+A Roblox open-world driving and roleplay project maintained by **RancakaraGames**.
 
-> **Idealized by:** Leo Bigliassi (age 7)  
-> **Developed by:** Marcelo Bigliassi
+The current foundation includes a generated city, drivable vehicles, traffic and pedestrian systems, police response, missions, a garage, vehicle upgrades, mobile touch controls, and an in-game HUD. The project is being reworked toward a mobile-friendly multiplayer city roleplay experience.
 
-Drive across **Leo City**, smash through fire hydrants, fences, street lights, supply crates, bus stops, snack kiosks, billboards, and explosive gas pumps, build up massive **×20 Destruction Combos**, outrun (or wreck!) **5-star Police Pursuits**, and spend your Destruction Cash at the **Speed Shop** to unlock 8 vehicles (from the nimble *Compact Hatch* and *Thunder V8 Muscle* up to the *Crusher XL Monster Truck* and *Rampage Demolition Tank*) and 5 upgrade tracks!
+## Open the place
 
----
+Open `WorldOfDestruction.rbxlx` in Roblox Studio or a compatible Roblox place editor. The filename is retained for now so existing downloads and local references do not break.
 
-## Quick Start: Opening & Testing in Roblox Studio
+## Development source
 
-There are two ways to open and play **World of Destruction** in Roblox Studio:
+The Luau source is mapped by `default.project.json` and organized under `src/`:
 
-### Option A: Open `WorldOfDestruction.rbxlx` Directly (Fastest — Zero Setup)
+- `src/ReplicatedStorage/Shared`: shared configuration, vehicle catalog, and remotes
+- `src/ServerScriptService`: world generation, vehicles, traffic, NPCs, missions, economy, and police systems
+- `src/StarterPlayer/StarterPlayerScripts`: driving, camera, touch, and effects controllers
+- `src/StarterGui`: menus, HUD, garage, and player-facing interfaces
 
-1. Launch **Roblox Studio**.
-2. Click **File → Open from File...** (or press `Cmd + O` on macOS / `Ctrl + O` on Windows).
-3. Select `Roblox/WorldOfDestruction.rbxlx`.
-4. Press **Play (`F5`)** to jump straight into Leo City!
+## Mobile performance direction
 
----
+The Android optimization pass will prioritize fewer active traffic vehicles and pedestrians, reduced per-frame NPC work, restrained visual effects, and preservation of touch driving and camera controls.
 
-### Option B: Live Sync with Rojo (Recommended for Development)
+## Upstream attribution
 
-If you want to edit the `.luau` source files in Cursor / VS Code and sync changes live into Roblox Studio:
-
-1. **Install Rojo** (v7.4+):
-   - Via Rokit / Aftman / Foreman, or Homebrew on macOS:
-     ```bash
-     brew install rojo
-     ```
-2. **Start the Rojo Dev Server**:
-   ```bash
-   cd Roblox
-   rojo serve default.project.json
-   ```
-3. **Connect from Roblox Studio**:
-   - Open Roblox Studio (either a new Baseplate or `WorldOfDestruction.rbxlx`).
-   - In the **Plugins** tab, open the **Rojo** plugin and click **Connect** (`localhost:34872`).
-4. **(Optional) Build the standalone `.rbxlx` place file from CLI**:
-   ```bash
-   cd Roblox
-   rojo build default.project.json -o WorldOfDestruction.rbxlx
-   ```
+This repository is a fork of [Bigliassi/World-of-Destruction-Roblox](https://github.com/Bigliassi/World-of-Destruction-Roblox). The upstream creator/developer attribution is retained here for provenance. This repository does not claim ownership of third-party assets or code, and the upstream repository currently declares no license file. Check the upstream rights before redistributing or commercially using third-party material.
 
 ---
-
-## Controls
-
-| Action | Keyboard / Mouse | Gamepad | Touch / UI |
-|---|---|---|---|
-| **Throttle / Brake & Reverse** | `W` / `S` or `Up` / `Down` | `R2` / `L2` | On-screen Pedals |
-| **Steer Left / Right** | `A` / `D` or `Left` / `Right` | Left Stick | Steer Buttons |
-| **Nitro Boost** | `Left Shift` or `Space` | `Button A` / `Button X` | **NITRO** Button |
-| **Handbrake / Drift** | `E` or `Left Control` | `Button B` | **DRIFT** Button |
-| **Spawn / Reset Vehicle** | `R` | `Button Y` | **SPAWN / REPAIR** HUD Button |
-| **Open Garage & Speed Shop** | `G` | `DPad Up` | **GARAGE** HUD Button |
-| **Exit / Enter Vehicle** | `F` | `DPad Down` | Roblox Seat / HUD Button |
-
----
-
-## Project Architecture (`src/`)
-
-```text
-Roblox/
-├── default.project.json               # Rojo project mapping
-├── WorldOfDestruction.rbxlx           # Standalone Roblox Studio place file
-├── README.md                          # This guide
-└── src/
-    ├── ReplicatedStorage/
-    │   └── Shared/
-    │       ├── GameConfig.luau        # Central balance & tuning (vehicles, props, combos, police, upgrades, city)
-    │       ├── Types.luau             # Shared Luau strict type definitions
-    │       └── Remotes.luau           # Auto-provisioned ReplicatedStorage.Remotes events & functions
-    ├── ServerScriptService/           # Server-side city generation, vehicle physics, destruction, economy & police AI
-    ├── StarterPlayer/
-    │   └── StarterPlayerScripts/      # Client vehicle controls, camera shake, VFX/SFX & debris particles
-    └── StarterGui/                    # HUD (Cash, Combo meter, Wanted Stars, Speedometer, Garage & Upgrade Shop)
-```
-
----
-
-## Core Systems Overview
-
-- **8 Vehicle Classes**: `Compact` (Starter), `Sedan`, `Pickup`, `Muscle`, `SUV`, `Sports`, `MonsterTruck`, and `Tank`.
-- **8 Destructible Tiers**: `Hydrant` (with water geyser), `Fence`, `Crate`, `StreetLight`, `BusStop`, `Kiosk`, `Billboard`, and explosive `GasPump` (triggers area-of-effect blast damage).
-- **Combo Multiplier System**: Chaining hits within `3.5s` scales rewards from `×1` → `×2` → `×3` → `×5` → `×8` → `×12` → `×20`, plus a `25%` completion bonus when the combo finishes.
-- **5-Star Police Heat System**: Escalates from `Cruiser` patrols at 1–2★ to `Interceptor` units at 3★, `SWATVan` roadblocks at 4★, and heavy `Enforcer` units at 5★. Players can ram police cars to wreck them or escape to the **Hideout Garage**.
-- **Garage Upgrades**: 5 tracks × 5 levels (`Engine`, `Armor`, `Nitro`, `Plow`, `CashMagnet`).
+Maintained by **RancakaraGames**.
