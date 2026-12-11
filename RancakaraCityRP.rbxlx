@@ -118882,141 +118882,122 @@ local function addStroke(parent: Instance, color: Color3, thickness: number, tra
 	return s
 end
 
--- 3A. Bottom-Left Analog Virtual Steering Thumbstick (140x140)
-local thumbstickBase = Instance.new("Frame")
-thumbstickBase.Name = "VirtualSteeringThumbstick"
-thumbstickBase.Size = UDim2.fromOffset(140, 140)
-thumbstickBase.Position = UDim2.new(0, 28, 1, -68)
-thumbstickBase.AnchorPoint = Vector2.new(0, 1)
-thumbstickBase.BackgroundColor3 = Color3.fromRGB(16, 22, 36)
-thumbstickBase.BackgroundTransparency = 0.24
-thumbstickBase.BorderSizePixel = 0
-thumbstickBase.Active = true
-thumbstickBase.Parent = createdTouchGui
-addCorner(thumbstickBase, 70)
-local thumbstickStroke = addStroke(thumbstickBase, Color3.fromRGB(70, 185, 255), 2.5, 0.2)
+-- 3A. Bottom-Left Virtual Steering Wheel (car-style rotating wheel)
+local steeringWheelBase = Instance.new("Frame")
+steeringWheelBase.Name = "VirtualSteeringWheel"
+steeringWheelBase.Size = UDim2.fromOffset(148, 148)
+steeringWheelBase.Position = UDim2.new(0, 24, 1, -26)
+steeringWheelBase.AnchorPoint = Vector2.new(0, 1)
+steeringWheelBase.BackgroundColor3 = Color3.fromRGB(12, 18, 30)
+steeringWheelBase.BackgroundTransparency = 0.28
+steeringWheelBase.BorderSizePixel = 0
+steeringWheelBase.Active = true
+steeringWheelBase.Parent = createdTouchGui
+addCorner(steeringWheelBase, 74)
+local steeringWheelStroke = addStroke(steeringWheelBase, Color3.fromRGB(95, 175, 235), 2.5, 0.16)
 
--- Subtle horizontal axis guide & left/right chevrons inside the 140x140 wheel base
-local axisBar = Instance.new("Frame")
-axisBar.Name = "SteerAxisGuide"
-axisBar.Size = UDim2.new(1, -28, 0, 3)
-axisBar.Position = UDim2.fromScale(0.5, 0.5)
-axisBar.AnchorPoint = Vector2.new(0.5, 0.5)
-axisBar.BackgroundColor3 = Color3.fromRGB(70, 140, 210)
-axisBar.BackgroundTransparency = 0.55
-axisBar.BorderSizePixel = 0
-axisBar.Parent = thumbstickBase
-addCorner(axisBar, 2)
+local wheelRotor = Instance.new("Frame")
+wheelRotor.Name = "SteeringWheelRotor"
+wheelRotor.Size = UDim2.fromOffset(112, 112)
+wheelRotor.Position = UDim2.fromScale(0.5, 0.53)
+wheelRotor.AnchorPoint = Vector2.new(0.5, 0.5)
+wheelRotor.BackgroundTransparency = 1
+wheelRotor.BorderSizePixel = 0
+wheelRotor.Parent = steeringWheelBase
+addCorner(wheelRotor, 56)
+addStroke(wheelRotor, Color3.fromRGB(205, 220, 238), 8, 0.04)
 
-local leftHint = Instance.new("TextLabel")
-leftHint.Size = UDim2.fromOffset(24, 24)
-leftHint.Position = UDim2.new(0, 8, 0.5, 0)
-leftHint.AnchorPoint = Vector2.new(0, 0.5)
-leftHint.BackgroundTransparency = 1
-leftHint.Font = Enum.Font.GothamBlack
-leftHint.Text = "◀"
-leftHint.TextColor3 = Color3.fromRGB(130, 205, 255)
-leftHint.TextSize = 14
-leftHint.Parent = thumbstickBase
+local wheelHub = Instance.new("Frame")
+wheelHub.Name = "WheelHub"
+wheelHub.Size = UDim2.fromOffset(30, 30)
+wheelHub.Position = UDim2.fromScale(0.5, 0.5)
+wheelHub.AnchorPoint = Vector2.new(0.5, 0.5)
+wheelHub.BackgroundColor3 = Color3.fromRGB(42, 62, 86)
+wheelHub.BorderSizePixel = 0
+wheelHub.Parent = wheelRotor
+addCorner(wheelHub, 15)
+addStroke(wheelHub, Color3.fromRGB(225, 235, 245), 2, 0.12)
 
-local rightHint = Instance.new("TextLabel")
-rightHint.Size = UDim2.fromOffset(24, 24)
-rightHint.Position = UDim2.new(1, -8, 0.5, 0)
-rightHint.AnchorPoint = Vector2.new(1, 0.5)
-rightHint.BackgroundTransparency = 1
-rightHint.Font = Enum.Font.GothamBlack
-rightHint.Text = "▶"
-rightHint.TextColor3 = Color3.fromRGB(130, 205, 255)
-rightHint.TextSize = 14
-rightHint.Parent = thumbstickBase
+local function makeWheelSpoke(name: string, size: UDim2, position: UDim2, rotation: number)
+ local spoke = Instance.new("Frame")
+ spoke.Name = name
+ spoke.Size = size
+ spoke.Position = position
+ spoke.AnchorPoint = Vector2.new(0.5, 0.5)
+ spoke.Rotation = rotation
+ spoke.BackgroundColor3 = Color3.fromRGB(175, 194, 214)
+ spoke.BorderSizePixel = 0
+ spoke.Parent = wheelRotor
+ addCorner(spoke, 4)
+end
+makeWheelSpoke("WheelSpokeTop", UDim2.fromOffset(9, 38), UDim2.new(0.5, 0, 0.27, 0), 0)
+makeWheelSpoke("WheelSpokeLeft", UDim2.fromOffset(9, 35), UDim2.new(0.34, 0, 0.67, 0), -48)
+makeWheelSpoke("WheelSpokeRight", UDim2.fromOffset(9, 35), UDim2.new(0.66, 0, 0.67, 0), 48)
 
 local steerCaption = Instance.new("TextLabel")
 steerCaption.Name = "SteerCaption"
-steerCaption.Size = UDim2.new(1, 0, 0, 16)
-steerCaption.Position = UDim2.new(0.5, 0, 0, 10)
-steerCaption.AnchorPoint = Vector2.new(0.5, 0)
+steerCaption.Size = UDim2.new(1, 0, 0, 15)
+steerCaption.Position = UDim2.new(0.5, 0, 1, -18)
+steerCaption.AnchorPoint = Vector2.new(0.5, 1)
 steerCaption.BackgroundTransparency = 1
-steerCaption.Font = Enum.Font.GothamBlack
-steerCaption.Text = "STEER"
-steerCaption.TextColor3 = Color3.fromRGB(150, 215, 255)
-steerCaption.TextSize = 10
-steerCaption.Parent = thumbstickBase
-
-local thumbstickKnob = Instance.new("Frame")
-thumbstickKnob.Name = "ThumbstickKnob"
-thumbstickKnob.Size = UDim2.fromOffset(58, 58)
-thumbstickKnob.Position = UDim2.fromScale(0.5, 0.5)
-thumbstickKnob.AnchorPoint = Vector2.new(0.5, 0.5)
-thumbstickKnob.BackgroundColor3 = Color3.fromRGB(55, 175, 255)
-thumbstickKnob.BackgroundTransparency = 0.08
-thumbstickKnob.BorderSizePixel = 0
-thumbstickKnob.Parent = thumbstickBase
-addCorner(thumbstickKnob, 29)
-addStroke(thumbstickKnob, Color3.fromRGB(220, 245, 255), 2, 0.15)
+steerCaption.Font = Enum.Font.GothamBold
+steerCaption.Text = "STEERING"
+steerCaption.TextColor3 = Color3.fromRGB(180, 210, 238)
+steerCaption.TextSize = 9
+steerCaption.Parent = steeringWheelBase
 
 local activeSteerInput: InputObject? = nil
-local MAX_STICK_RADIUS = 46
+local MAX_WHEEL_TURN = 135
 
-local function applyThumbstickScreenPosition(screenPos: Vector2)
-	local absPos = thumbstickBase.AbsolutePosition
-	local absSize = thumbstickBase.AbsoluteSize
-	local center = absPos + absSize * 0.5
-	local scale = math.max(0.5, touchScale.Scale)
-	local delta = (screenPos - center) / scale
-
-	local clampedX = math.clamp(delta.X, -MAX_STICK_RADIUS, MAX_STICK_RADIUS)
-	local clampedY = math.clamp(delta.Y * 0.35, -16, 16)
-	thumbstickKnob.Position = UDim2.new(0.5, clampedX, 0.5, clampedY)
-
-	local normalizedX = clampedX / MAX_STICK_RADIUS
-	if math.abs(normalizedX) < 0.06 then
-		normalizedX = 0
-	end
-	local steerVal = tonumber(string.format("%.3f", math.clamp(normalizedX, -1.0, 1.0))) or 0
-	localPlayer:SetAttribute("TouchSteer", steerVal)
-	localPlayer:SetAttribute("TouchSteerLeft", steerVal < -0.18)
-	localPlayer:SetAttribute("TouchSteerRight", steerVal > 0.18)
-	thumbstickStroke.Color = if math.abs(steerVal) > 0.05
-		then Color3.fromRGB(110, 235, 255)
-		else Color3.fromRGB(70, 185, 255)
+local function applySteeringWheelInput(screenPos: Vector2)
+ local absPos = steeringWheelBase.AbsolutePosition
+ local absSize = steeringWheelBase.AbsoluteSize
+ local center = absPos + absSize * 0.5
+ local scale = math.max(0.5, touchScale.Scale)
+ local delta = (screenPos - center) / scale
+ local normalizedX = math.clamp(delta.X / 48, -1, 1)
+ if math.abs(normalizedX) < 0.045 then normalizedX = 0 end
+ local steerVal = tonumber(string.format("%.3f", normalizedX)) or 0
+ wheelRotor.Rotation = steerVal * MAX_WHEEL_TURN
+ localPlayer:SetAttribute("TouchSteer", steerVal)
+ localPlayer:SetAttribute("TouchSteerLeft", steerVal < -0.18)
+ localPlayer:SetAttribute("TouchSteerRight", steerVal > 0.18)
+ steeringWheelStroke.Color = if math.abs(steerVal) > 0.05
+  then Color3.fromRGB(115, 225, 255)
+  else Color3.fromRGB(95, 175, 235)
 end
 
-local function resetThumbstick()
-	activeSteerInput = nil
-	localPlayer:SetAttribute("TouchSteer", 0)
-	localPlayer:SetAttribute("TouchSteerLeft", false)
-	localPlayer:SetAttribute("TouchSteerRight", false)
-	thumbstickStroke.Color = Color3.fromRGB(70, 185, 255)
-	TweenService:Create(thumbstickKnob, TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-		Position = UDim2.fromScale(0.5, 0.5),
-	}):Play()
+local function resetSteeringWheel()
+ activeSteerInput = nil
+ localPlayer:SetAttribute("TouchSteer", 0)
+ localPlayer:SetAttribute("TouchSteerLeft", false)
+ localPlayer:SetAttribute("TouchSteerRight", false)
+ steeringWheelStroke.Color = Color3.fromRGB(95, 175, 235)
+ TweenService:Create(wheelRotor, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+  Rotation = 0,
+ }):Play()
 end
 
-thumbstickBase.InputBegan:Connect(function(input: InputObject)
-	if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-		activeSteerInput = input
-		applyThumbstickScreenPosition(Vector2.new(input.Position.X, input.Position.Y))
-	end
+steeringWheelBase.InputBegan:Connect(function(input: InputObject)
+ if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+  activeSteerInput = input
+  applySteeringWheelInput(Vector2.new(input.Position.X, input.Position.Y))
+ end
 end)
 
 UserInputService.InputChanged:Connect(function(input: InputObject)
-	if activeSteerInput ~= nil then
-		if
-			input == activeSteerInput
-			or (
-				activeSteerInput.UserInputType == Enum.UserInputType.MouseButton1
-				and input.UserInputType == Enum.UserInputType.MouseMovement
-			)
-		then
-			applyThumbstickScreenPosition(Vector2.new(input.Position.X, input.Position.Y))
-		end
-	end
+ if activeSteerInput ~= nil and (
+  input == activeSteerInput
+  or (activeSteerInput.UserInputType == Enum.UserInputType.MouseButton1 and input.UserInputType == Enum.UserInputType.MouseMovement)
+ ) then
+  applySteeringWheelInput(Vector2.new(input.Position.X, input.Position.Y))
+ end
 end)
 
 UserInputService.InputEnded:Connect(function(input: InputObject)
-	if activeSteerInput ~= nil and input == activeSteerInput then
-		resetThumbstick()
-	end
+ if activeSteerInput ~= nil and input == activeSteerInput then
+  resetSteeringWheel()
+ end
 end)
 
 -- 3B. Bottom-Right Arcade Pedal Cluster
