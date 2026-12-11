@@ -19,10 +19,14 @@ The Luau source is mapped by `default.project.json`:
 
 ## Roleplay cleanup
 
-- Seasonal/live-event decorations and concert content are being removed from the generated city.
+- Seasonal/live-event decorations, Christmas content, and concert markers have been removed from the city map and mission landmark definitions.
 - The playtime gift and rebirth feature has been removed because it is not part of the core RP loop.
-- Core vehicle, traffic, pedestrian, police, player-data, and garage systems are being retained while their arcade-only dependencies are reviewed.
-- The next cleanup pass is to replace smash/combo progression and stunt-focused UI with RP jobs, role selection, service interactions, and a simpler city HUD. Taxi, police, and ambulance roles are intended core activities; they should not be removed as unused.
+- Added a mobile-friendly role panel with Citizen, Taxi Driver, Police Officer, Paramedic, and Delivery Driver roles.
+- Added server-validated route jobs with destination checks and cash payouts for taxi, police patrol, paramedic, and delivery shifts.
+- Reworked the home screen, HUD, city map labels, and garage language toward RP; arcade jackpot/combo/launch panels are hidden.
+- Vehicles, traffic, pedestrians, police response, player data, garage, and mobile driving controls remain part of the project.
+- Legacy destruction and combo server systems are still present because other systems reference their events; they are not yet fully removed. Their dependencies need a safe final audit before deletion.
+- Taxi routes currently use waypoint check-ins; passenger NPC pickup/drop-off and full ambulance patient interactions are not implemented yet.
 
 ## Mobile performance
 
