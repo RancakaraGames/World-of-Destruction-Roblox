@@ -104866,8 +104866,7 @@ local PROP_DEFAULT_REQUIRED_TIER: { [string]: number } = {
 	-- Tier 1: All Everyday Street Props, Hydrants, Streetlights, Bus Stops, Billboards & Taxis (Starter Car Smashes All!)
 	Crate = 1,
 	WoodenCrate = 1,
-	JackpotCrate = 1,
-	TrafficCone = 1,
+		TrafficCone = 1,
 	Fence = 1,
 	Bench = 1,
 	TrashCan = 1,
@@ -104882,9 +104881,7 @@ local PROP_DEFAULT_REQUIRED_TIER: { [string]: number } = {
 	TrafficLight = 1,
 	BusStop = 1,
 	PalmTree = 1,
-	SnowyChristmasTree = 1,
-	Snowman = 1,
-	Billboard = 1,
+			Billboard = 1,
 	TrafficVehicle = 1,
 	-- Tier 2: Gold ATMs & Explosive Fuel Targets (Unlocked by Sedan / Muscle or Plow Lv.2)
 	GoldATM = 2,
@@ -105530,8 +105527,8 @@ local function buildSkyscraper(center: Vector3, width: number, depth: number, he
 	local podiumColor = stoneTint
 	local podium = makePart(m, "PodiumBase", Vector3.new(width + 3.2, podiumH, depth + 3.2), CFrame.new(center + Vector3.new(0, podiumH * 0.5, 0)), podiumColor, Enum.Material.Limestone, true)
 
-	-- Recessed warm amber/brass lobby entrance + cantilevered canopy
-	local lobbyGlass = makePart(m, "GlassLobby", Vector3.new(width * 0.84, podiumH - 2, depth + 3.5), CFrame.new(center + Vector3.new(0, (podiumH - 2) * 0.5, 0)), Color3.fromRGB(255, 205, 125), Enum.Material.Glass, true)
+	-- Recessed warm amber/brass ground-floor glass entrance + cantilevered canopy
+	local lobbyGlass = makePart(m, "GlassEntrance", Vector3.new(width * 0.84, podiumH - 2, depth + 3.5), CFrame.new(center + Vector3.new(0, (podiumH - 2) * 0.5, 0)), Color3.fromRGB(255, 205, 125), Enum.Material.Glass, true)
 	lobbyGlass.Transparency = 0.25
 	lobbyGlass.Reflectance = 0.32
 
@@ -105606,8 +105603,8 @@ local function buildSkyscraper(center: Vector3, width: number, depth: number, he
 		local y = podiumH + (f - 0.5) * ((height - podiumH - 4) / floors)
 		local tierScale = if y > lowerH then 0.80 else 1.0
 		makePart(m, "SpandrelLedge", Vector3.new(width * tierScale + 1.8, 1.1, depth * tierScale + 1.8), CFrame.new(center + Vector3.new(0, y - 2.2, 0)), Color3.fromRGB(58, 64, 76), Enum.Material.Metal, true)
-		local snowLedge = makePart(m, "ConcreteLedge", Vector3.new(width * tierScale + 2.0, 0.35, depth * tierScale + 2.0), CFrame.new(center + Vector3.new(0, y - 1.5, 0)), snowLedgeColor, Enum.Material.Concrete, true)
-		snowLedge.CanCollide = false
+		local facadeLedge = makePart(m, "ConcreteLedge", Vector3.new(width * tierScale + 2.0, 0.35, depth * tierScale + 2.0), CFrame.new(center + Vector3.new(0, y - 1.5, 0)), snowLedgeColor, Enum.Material.Concrete, true)
+		facadeLedge.CanCollide = false
 
 		local winZ = makePart(m, "LitOfficeFloorZ", Vector3.new((width - 4.4) * tierScale, 2.2, (depth - 0.2) * tierScale), CFrame.new(center + Vector3.new(0, y, 0)), warmMullionColor, Enum.Material.SmoothPlastic, true)
 		winZ.Reflectance = 0.15
@@ -105619,8 +105616,8 @@ local function buildSkyscraper(center: Vector3, width: number, depth: number, he
 	local crownH = math.max(10, height * 0.14)
 	local crown = makePart(m, "Crown", Vector3.new(width * 0.64, crownH, depth * 0.64), CFrame.new(center + Vector3.new(0, height + crownH * 0.5, 0)), Color3.fromRGB(148, 128, 84), Enum.Material.Metal, true)
 	makePart(m, "RoofCornice", Vector3.new(width * 0.84 + 2.0, 1.6, depth * 0.84 + 2.0), CFrame.new(center + Vector3.new(0, height + 0.8, 0)), Color3.fromRGB(132, 114, 74), Enum.Material.Metal, true)
-	local roofSnow = makePart(m, "RoofTrim", Vector3.new(width * 0.84 + 2.2, 0.45, depth * 0.84 + 2.2), CFrame.new(center + Vector3.new(0, height + 1.8, 0)), snowLedgeColor, Enum.Material.Concrete, true)
-	roofSnow.CanCollide = false
+	local roofTrim = makePart(m, "RoofTrim", Vector3.new(width * 0.84 + 2.2, 0.45, depth * 0.84 + 2.2), CFrame.new(center + Vector3.new(0, height + 1.8, 0)), snowLedgeColor, Enum.Material.Concrete, true)
+	roofTrim.CanCollide = false
 
 	local penthouseTopY = height + crownH
 	makePart(m, "HelipadDeck", Vector3.new(width * 0.52, 0.6, depth * 0.52), CFrame.new(center + Vector3.new(0, penthouseTopY + 0.3, 0)), Color3.fromRGB(82, 86, 96), Enum.Material.Asphalt, true)
@@ -105793,7 +105790,7 @@ local function buildSuburbanParkBlock(origin: Vector3)
 	spawnFoodVendorCart(origin + Vector3.new(38, 0.36, 14), -90, 2)
 end
 
--- 1. Holiday Market Chalet & Golden Prometheus Monument for Rockefeller Christmas Party
+-- Prometheus monument and city plaza landmarks
 local function buildPrometheusMonument(pos: Vector3)
 	local m = Instance.new("Model")
 	m.Name = "GoldenPrometheusMonument"
