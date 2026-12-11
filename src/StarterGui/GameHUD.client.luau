@@ -1245,9 +1245,9 @@ RunService.RenderStepped:Connect(function(dt: number)
 		end
 
 		-- Cyan Blips for landmarks inside Workspace.ManhattanMissionZones
-		local leoCity = Workspace:FindFirstChild("LeoCity")
+		local rancakaraCity = Workspace:FindFirstChild("RancakaraCity")
 		local missionZonesFolder = Workspace:FindFirstChild("ManhattanMissionZones")
-			or (leoCity and leoCity:FindFirstChild("ManhattanMissionZones"))
+			or (rancakaraCity and rancakaraCity:FindFirstChild("ManhattanMissionZones"))
 		local zoneChildren = missionZonesFolder and missionZonesFolder:GetChildren() or {}
 		for i, mzBlip in ipairs(missionZoneBlipPool) do
 			local zoneInst = zoneChildren[i]
