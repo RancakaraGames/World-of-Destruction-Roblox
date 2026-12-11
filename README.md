@@ -1,29 +1,37 @@
 # Rancakara City RP
 
-A Roblox open-world driving and roleplay project maintained by **RancakaraGames**.
+A mobile-first Roblox open-world city roleplay project maintained by **RancakaraGames**.
 
-The current foundation includes a generated city, drivable vehicles, traffic and pedestrian systems, police response, missions, a garage, vehicle upgrades, mobile touch controls, and an in-game HUD. The project is being reworked toward a mobile-friendly multiplayer city roleplay experience.
+The project is being cleaned up and converted from its original arcade/destruction-oriented foundation into a city RP experience. The intended core is a walkable city with drivable vehicles, traffic and pedestrians, player data/economy, vehicle ownership and garage, and roleplay activities such as taxi, police, and ambulance work.
 
 ## Open the place
 
-Open `WorldOfDestruction.rbxlx` in Roblox Studio or a compatible Roblox place editor. The filename is retained for now so existing downloads and local references do not break.
+Open `RancakaraCityRP.rbxlx` in Roblox Studio or a compatible Roblox place editor.
 
-## Development source
+## Source layout
 
-The Luau source is mapped by `default.project.json` and organized under `src/`:
+The Luau source is mapped by `default.project.json`:
 
 - `src/ReplicatedStorage/Shared`: shared configuration, vehicle catalog, and remotes
-- `src/ServerScriptService`: world generation, vehicles, traffic, NPCs, missions, economy, and police systems
-- `src/StarterPlayer/StarterPlayerScripts`: driving, camera, touch, and effects controllers
-- `src/StarterGui`: menus, HUD, garage, and player-facing interfaces
+- `src/ServerScriptService`: city generation, vehicles, traffic/NPCs, player data, police, and gameplay services
+- `src/StarterPlayer/StarterPlayerScripts`: driving, camera, touch, and on-foot controllers
+- `src/StarterGui`: menus, HUD, garage, character, and player interfaces
 
-## Mobile performance direction
+## Roleplay cleanup
 
-The first Android optimization pass is now applied in the Luau source: 18 traffic cars, 2 harbor boats, 25 pedestrians, event dancers disabled, and NPC/traffic transforms updated at 20 Hz instead of every Heartbeat. Vehicle driving, camera, and touch-control scripts were left unchanged. The standalone `.rbxlx` place file has not yet been rebuilt from the updated source.
+- Seasonal/live-event decorations and concert content are being removed from the generated city.
+- The playtime gift and rebirth feature has been removed because it is not part of the core RP loop.
+- Core vehicle, traffic, pedestrian, police, player-data, and garage systems are being retained while their arcade-only dependencies are reviewed.
+- The next cleanup pass is to replace smash/combo progression and stunt-focused UI with RP jobs, role selection, service interactions, and a simpler city HUD. Taxi, police, and ambulance roles are intended core activities; they should not be removed as unused.
+
+## Mobile performance
+
+Roblox instance streaming is enabled. Generated city shadows, light ranges, sign resolution, and particle counts have been reduced. Traffic and pedestrian counts and update frequency were also reduced in earlier passes. Actual Android frame rate still needs to be verified in the game client.
 
 ## Upstream attribution
 
-This repository is a fork of [Bigliassi/World-of-Destruction-Roblox](https://github.com/Bigliassi/World-of-Destruction-Roblox). The upstream creator/developer attribution is retained here for provenance. This repository does not claim ownership of third-party assets or code, and the upstream repository currently declares no license file. Check the upstream rights before redistributing or commercially using third-party material.
+This repository is a fork of [Bigliassi/World-of-Destruction-Roblox](https://github.com/Bigliassi/World-of-Destruction-Roblox). Upstream provenance is retained. The upstream repository currently declares no license file, so third-party code and assets must be checked for reuse and redistribution rights.
 
 ---
+
 Maintained by **RancakaraGames**.
