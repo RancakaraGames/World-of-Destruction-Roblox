@@ -2,7 +2,7 @@
 --[[
 	VehicleCatalog.luau
 	Shared definition & procedural 3D model builder for all 8 playable & traffic vehicle archetypes
-	in World of Destruction (Leo City).
+	in Rancakara City RP (Rancakara City).
 
 	Archetypes:
 	  1. Compact      - Starter nimble hatchback ("TURBO POCKET")
@@ -1788,7 +1788,7 @@ function VehicleCatalog.BuildVehicle(vehicleType: string?, options: BuildOptions
 		placeAndWeld(chassis, tlCluster, CFrame.new(sx * (w * 0.34), h * 0.14, len * 0.5 + 0.09 * scale))
 	end
 
-	-- License Plate Badge ("LEO-01")
+	-- License Plate Badge ("RANCAKARA-01")
 	local plateBacking = makePart(
 		"LicensePlate",
 		Vector3.new(1.55 * scale, 0.72 * scale, 0.14 * scale),
@@ -1808,7 +1808,7 @@ function VehicleCatalog.BuildVehicle(vehicleType: string?, options: BuildOptions
 	local plateLabel = Instance.new("TextLabel")
 	plateLabel.Size = UDim2.fromScale(1, 1)
 	plateLabel.BackgroundTransparency = 1
-	plateLabel.Text = "LEO-01"
+	plateLabel.Text = "RANCAKARA-01"
 	plateLabel.TextColor3 = Color3.fromRGB(20, 24, 32)
 	plateLabel.Font = Enum.Font.GothamBlack
 	plateLabel.TextScaled = true
