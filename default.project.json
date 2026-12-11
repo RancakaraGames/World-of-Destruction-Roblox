@@ -40,7 +40,7 @@
         "FallenPartsDestroyHeight": -250,
         "StreamingEnabled": true,
         "StreamingMinRadius": 64,
-        "StreamingTargetRadius": 256
+        "StreamingTargetRadius": 192
       }
     },
     "Lighting": {
@@ -54,13 +54,13 @@
         "Brightness": 2.5,
         "ClockTime": 15.5,
         "GeographicLatitude": 35,
-        "GlobalShadows": true,
+        "GlobalShadows": false,
         "OutdoorAmbient": [
           0.55,
           0.52,
           0.48
         ],
-        "Technology": "Future"
+        "Technology": "ShadowMap"
       }
     },
     "SoundService": {
