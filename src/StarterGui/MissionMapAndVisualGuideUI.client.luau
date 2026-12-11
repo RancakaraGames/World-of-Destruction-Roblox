@@ -275,7 +275,7 @@ visualStrip.Visible = false -- Remove arcade smash-progress strip from RP HUD.
 addCorner(visualStrip, 12)
 local stripStroke = addStroke(visualStrip, Color3.fromRGB(255, 215, 55), 2.0, 0.12)
 
--- Left Pill: [ 🚗 -> 🎄 ]
+-- Left Pill: [ 🚗 -> 🏙️ ]
 local leftIconPill = Instance.new("TextButton")
 leftIconPill.Name = "CarAndLandmarkIconPill"
 leftIconPill.Size = UDim2.fromOffset(78, 32)
@@ -623,7 +623,7 @@ selectedEmojiBig.Size = UDim2.new(1, -20, 0, 56)
 selectedEmojiBig.Position = UDim2.fromOffset(10, 12)
 selectedEmojiBig.BackgroundTransparency = 1
 selectedEmojiBig.Font = Enum.Font.GothamBlack
-selectedEmojiBig.Text = "🎄 ➔ 📍🎁 ➔ 💰"
+selectedEmojiBig.Text = "🏙️ ➔ 📍🎁 ➔ 💰"
 selectedEmojiBig.TextSize = 30
 selectedEmojiBig.TextColor3 = Color3.fromRGB(255, 235, 95)
 selectedEmojiBig.Parent = rightPanel
@@ -691,8 +691,8 @@ type MapPinSpec = {
 }
 
 local LANDMARK_PINS: { MapPinSpec } = {
-	{ id = "Side_ChristmasMarket", label = "CITY PLAZA", emoji = "🎄", targetEmoji = "🎁", pos = Vector3.new(-36, 0, 18), reward = 1500, color = Color3.fromRGB(65, 235, 115) },
-	{ id = "Side_ConcertStage", label = "DOWNTOWN PLAZA", emoji = "🎸", targetEmoji = "🔊", pos = Vector3.new(0, 0, -180), reward = 3000, color = Color3.fromRGB(255, 85, 220) },
+	{ id = "Side_CityPlaza", label = "CITY PLAZA", emoji = "🏙️", targetEmoji = "🎁", pos = Vector3.new(-36, 0, 18), reward = 1500, color = Color3.fromRGB(65, 235, 115) },
+	{ id = "Side_TransitHub", label = "DOWNTOWN PLAZA", emoji = "🚉", targetEmoji = "🔊", pos = Vector3.new(0, 0, -180), reward = 3000, color = Color3.fromRGB(255, 85, 220) },
 	{ id = "Side_GoldBank", label = "WALL ST BANK", emoji = "🏦", targetEmoji = "💰", pos = Vector3.new(180, 0, 0), reward = 6000, color = Color3.fromRGB(255, 215, 55) },
 	{ id = "Side_UniversitySchool", label = "SCHOOL & UNI", emoji = "🎓", targetEmoji = "📚", pos = Vector3.new(-360, 0, 0), reward = 10000, color = Color3.fromRGB(70, 185, 255) },
 	{ id = "Side_CityHospital", label = "CITY HOSPITAL", emoji = "🏥", targetEmoji = "🚑", pos = Vector3.new(-180, 0, -180), reward = 16000, color = Color3.fromRGB(255, 75, 85) },
@@ -851,7 +851,7 @@ local function refreshVisualProgressStrip()
 	local homeActive = (player:GetAttribute("HomeMenuActive") == true)
 	gui.Enabled = not homeActive
 
-	local iconEmoji = tostring(player:GetAttribute("ActiveMissionIcon") or "🎄")
+	local iconEmoji = tostring(player:GetAttribute("ActiveMissionIcon") or "🏙️")
 	local targetEmoji = tostring(player:GetAttribute("ActiveMissionTargetEmoji") or "🎁")
 	local progress = math.max(0, math.floor(tonumber(player:GetAttribute("ActiveMissionProgress")) or 0))
 	local goal = math.max(1, math.floor(tonumber(player:GetAttribute("ActiveMissionGoal")) or 8))
