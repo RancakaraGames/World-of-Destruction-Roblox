@@ -20,6 +20,25 @@ gui.IgnoreGuiInset = true
 gui.DisplayOrder = 30
 gui.Parent = playerGui
 
+local responsiveScale = Instance.new("UIScale")
+responsiveScale.Name = "ResponsiveScale"
+responsiveScale.Parent = gui
+
+local function updateResponsiveScale()
+	local camera = workspace.CurrentCamera
+	if not camera then return end
+	local viewport = camera.ViewportSize
+	if viewport.X > 0 and viewport.Y > 0 then
+		responsiveScale.Scale = math.clamp(math.min(viewport.X / 900, viewport.Y / 650), 0.72, 1)
+	end
+end
+
+workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(updateResponsiveScale)
+if workspace.CurrentCamera then
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(updateResponsiveScale)
+end
+updateResponsiveScale()
+
 local panel = Instance.new("Frame")
 panel.Name = "JobsPanel"
 panel.Size = UDim2.fromOffset(350, 310)
