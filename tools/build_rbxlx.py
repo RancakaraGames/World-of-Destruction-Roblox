@@ -1207,7 +1207,7 @@ def build_workspace_xml(ref: RefGen) -> str:
 \t\t\t<string name="Name">Workspace</string>
 \t\t\t<Ref name="CurrentCamera">{cam_ref}</Ref>
 \t\t\t<float name="Gravity">196.2</float>
-\t\t\t<token name="StreamingEnabled">1</token>
+\t\t\t<token name="StreamingEnabled">1</token>\n\t\t\t<int name="StreamingMinRadius">64</int>\n\t\t\t<int name="StreamingTargetRadius">192</int>
 \t\t</Properties>
 \t\t<Item class="Camera" referent="{cam_ref}">
 \t\t\t<Properties>
@@ -1259,13 +1259,13 @@ def build_lighting_xml(ref: RefGen) -> str:
     return f"""\t<Item class="Lighting" referent="{ref.next()}">
 \t\t<Properties>
 \t\t\t<string name="Name">Lighting</string>
-\t\t\t<token name="Technology">4</token>
+\t\t\t<token name="Technology">3</token>
 \t\t\t<float name="Brightness">2.8</float>
 \t\t\t<float name="ClockTime">16.0</float>
-\t\t\t<float name="EnvironmentDiffuseScale">1.0</float>
-\t\t\t<float name="EnvironmentSpecularScale">1.0</float>
+\t\t\t<float name="EnvironmentDiffuseScale">0.75</float>
+\t\t\t<float name="EnvironmentSpecularScale">0.55</float>
 \t\t\t<float name="GeographicLatitude">40.7</float>
-\t\t\t<bool name="GlobalShadows">true</bool>
+\t\t\t<bool name="GlobalShadows">false</bool>
 \t\t\t<Color3 name="Ambient"><R>0.3059</R><G>0.3451</G><B>0.4235</B></Color3>
 \t\t\t<Color3 name="OutdoorAmbient"><R>0.4000</R><G>0.4471</G><B>0.5333</B></Color3>
 \t\t\t<Color3 name="ColorShift_Top"><R>0.7255</R><G>0.7843</G><B>0.8824</B></Color3>
@@ -1273,9 +1273,9 @@ def build_lighting_xml(ref: RefGen) -> str:
 \t\t<Item class="Atmosphere" referent="{ref.next()}">
 \t\t\t<Properties>
 \t\t\t\t<string name="Name">Atmosphere</string>
-\t\t\t\t<float name="Density">0.34</float>
+\t\t\t\t<float name="Density">0.24</float>
 \t\t\t\t<float name="Offset">0.18</float>
-\t\t\t\t<float name="Haze">1.85</float>
+\t\t\t\t<float name="Haze">1.25</float>
 \t\t\t\t<float name="Glare">0.20</float>
 \t\t\t\t<Color3 name="Color"><R>0.5176</R><G>0.5647</G><B>0.6510</B></Color3>
 \t\t\t\t<Color3 name="Decay"><R>0.2902</R><G>0.3294</G><B>0.4078</B></Color3>
