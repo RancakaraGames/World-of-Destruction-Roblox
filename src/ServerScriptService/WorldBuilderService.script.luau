@@ -1715,7 +1715,7 @@ local function buildRancakaraCity()
 	makePart(CityRoot, "CityBaseplate", Vector3.new(totalSpan, 4, totalSpan), CFrame.new(0, -2.2, 0), Color3.fromRGB(34, 38, 46), Enum.Material.Concrete, true)
 
 	-- Expose Landmark Coordinates on Workspace.RancakaraCity for the Map & Mission System
-	CityRoot:SetAttribute("ChristmasPartyPos", Vector3.new(-36, 0, 18))
+	CityRoot:SetAttribute("CityPlazaPos", Vector3.new(-36, 0, 18))
 	CityRoot:SetAttribute("WallStreetBankPos", Vector3.new(180, 0, 0))
 	CityRoot:SetAttribute("UniversityPos", Vector3.new(-360, 0, 0))
 	CityRoot:SetAttribute("HospitalPos", Vector3.new(-180, 0, -180))
