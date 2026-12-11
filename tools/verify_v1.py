@@ -2,7 +2,7 @@
 """
 verify_v1.py
 Comprehensive Automated QA & Cross-Agent Integration Verifier for
-World of Destruction (Roblox Version 1.0).
+Rancakara City RP (Roblox Version 1.0).
 
 Checks:
 1. Presence of all 33 required Version 1.0 Luau scripts across ReplicatedStorage,
@@ -373,7 +373,7 @@ def audit_enum_values(luau_files: List[Path]) -> Tuple[int, List[str]]:
 
 def main() -> int:
     print("=" * 72)
-    print("  WORLD OF DESTRUCTION v1.0 — AUTOMATED QA & INTEGRATION VERIFIER")
+    print("  RANCAKARA CITY RP v1.0 — AUTOMATED QA & INTEGRATION VERIFIER")
     print("=" * 72)
 
     missing_files: List[str] = []
@@ -439,7 +439,7 @@ def main() -> int:
         print(f"VERIFICATION FAILED: {syntax_failures} script(s) had syntax errors.")
         return 1
 
-    print("VERIFICATION PASSED: All World of Destruction v1.0 checks succeeded!")
+    print("VERIFICATION PASSED: All Rancakara City RP v1.0 checks succeeded!")
     return 0
 
 
