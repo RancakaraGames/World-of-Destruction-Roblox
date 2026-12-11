@@ -1015,8 +1015,8 @@ local function buildMidRiseCommercialBlock(origin: Vector3, variant: number)
 	spawnGoldATM(origin + Vector3.new(-14, 0.3, -56), 0)
 	if seed % 2 == 0 then
 		spawnBillboard(origin + Vector3.new(-56, 0.3, 56), 45, "RANCAKARA CITY DISTRICT", Color3.fromRGB(95, 185, 225))
-	else
 	end
+	end -- selected tower quadrant
 end
 
 local function buildGasStation(origin: Vector3)
