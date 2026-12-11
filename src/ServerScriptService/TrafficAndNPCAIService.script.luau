@@ -1020,13 +1020,25 @@ end
 --------------------------------------------------------------------------------
 -- MAIN HEARTBEAT AI UPDATE LOOP
 --------------------------------------------------------------------------------
-spawnTrafficCars(60)
-spawnHarborBoats(8)
-spawnPedestrians(90)
-spawnEventPartyCrowds(24)
+-- Mobile-friendly population: keep the city active without overwhelming mid-range phones.
+spawnTrafficCars(18)
+spawnHarborBoats(2)
+spawnPedestrians(25)
+spawnEventPartyCrowds(0)
+
+-- NPC and traffic transforms do not need to be recalculated every rendered frame.
+-- A steady 20 Hz server update reduces script and replication pressure while preserving motion.
+local AI_UPDATE_INTERVAL = 1 / 20
+local aiUpdateAccumulator = 0
 
 RunService.Heartbeat:Connect(function(dt: number)
-	local clampedDt = math.min(dt, 0.1)
+	aiUpdateAccumulator += math.min(dt, 0.1)
+	if aiUpdateAccumulator < AI_UPDATE_INTERVAL then
+		return
+	end
+
+	local clampedDt = math.min(aiUpdateAccumulator, 0.1)
+	aiUpdateAccumulator = 0
 
 	local playerRoots: { BasePart } = {}
 	for _, plr in ipairs(Players:GetPlayers()) do
@@ -1044,7 +1056,7 @@ RunService.Heartbeat:Connect(function(dt: number)
 		end
 	end
 
-	-- Update 60 AI Traffic Vehicles
+	-- Update mobile-friendly AI traffic vehicles
 	for _, car in ipairs(aiCars) do
 		if car.model:GetAttribute("Destroyed") == true then
 			if not car.smashed then
@@ -1102,7 +1114,7 @@ RunService.Heartbeat:Connect(function(dt: number)
 		car.primary.CFrame = computeCarCFrame(car)
 	end
 
-	-- Update 8 Moving Harbor Boats on the East & West Rivers
+	-- Update moving harbor boats on the East & West Rivers
 	for _, boat in ipairs(aiHarborBoats) do
 		boat.phase += clampedDt * 2.2
 		boat.posZ += boat.dir * boat.speed * clampedDt
@@ -1117,7 +1129,7 @@ RunService.Heartbeat:Connect(function(dt: number)
 		boat.primary.CFrame = CFrame.new(boat.riverX, bobY, boat.posZ) * CFrame.Angles(0, yaw, roll)
 	end
 
-	-- Update 90 Multi-Generational Sidewalk Pedestrians with Animated Arm & Leg Swing
+	-- Update sidewalk pedestrians with animated arm & leg swing
 	for _, ped in ipairs(aiPeds) do
 		ped.phase += clampedDt * 8.5
 		if ped.dodgeCooldown > 0 then
@@ -1172,7 +1184,7 @@ RunService.Heartbeat:Connect(function(dt: number)
 		ped.root.CFrame = CFrame.new(basePos + ped.leapOffset) * CFrame.Angles(0, yaw, 0)
 	end
 
-	-- Update 24 Concert Dancers & Christmas Partygoers waving glowing neon sticks
+	-- Update optional event dancers (disabled on the mobile baseline)
 	for _, dancer in ipairs(aiPartyDancers) do
 		dancer.phase += clampedDt * 6.5
 		local bounce = math.abs(math.sin(dancer.phase)) * 0.55
@@ -1186,4 +1198,4 @@ RunService.Heartbeat:Connect(function(dt: number)
 	end
 end)
 
-print("[TrafficAndNPCAIService] 60 AI vehicles, 8 harbor boats, 90 multi-generational citizens, and 24 event dancers active.")
+print("[TrafficAndNPCAIService] Mobile profile active: 18 AI vehicles, 2 harbor boats, 25 pedestrians, event dancers disabled; AI updates at 20 Hz.")
