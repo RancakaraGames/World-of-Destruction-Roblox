@@ -287,6 +287,23 @@ local function attachPatientToAmbulance(player: Player, actor: Instance): (boole
 	return true, "Patient loaded. Drive back to the medical center."
 end
 
+local function isPatientSecuredForDelivery(player: Player, actor: Instance?): boolean
+	if not actor or not actor:IsA("Model") or not actor.Parent then return false end
+	local patientRoot = actor.PrimaryPart
+	if not patientRoot then return false end
+
+	local patientWeld = patientRoot:FindFirstChild("ParamedicPatientVehicleWeld")
+	if not patientWeld or not patientWeld:IsA("WeldConstraint") then return false end
+	local chassis = patientWeld.Part0
+	if not chassis or not chassis:IsA("BasePart") then return false end
+
+	local vehicle = chassis:FindFirstAncestorOfClass("Model")
+	if not vehicle or not vehicle:IsDescendantOf(Workspace) then return false end
+	if tonumber(vehicle:GetAttribute("OwnerUserId")) ~= player.UserId then return false end
+	if tostring(vehicle:GetAttribute("VehicleType") or "") ~= "SUV" then return false end
+	return patientWeld.Part1 == patientRoot
+end
+
 local function clearJob(player: Player, state: JobState, message: string)
 	removeJobObjects(state)
 	state.active = false
@@ -395,6 +412,10 @@ local function setTarget(player: Player, state: JobState, role: string, point: J
 			sendMessage(player, "Good work. Continue to the next stop.")
 			setTarget(player, state, role, routes[role][state.stage])
 		else
+			if role == "Paramedic" and not isPatientSecuredForDelivery(player, state.actor) then
+				sendMessage(player, "Patient transport could not be verified. Return to the emergency pickup and load the patient again.")
+				return
+			end
 			local amount = rewards[role] or 0
 			pay(player, amount, role:gsub(" ", "") .. "Job")
 			clearJob(player, state, "Shift completed. +$" .. tostring(amount) .. ". Start another shift when ready.")
