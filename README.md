@@ -12,9 +12,9 @@ Open `RancakaraCityRP.rbxlx` in Roblox Studio on a computer. The file is Roblox 
 
 ## Active gameplay
 
-- Direct city entry: the old home lobby, play card, and lobby camera are removed.
+- Direct city entry: players spawn straight into the city; there is no home lobby, play card, lobby camera, or controller shortcut that can reopen the old lobby. The controller menu shortcut opens the RP jobs panel.
 - Roleplay roles and jobs: Citizen, Taxi Driver, Police Officer, Paramedic, and Delivery Driver.
-- Player vehicles, garage/shop, avatar customization, mobile driving controls, on-foot controls, camera, and city HUD.
+- A rebuilt compact RP HUD shows cash, role, vehicle speed, and quick job/vehicle actions. Player vehicles, garage/shop, avatar customization, mobile driving controls, on-foot controls, and camera remain.
 - Taxi and paramedic shift characters are lightweight static visuals created only while a shift is active.
 - Player data and cash economy remain active for roleplay job payouts and vehicle purchases.
 
@@ -28,7 +28,7 @@ Open `RancakaraCityRP.rbxlx` in Roblox Studio on a computer. The file is Roblox 
 
 ## Mobile performance profile
 
-- Ambient AI: 4 traffic vehicles, 0 boats, 4 pedestrians.
+- Ambient AI: 4 traffic vehicles, 0 boats, 4 pedestrians; event-party NPCs are not created.
 - AI movement is updated at 5 Hz and remains distance-gated around nearby players.
 - Decorative parked city vehicles are capped at 3; each player still receives their own vehicle.
 - Workspace streaming remains enabled (64-stud minimum, 256-stud target radius).
