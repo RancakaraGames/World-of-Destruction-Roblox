@@ -69,7 +69,7 @@
 		</Item>
 		<Item class="Model" referent="RBX0000119C">
 			<Properties>
-				<string name="Name">LeoCity_EditPreview</string>
+				<string name="Name">RancakaraCity_EditPreview</string>
 			</Properties>
 			<Item class="Folder" referent="RBX00001197">
 				<Properties>
@@ -15472,7 +15472,7 @@
 				</Item>
 				<Item class="Part" referent="RBX0000098A">
 					<Properties>
-						<string name="Name">LeoPlazaFountain</string>
+						<string name="Name">RancakaraPlazaFountain</string>
 						<bool name="Anchored">true</bool>
 						<bool name="CanCollide">true</bool>
 						<float name="Transparency">0.00</float>
@@ -17081,7 +17081,7 @@
 				</Item>
 				<Item class="Model" referent="RBX00000997">
 					<Properties>
-						<string name="Name">LeoPlazaRamp</string>
+						<string name="Name">RancakaraPlazaRamp</string>
 					</Properties>
 					<Item class="WedgePart" referent="RBX00000992">
 						<Properties>
@@ -17351,7 +17351,7 @@
 									<string name="Name">SignLabel</string>
 									<UDim2 name="Size"><XS>1</XS><XO>0</XO><YS>1</YS><YO>0</YO></UDim2>
 									<float name="BackgroundTransparency">1</float>
-									<string name="Text">LEO SPEED SHOP &amp; DEALER</string>
+									<string name="Text">RANCAKARA SPEED SHOP &amp; DEALER</string>
 									<Color3 name="TextColor3"><R>0.1569</R><G>0.9412</G><B>1.0000</B></Color3>
 									<bool name="TextScaled">true</bool>
 									<token name="Font">18</token>
@@ -17372,7 +17372,7 @@
 									<string name="Name">SignLabel</string>
 									<UDim2 name="Size"><XS>1</XS><XO>0</XO><YS>1</YS><YO>0</YO></UDim2>
 									<float name="BackgroundTransparency">1</float>
-									<string name="Text">LEO SPEED SHOP &amp; DEALER</string>
+									<string name="Text">RANCAKARA SPEED SHOP &amp; DEALER</string>
 									<Color3 name="TextColor3"><R>0.1569</R><G>0.9412</G><B>1.0000</B></Color3>
 									<bool name="TextScaled">true</bool>
 									<token name="Font">18</token>
@@ -17739,7 +17739,7 @@
 									<string name="Name">SignLabel</string>
 									<UDim2 name="Size"><XS>1</XS><XO>0</XO><YS>1</YS><YO>0</YO></UDim2>
 									<float name="BackgroundTransparency">1</float>
-									<string name="Text">LEO SPEED SHOP &amp; DEALER</string>
+									<string name="Text">RANCAKARA SPEED SHOP &amp; DEALER</string>
 									<Color3 name="TextColor3"><R>0.1569</R><G>0.9412</G><B>1.0000</B></Color3>
 									<bool name="TextScaled">true</bool>
 									<token name="Font">18</token>
@@ -17760,7 +17760,7 @@
 									<string name="Name">SignLabel</string>
 									<UDim2 name="Size"><XS>1</XS><XO>0</XO><YS>1</YS><YO>0</YO></UDim2>
 									<float name="BackgroundTransparency">1</float>
-									<string name="Text">LEO SPEED SHOP &amp; DEALER</string>
+									<string name="Text">RANCAKARA SPEED SHOP &amp; DEALER</string>
 									<Color3 name="TextColor3"><R>0.1569</R><G>0.9412</G><B>1.0000</B></Color3>
 									<bool name="TextScaled">true</bool>
 									<token name="Font">18</token>
@@ -17954,7 +17954,7 @@
 									<string name="Name">SignLabel</string>
 									<UDim2 name="Size"><XS>1</XS><XO>0</XO><YS>1</YS><YO>0</YO></UDim2>
 									<float name="BackgroundTransparency">1</float>
-									<string name="Text">LEO SPEED SHOP &amp; DEALER</string>
+									<string name="Text">RANCAKARA SPEED SHOP &amp; DEALER</string>
 									<Color3 name="TextColor3"><R>0.1569</R><G>0.9412</G><B>1.0000</B></Color3>
 									<bool name="TextScaled">true</bool>
 									<token name="Font">18</token>
@@ -17975,7 +17975,7 @@
 									<string name="Name">SignLabel</string>
 									<UDim2 name="Size"><XS>1</XS><XO>0</XO><YS>1</YS><YO>0</YO></UDim2>
 									<float name="BackgroundTransparency">1</float>
-									<string name="Text">LEO SPEED SHOP &amp; DEALER</string>
+									<string name="Text">RANCAKARA SPEED SHOP &amp; DEALER</string>
 									<Color3 name="TextColor3"><R>0.1569</R><G>0.9412</G><B>1.0000</B></Color3>
 									<bool name="TextScaled">true</bool>
 									<token name="Font">18</token>
@@ -49109,7 +49109,7 @@
 				</Item>
 				<Item class="Model" referent="RBX00000919">
 					<Properties>
-						<string name="Name">LeoTower</string>
+						<string name="Name">RancakaraTower</string>
 					</Properties>
 					<Item class="Part" referent="RBX000008F5">
 						<Properties>
@@ -49753,7 +49753,7 @@
 									<string name="Name">SignLabel</string>
 									<UDim2 name="Size"><XS>1</XS><XO>0</XO><YS>1</YS><YO>0</YO></UDim2>
 									<float name="BackgroundTransparency">1</float>
-									<string name="Text">LEO TOWER</string>
+									<string name="Text">RANCAKARA TOWER</string>
 									<Color3 name="TextColor3"><R>1.0000</R><G>0.8431</G><B>0.2549</B></Color3>
 									<bool name="TextScaled">true</bool>
 									<token name="Font">18</token>
@@ -49774,7 +49774,7 @@
 									<string name="Name">SignLabel</string>
 									<UDim2 name="Size"><XS>1</XS><XO>0</XO><YS>1</YS><YO>0</YO></UDim2>
 									<float name="BackgroundTransparency">1</float>
-									<string name="Text">LEO TOWER</string>
+									<string name="Text">RANCAKARA TOWER</string>
 									<Color3 name="TextColor3"><R>1.0000</R><G>0.8431</G><B>0.2549</B></Color3>
 									<bool name="TextScaled">true</bool>
 									<token name="Font">18</token>
@@ -49806,7 +49806,7 @@
 					</Item>
 					<Item class="Part" referent="RBX00000918">
 						<Properties>
-							<string name="Name">LeoSpire</string>
+							<string name="Name">RancakaraSpire</string>
 							<bool name="Anchored">true</bool>
 							<bool name="CanCollide">false</bool>
 							<float name="Transparency">0.00</float>
@@ -92086,14 +92086,14 @@ return AvatarCatalog
 					<ProtectedString name="Source"><![CDATA[--!strict
 --[[
 	GameConfig.luau
-	Central tuning & balance configuration for World of Destruction (Roblox Edition).
+	Central tuning & balance configuration for Rancakara City RP.
 	Covers:
 	  1. All 8 vehicle classes (Compact, Sedan, Muscle, SUV, Sports, Pickup, MonsterTruck, Tank)
 	  2. All 8 core destructible object tiers (Hydrant, Fence, StreetLight, Crate, Billboard, BusStop, GasPump, Kiosk)
 	  3. Combo window & multiplier thresholds
 	  4. 5-star police heat thresholds & unit configs
 	  5. Garage upgrade levels & costs (Engine, Armor, Nitro, Plow, CashMagnet)
-	  6. Leo City layout constants, districts, and landmarks
+	  6. Rancakara City layout constants, districts, and landmarks
 ]]
 
 local Types = require(script.Parent:WaitForChild("Types"))
@@ -92123,7 +92123,7 @@ GameConfig.Vehicles = {
 		Id = "Compact",
 		Class = "Compact",
 		Name = "Compact Hatch",
-		DisplayName = "Leo Hatch",
+		DisplayName = "City Hatch",
 		Description = "Nimble city hatchback. Quick cornering and free to drive from the start!",
 		Order = 1,
 		Tier = 1,
@@ -92453,7 +92453,7 @@ GameConfig.Vehicles = {
 		Class = "Tank",
 		Name = "Demolition Tank",
 		DisplayName = "Rampage Dozer",
-		Description = "Ultimate armored juggernaut. Unstoppable mass that flattens anything standing in Leo City!",
+		Description = "Ultimate armored juggernaut. Unstoppable mass that flattens anything standing in Rancakara City!",
 		Order = 8,
 		Tier = 8,
 		Cost = 40000,
@@ -92884,8 +92884,8 @@ GameConfig.Combo = {
 			Hits = 25,
 			Chain = 25,
 			Multiplier = 20,
-			Label = "WORLD OF DESTRUCTION!",
-			Name = "WORLD OF DESTRUCTION!",
+			Label = "RANCAKARA CITY RP",
+			Name = "RANCAKARA CITY RP",
 			Color = Color3.fromRGB(175, 85, 255),
 		},
 	} :: { Types.ComboThreshold },
@@ -93237,11 +93237,11 @@ function GameConfig.GetUpgradeMultiplier(arg1: any, arg2: any, arg3: any): numbe
 end
 
 --------------------------------------------------------------------------------
--- 6. LEO CITY LAYOUT CONSTANTS
+-- 6. RANCAKARA CITY LAYOUT CONSTANTS
 --------------------------------------------------------------------------------
 
 GameConfig.City = {
-	Name = "Leo City",
+	Name = "Rancakara City",
 	GridRadius = 3, -- 7x7 city block grid (-3..3) around Leo Plaza
 	GridBlocksPerSide = 7,
 	BlockSize = 180, -- Studs between intersection centers (lot + road)
@@ -106483,7 +106483,7 @@ Players.PlayerRemoving:Connect(cleanupPlayerProgression)
 				<string name="Name">TrafficAndNPCAIService</string>
 				<ProtectedString name="Source"><![CDATA[--!strict
 -- TrafficAndNPCAIService.script.luau
--- Manages Leo City's living, chaotic New York traffic and pedestrian world:
+-- Manages Rancakara City's living, chaotic traffic and pedestrian world:
 -- 1. Synchronized intersection traffic light cycling (Green -> Yellow -> Red) with orthogonal NS/EW phases.
 -- 2. 36 Autonomous AI traffic vehicles (NYC Yellow Taxis, MTA City Buses, Delivery Vans, Fuel Tankers,
 --    NYPD Patrols, and Sports Cars) welded with rigid C0/C1 Welds so they NEVER separate into planks!
@@ -107503,13 +107503,26 @@ end
 --------------------------------------------------------------------------------
 -- MAIN HEARTBEAT AI UPDATE LOOP
 --------------------------------------------------------------------------------
-spawnTrafficCars(60)
-spawnHarborBoats(8)
-spawnPedestrians(90)
-spawnEventPartyCrowds(24)
+-- Mobile-friendly population: keep the city active without overwhelming mid-range phones.
+-- Source is packed into RancakaraCityRP.rbxlx by the repository build workflow.
+spawnTrafficCars(18)
+spawnHarborBoats(2)
+spawnPedestrians(25)
+spawnEventPartyCrowds(0)
+
+-- NPC and traffic transforms do not need to be recalculated every rendered frame.
+-- A steady 20 Hz server update reduces script and replication pressure while preserving motion.
+local AI_UPDATE_INTERVAL = 1 / 20
+local aiUpdateAccumulator = 0
 
 RunService.Heartbeat:Connect(function(dt: number)
-	local clampedDt = math.min(dt, 0.1)
+	aiUpdateAccumulator += math.min(dt, 0.1)
+	if aiUpdateAccumulator < AI_UPDATE_INTERVAL then
+		return
+	end
+
+	local clampedDt = math.min(aiUpdateAccumulator, 0.1)
+	aiUpdateAccumulator = 0
 
 	local playerRoots: { BasePart } = {}
 	for _, plr in ipairs(Players:GetPlayers()) do
@@ -107527,7 +107540,7 @@ RunService.Heartbeat:Connect(function(dt: number)
 		end
 	end
 
-	-- Update 60 AI Traffic Vehicles
+	-- Update mobile-friendly AI traffic vehicles
 	for _, car in ipairs(aiCars) do
 		if car.model:GetAttribute("Destroyed") == true then
 			if not car.smashed then
@@ -107585,7 +107598,7 @@ RunService.Heartbeat:Connect(function(dt: number)
 		car.primary.CFrame = computeCarCFrame(car)
 	end
 
-	-- Update 8 Moving Harbor Boats on the East & West Rivers
+	-- Update moving harbor boats on the East & West Rivers
 	for _, boat in ipairs(aiHarborBoats) do
 		boat.phase += clampedDt * 2.2
 		boat.posZ += boat.dir * boat.speed * clampedDt
@@ -107600,7 +107613,7 @@ RunService.Heartbeat:Connect(function(dt: number)
 		boat.primary.CFrame = CFrame.new(boat.riverX, bobY, boat.posZ) * CFrame.Angles(0, yaw, roll)
 	end
 
-	-- Update 90 Multi-Generational Sidewalk Pedestrians with Animated Arm & Leg Swing
+	-- Update sidewalk pedestrians with animated arm & leg swing
 	for _, ped in ipairs(aiPeds) do
 		ped.phase += clampedDt * 8.5
 		if ped.dodgeCooldown > 0 then
@@ -107655,7 +107668,7 @@ RunService.Heartbeat:Connect(function(dt: number)
 		ped.root.CFrame = CFrame.new(basePos + ped.leapOffset) * CFrame.Angles(0, yaw, 0)
 	end
 
-	-- Update 24 Concert Dancers & Christmas Partygoers waving glowing neon sticks
+	-- Update optional event dancers (disabled on the mobile baseline)
 	for _, dancer in ipairs(aiPartyDancers) do
 		dancer.phase += clampedDt * 6.5
 		local bounce = math.abs(math.sin(dancer.phase)) * 0.55
@@ -107669,7 +107682,7 @@ RunService.Heartbeat:Connect(function(dt: number)
 	end
 end)
 
-print("[TrafficAndNPCAIService] 60 AI vehicles, 8 harbor boats, 90 multi-generational citizens, and 24 event dancers active.")
+print("[TrafficAndNPCAIService] Mobile profile active: 18 AI vehicles, 2 harbor boats, 25 pedestrians, event dancers disabled; AI updates at 20 Hz.")
 ]]></ProtectedString>
 			</Properties>
 		</Item>
@@ -109444,7 +109457,7 @@ print("[WeatherTimeService] Snowy Christmas Manhattan twilight weather cycle act
 				<string name="Name">WorldBuilderService</string>
 				<ProtectedString name="Source"><![CDATA[--!strict
 -- WorldBuilderService.script.luau
--- Procedurally generates Leo City in Workspace.LeoCity with multi-block grid,
+-- Procedurally generates Rancakara City in Workspace.LeoCity with multi-block grid,
 -- districts (Downtown, Industrial Construction Yard, Beachfront Boardwalk, Suburban Park),
 -- interactive zones (Speed Shop, Mechanic Repair Bays, Stunt Ramps), and hundreds of
 -- CollectionService-tagged "Destructible" props.
@@ -110386,8 +110399,8 @@ local function buildSpeedShop(pos: Vector3, yawDeg: number)
 	glass.Transparency = 0.55
 
 	local signBoard = makePart(m, "SignBoard", Vector3.new(34, 6.0, 1.5), rot * CFrame.new(0, 26.8, -9.5), Color3.fromRGB(16, 20, 30), Enum.Material.Metal, true)
-	addSurfaceSign(signBoard, "LEO SPEED SHOP & DEALER", Color3.fromRGB(40, 240, 255), Enum.NormalId.Front)
-	addSurfaceSign(signBoard, "LEO SPEED SHOP & DEALER", Color3.fromRGB(40, 240, 255), Enum.NormalId.Back)
+	addSurfaceSign(signBoard, "RANCAKARA AUTO HUB", Color3.fromRGB(40, 240, 255), Enum.NormalId.Front)
+	addSurfaceSign(signBoard, "RANCAKARA AUTO HUB", Color3.fromRGB(40, 240, 255), Enum.NormalId.Back)
 
 	-- SpeedShopPad at Y = 0.58 (top Y = 0.70) — strictly above ShowroomFloor (top Y = 0.46) for zero Z-fighting!
 	local pad = makePart(m, "SpeedShopPad", Vector3.new(18, 0.24, 14), rot * CFrame.new(0, 0.58, -16), Color3.fromRGB(25, 235, 255), Enum.Material.Neon, true)
@@ -111199,7 +111212,7 @@ local function buildHarborPortAndBoats(origin: Vector3, isEastSide: boolean, bz:
 end
 
 --------------------------------------------------------------------------------
--- BUILD FULL LEO CITY (MOODY DARK CLOUDY, SNOWY, RAINY NYC WINTER EDITION)
+-- BUILD RANCAKARA CITY (MOODY, DYNAMIC WEATHER CITY ENVIRONMENT)
 --------------------------------------------------------------------------------
 
 local function buildLeoCity()
@@ -111474,7 +111487,7 @@ end
 
 buildLeoCity()
 Workspace:SetAttribute("LeoCityReady", true)
-print(string.format("[WorldBuilderService] Leo City built with %d destructible props!", #CollectionService:GetTagged("Destructible")))
+print(string.format("[WorldBuilderService] Rancakara City built with %d destructible props!", #CollectionService:GetTagged("Destructible")))
 ]]></ProtectedString>
 			</Properties>
 		</Item>
@@ -112194,7 +112207,7 @@ end)
 				<string name="Name">GameHUD</string>
 				<ProtectedString name="Source"><![CDATA[--!strict
 -- GameHUD.client.luau
--- Sleek, minimal, auto-scaled HUD for World of Destruction:
+-- Sleek, minimal, auto-scaled HUD for Rancakara City RP:
 -- 1. Top-Left Compact Pill at (14, 62) [196x56] (below Roblox TopBar): ONLY Cash ($140,581) + Smash Tier Badge (SMASH TIER 1 • LV. 1)
 -- 2. Top-Center Casino Jackpot & Next Car Unlock Bar at (0.5, 0, 0, 10) [380x68]:
 --    - Row 1: JACKPOT SPIN ([ 7 | 7 | 7 ]) + glowing gold progress bar (0..100%)
@@ -112230,13 +112243,13 @@ end)
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
-local existingHud = playerGui:FindFirstChild("WorldOfDestructionHUD")
+local existingHud = playerGui:FindFirstChild("RancakaraCityRPHUD")
 if existingHud then
 	existingHud:Destroy()
 end
 
 local gui = Instance.new("ScreenGui")
-gui.Name = "WorldOfDestructionHUD"
+gui.Name = "RancakaraCityRPHUD"
 gui.IgnoreGuiInset = true
 gui.ResetOnSpawn = false
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
@@ -113480,11 +113493,11 @@ refreshHUDStats()
 				<ProtectedString name="Source"><![CDATA[--!strict
 --[[
 	HomeMenuAndSettingsUI.client.luau
-	World of Destruction (Roblox)
+	Rancakara City RP (Roblox)
 	
 	Ultra-Clean, Zero-Emoji, Minimal-Text Home Menu & 2x2 Settings Modal:
 	- Home Menu:
-	  * Title: "WORLD OF DESTRUCTION"
+	  * Title: "RANCAKARA CITY RP"
 	  * 4 big, clean 3D buttons with ONLY 1-2 words each (no subtitles or paragraphs!):
 	    1. PLAY
 	    2. GARAGE
@@ -113536,13 +113549,13 @@ if localPlayer:GetAttribute("HomeMenuCameraActive") == nil then
 	localPlayer:SetAttribute("HomeMenuCameraActive", true)
 end
 
-local existingGui = playerGui:FindFirstChild("WorldOfDestructionHomeMenuGui")
+local existingGui = playerGui:FindFirstChild("RancakaraCityRPHomeMenuGui")
 if existingGui then
 	existingGui:Destroy()
 end
 
 local screenGui = Instance.new("ScreenGui")
-screenGui.Name = "WorldOfDestructionHomeMenuGui"
+screenGui.Name = "RancakaraCityRPHomeMenuGui"
 screenGui.IgnoreGuiInset = true
 screenGui.ResetOnSpawn = false
 screenGui.DisplayOrder = 25
@@ -113714,7 +113727,7 @@ local function makeTactile3DButton(params: {
 end
 
 --------------------------------------------------------------------------------
--- 1. CENTERED HOME CARD (Title: WORLD OF DESTRUCTION + Goal Banner + 5-Tier Strip + 4 Clean Buttons)
+-- 1. CENTERED HOME CARD (Title: RANCAKARA CITY RP + Goal Banner + 5-Tier Strip + 4 Clean Buttons)
 --------------------------------------------------------------------------------
 local homeRoot = Instance.new("Frame")
 homeRoot.Name = "HomeMenuOverlay"
@@ -113753,7 +113766,7 @@ heroTitle.Size = UDim2.new(1, -24, 1, 0)
 heroTitle.Position = UDim2.fromOffset(12, 0)
 heroTitle.BackgroundTransparency = 1
 heroTitle.Font = Enum.Font.GothamBlack
-heroTitle.Text = "WORLD OF DESTRUCTION"
+heroTitle.Text = "RANCAKARA CITY RP"
 heroTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
 heroTitle.TextSize = 28
 heroTitle.TextScaled = true
