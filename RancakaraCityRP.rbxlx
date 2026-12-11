@@ -101899,7 +101899,7 @@ print("[MissionService] Initialized 7 Main Missions, 6 Side Missions, and 3D Lan
 				<ProtectedString name="Source"><![CDATA[--!strict
 --[[
 	MonetizationService.script.luau
-	World of Destruction (Roblox) — Version 1.0
+	Rancakara City RP (Roblox) — Version 1.0
 	
 	Complete Roblox MarketplaceService Integration for GamePasses & Developer Products,
 	plus Studio Sandbox Purchase Mode:
@@ -102571,7 +102571,7 @@ end)
 				<ProtectedString name="Source"><![CDATA[--!strict
 --[[
 	PlayerDataService.script.luau
-	World of Destruction (Roblox)
+	Rancakara City RP (Roblox)
 	
 	Persists player Cash, High Score (ChaosScore), MaxCombo, Unlocked Vehicles,
 	Equipped Vehicle, Selected Paint, and all 5 Garage Upgrade Levels (Engine,
