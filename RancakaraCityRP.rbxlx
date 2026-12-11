@@ -8,6 +8,8 @@
 			<Ref name="CurrentCamera">RBX0000002B</Ref>
 			<float name="Gravity">196.2</float>
 			<token name="StreamingEnabled">1</token>
+			<int name="StreamingMinRadius">64</int>
+			<int name="StreamingTargetRadius">192</int>
 		</Properties>
 		<Item class="Camera" referent="RBX0000002B">
 			<Properties>
@@ -90306,13 +90308,13 @@
 	<Item class="Lighting" referent="RBX0000117D">
 		<Properties>
 			<string name="Name">Lighting</string>
-			<token name="Technology">4</token>
+			<token name="Technology">3</token>
 			<float name="Brightness">2.8</float>
 			<float name="ClockTime">16.0</float>
-			<float name="EnvironmentDiffuseScale">1.0</float>
-			<float name="EnvironmentSpecularScale">1.0</float>
+			<float name="EnvironmentDiffuseScale">0.75</float>
+			<float name="EnvironmentSpecularScale">0.55</float>
 			<float name="GeographicLatitude">40.7</float>
-			<bool name="GlobalShadows">true</bool>
+			<bool name="GlobalShadows">false</bool>
 			<Color3 name="Ambient"><R>0.3059</R><G>0.3451</G><B>0.4235</B></Color3>
 			<Color3 name="OutdoorAmbient"><R>0.4000</R><G>0.4471</G><B>0.5333</B></Color3>
 			<Color3 name="ColorShift_Top"><R>0.7255</R><G>0.7843</G><B>0.8824</B></Color3>
@@ -90320,9 +90322,9 @@
 		<Item class="Atmosphere" referent="RBX0000117E">
 			<Properties>
 				<string name="Name">Atmosphere</string>
-				<float name="Density">0.34</float>
+				<float name="Density">0.24</float>
 				<float name="Offset">0.18</float>
-				<float name="Haze">1.85</float>
+				<float name="Haze">1.25</float>
 				<float name="Glare">0.20</float>
 				<Color3 name="Color"><R>0.5176</R><G>0.5647</G><B>0.6510</B></Color3>
 				<Color3 name="Decay"><R>0.2902</R><G>0.3294</G><B>0.4078</B></Color3>
