@@ -1,0 +1,41 @@
+name: Build Rancakara City RP place
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**/*.luau"
+      - "tools/build_rbxlx.py"
+      - "default.project.json"
+      - ".github/workflows/build-place.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-place:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build Roblox place from Luau source
+        run: python tools/build_rbxlx.py
+
+      - name: Commit rebuilt place
+        run: |
+          if git diff --quiet -- RancakaraCityRP.rbxlx; then
+            echo "Place file is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add RancakaraCityRP.rbxlx
+          git commit -m "Build updated Rancakara City RP place"
+          git push
