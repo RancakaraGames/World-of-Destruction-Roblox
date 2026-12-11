@@ -1,7 +1,7 @@
 --!strict
 --[[
 	Types.luau
-	Shared Luau type definitions for World of Destruction (Roblox Edition).
+	Shared Luau type definitions for Rancakara City RP (Roblox Edition).
 ]]
 
 export type VehicleClass =
