@@ -104871,8 +104871,11 @@ local function onClientReportCopImpact(player: Player, targetUnitOrId: any, impa
 	state.LastImpactReportAt = now
 
 	local playerPos, _playerFwd, measuredSpeed = getPlayerMotion(player)
-	local plowMult = tonumber(player:GetAttribute("RammingForceMultiplier")) or 1.0
-	local effSpeed = math.max(measuredSpeed, math.min(130, tonumber(impactSpeed) or 0)) * plowMult
+	local plowMult = math.clamp(tonumber(player:GetAttribute("RammingForceMultiplier")) or 1.0, 1.0, 2.5)
+
+	-- Never trust client-reported impact speed: exploiters can fabricate a
+	-- high-speed hit while standing still. Use server-observed assembly speed.
+	local effSpeed = measuredSpeed * plowMult
 
 	for i, u in ipairs(state.Units) do
 		local matches = (u.Model == targetUnitOrId) or (u.Id == targetUnitOrId)
