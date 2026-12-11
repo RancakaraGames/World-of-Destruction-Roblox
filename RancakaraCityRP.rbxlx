@@ -100632,7 +100632,7 @@ end)
 				<ProtectedString name="Source"><![CDATA[--!strict
 --[[
 	GraphicsAndAtmosphereService.script.luau
-	World of Destruction (Roblox)
+	Rancakara City RP (Roblox)
 	Configures high-end Snowy Christmas Manhattan golden-blue twilight lighting, PBR specular reflections,
 	3D volumetric Roblox clouds, and crisp post-processing.
 ]]
@@ -100717,16 +100717,16 @@ local function configureCrispLighting()
 	local dof: DepthOfFieldEffect = ensurePostEffect("DepthOfFieldEffect", "WoDDepthOfField")
 	dof.Enabled = false
 
-	-- Clean up any legacy CityNavigationBeacons or LeoCityViralZones so there is zero visual clutter
-	local leoCity = Workspace:FindFirstChild("LeoCity")
-	if leoCity and leoCity:FindFirstChild("CityNavigationBeacons") then
-		leoCity.CityNavigationBeacons:Destroy()
+	-- Clean up any legacy CityNavigationBeacons or RancakaraCityViralZones so there is zero visual clutter
+	local rancakaraCity = Workspace:FindFirstChild("RancakaraCity")
+	if rancakaraCity and rancakaraCity:FindFirstChild("CityNavigationBeacons") then
+		rancakaraCity.CityNavigationBeacons:Destroy()
 	end
 	if Workspace:FindFirstChild("CityNavigationBeacons") then
 		Workspace.CityNavigationBeacons:Destroy()
 	end
-	if Workspace:FindFirstChild("LeoCityViralZones") then
-		Workspace.LeoCityViralZones:Destroy()
+	if Workspace:FindFirstChild("RancakaraCityViralZones") then
+		Workspace.RancakaraCityViralZones:Destroy()
 	end
 
 	Lighting:SetAttribute("GraphicsConfiguredV1", true)
