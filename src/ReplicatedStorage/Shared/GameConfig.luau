@@ -1152,7 +1152,7 @@ function GameConfig.GetUpgradeMultiplier(arg1: any, arg2: any, arg3: any): numbe
 end
 
 --------------------------------------------------------------------------------
--- 6. LEO CITY LAYOUT CONSTANTS
+-- 6. RANCAKARA CITY LAYOUT CONSTANTS
 --------------------------------------------------------------------------------
 
 GameConfig.City = {
