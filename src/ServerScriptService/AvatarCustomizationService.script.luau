@@ -316,13 +316,13 @@ applyCharacterPresetRE.OnServerEvent:Connect(function(player: Player, presetId: 
 	end
 end)
 
--- Spawn Leo City Fashion & Gear Boutique Kiosk in South-West Plaza Courtyard (no screen-cluttering BillboardGui)
+-- Spawn Rancakara City Fashion & Gear Boutique Kiosk in South-West Plaza Courtyard (no screen-cluttering BillboardGui)
 local function buildAvatarBoutiqueKiosk()
-	if Workspace:FindFirstChild("LeoAvatarBoutiqueKiosk") then
+	if Workspace:FindFirstChild("RancakaraAvatarBoutiqueKiosk") then
 		return
 	end
 	local model = Instance.new("Model")
-	model.Name = "LeoAvatarBoutiqueKiosk"
+	model.Name = "RancakaraAvatarBoutiqueKiosk"
 
 	local pad = Instance.new("Part")
 	pad.Name = "BoutiquePlatform"
