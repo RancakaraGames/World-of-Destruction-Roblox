@@ -97387,97 +97387,8 @@ local function syncCampaignAttributesToPlayer(player: Player, state: PlayerChaos
 	})
 end
 
-local function advanceCampaignProgress(player: Player, eventKind: string, amount: number)
-	local state = playerStates[player.UserId]
-	if not state or state.CampaignCompleted then
-		return
-	end
-
-	local actDef = getCampaignActDef(state.CampaignAct)
-	local matched = false
-
-	if actDef.Kind == "PropsCount" and (eventKind == "PropsCount" or eventKind == "Hydrants") then
-		state.CampaignProgress += amount
-		matched = true
-	elseif actDef.Kind == "HydrantsOrProps" and (eventKind == "Hydrants" or eventKind == "PropsCount" or eventKind == "Combo3x") then
-		state.CampaignProgress += amount
-		matched = true
-	elseif actDef.Kind == "DamageValue" and (eventKind == "DamageValue" or eventKind == "GasExplosion") then
-		state.CampaignProgress += amount
-		matched = true
-	elseif actDef.Kind == "StuntsAndCops" and (eventKind == "Stunt" or eventKind == "CopTakedowns" or eventKind == "PropsCount") then
-		state.CampaignProgress += amount
-		matched = true
-	elseif actDef.Kind == "BossFinale" and (eventKind == "BossDamage" or eventKind == "DamageValue") then
-		state.CampaignProgress += amount
-		matched = true
-	end
-
-	if not matched then
-		return
-	end
-
-	if state.CampaignProgress >= actDef.Goal then
-		-- Act Completed!
-		local magnetMult = getMagnetMultiplier(player)
-		local rewardCash = math.floor(actDef.RewardCash * magnetMult)
-		local rewardChaos = math.floor(actDef.RewardChaos * magnetMult)
-		addCash(player, rewardCash, "CampaignAct" .. tostring(state.CampaignAct))
-		addChaosScore(player, rewardChaos)
-
-		if state.CampaignAct < #CAMPAIGN_ACTS then
-			local completedActNum = state.CampaignAct
-			state.CampaignAct += 1
-			state.CampaignProgress = 0
-			if state.CampaignAct == 5 then
-				spawnBossGoliathConvoy()
-			end
-			syncCampaignAttributesToPlayer(player, state)
-
-			local nextActDef = getCampaignActDef(state.CampaignAct)
-			local bannerMsg = string.format("ACT %d COMPLETE! +$%d • NEXT: %s", completedActNum, rewardCash, nextActDef.Title)
-			StyleCalloutRemote:FireClient(player, {
-				Callout = bannerMsg,
-				Multiplier = state.ComboMultiplier,
-				ComboCount = state.ComboCount,
-				CashAwarded = rewardCash,
-				ChaosAwarded = rewardChaos,
-				IsMissionBanner = true,
-			})
-			NotificationRemote:FireClient(player, bannerMsg, "Campaign")
-		else
-			-- ACT 5 GRAND FINALE VICTORY!
-			state.CampaignProgress = actDef.Goal
-			state.CampaignCompleted = true
-			activeBossHealth = 0
-			if activeBossModel and activeBossModel.Parent then
-				activeBossModel:Destroy()
-				activeBossModel = nil
-				activeBossHull = nil
-			end
-			syncCampaignAttributesToPlayer(player, state)
-
-			-- Award 5,000 XP via DestructionBindable / XPGained if available
-			local xpEvent = ServerStorage:FindFirstChild("AwardXPEvent")
-			if xpEvent and xpEvent:IsA("BindableEvent") then
-				xpEvent:Fire(player, 5000, "CampaignVictory")
-			end
-
-			local victoryMsg = "VICTORY! RANCAKARA CITY LIBERATED! +$50,000"
-			StyleCalloutRemote:FireClient(player, {
-				Callout = victoryMsg,
-				Multiplier = 10,
-				IsOverdrive = true,
-				ComboCount = state.ComboCount,
-				CashAwarded = rewardCash,
-				ChaosAwarded = rewardChaos,
-				IsMissionBanner = true,
-			})
-			NotificationRemote:FireClient(player, victoryMsg, "Victory")
-		end
-	else
-		syncCampaignAttributesToPlayer(player, state)
-	end
+local function advanceCampaignProgress(_player: Player, _eventKind: string, _amount: number)
+	-- Legacy arcade campaign is disabled for the city RP release.
 end
 
 local function damageBossConvoy(player: Player, rawDamage: number)
@@ -97565,60 +97476,12 @@ local function syncMissionToPlayer(player: Player, state: PlayerChaosState, stat
 	RootMissionUpdateRemote:FireClient(player, payload)
 end
 
-local function startMission(player: Player, state: PlayerChaosState, missionIndex: number)
-	state.MissionIndex = missionIndex
-	state.MissionProgress = 0
-	state.MissionIntermission = 0
-	state.HeatSurvivalAccumulator = 0
-	local def = getActiveMissionDef(state)
-	state.MissionTimeRemaining = def.Duration
-	syncMissionToPlayer(player, state, "Started")
+local function startMission(_player: Player, _state: PlayerChaosState, _missionIndex: number)
+	-- Timed live-chaos missions are disabled; use the RP jobs panel instead.
 end
 
-local function advanceMissionProgress(player: Player, kind: string, amount: number)
-	local state = playerStates[player.UserId]
-	if not state or state.MissionIntermission > 0 or state.MissionTimeRemaining <= 0 then
-		return
-	end
-
-	local def = getActiveMissionDef(state)
-	if def.Kind ~= kind then
-		return
-	end
-
-	if kind == "ComboMultiplier" then
-		state.MissionProgress = math.max(state.MissionProgress, amount)
-	else
-		state.MissionProgress = math.min(def.Goal, state.MissionProgress + amount)
-	end
-
-	if state.MissionProgress >= def.Goal then
-		-- Mission Complete!
-		local magnetMult = getMagnetMultiplier(player)
-		local finalCash = math.floor(def.RewardCash * magnetMult)
-		local finalChaos = math.floor(def.RewardChaos * magnetMult)
-
-		addCash(player, finalCash, "MissionComplete:" .. def.Id)
-		addChaosScore(player, finalChaos)
-
-		local completedCount = (tonumber(player:GetAttribute("MissionsCompleted")) or 0) + 1
-		player:SetAttribute("MissionsCompleted", completedCount)
-
-		state.MissionProgress = def.Goal
-		state.MissionIntermission = MISSION_INTERMISSION
-		syncMissionToPlayer(player, state, "Completed")
-
-		StyleCalloutRemote:FireClient(player, {
-			Callout = string.format("CHALLENGE COMPLETE! +$%d", finalCash),
-			Multiplier = state.ComboMultiplier,
-			ComboCount = state.ComboCount,
-			CashAwarded = finalCash,
-			ChaosAwarded = finalChaos,
-			IsMissionBanner = true,
-		})
-	else
-		syncMissionToPlayer(player, state, "Active")
-	end
+local function advanceMissionProgress(_player: Player, _kind: string, _amount: number)
+	-- No arcade mission progress in Rancakara City RP.
 end
 
 --------------------------------------------------------------------------------
@@ -98218,8 +98081,8 @@ local function onPlayerAdded(player: Player)
 		CampaignCompleted = false,
 		MissionIndex = 1,
 		MissionProgress = 0,
-		MissionTimeRemaining = LIVE_CHAOS_MISSIONS[1].Duration,
-		MissionIntermission = 0,
+		MissionTimeRemaining = 0,
+		MissionIntermission = math.huge,
 		HeatSurvivalAccumulator = 0,
 		LastClientReportAt = 0,
 		LastBossHitAt = 0,
@@ -98251,13 +98114,8 @@ local function onPlayerAdded(player: Player)
 		end
 	end)
 
-	-- Start first Live Chaos Mission / Campaign Act shortly after join
-	task.delay(1.5, function()
-		if player.Parent and playerStates[player.UserId] == state then
-			syncCampaignAttributesToPlayer(player, state)
-			startMission(player, state, 1)
-		end
-	end)
+	-- Keep legacy mission state idle; roleplay jobs are handled by RoleplayJobsService.
+	-- No automatic campaign or timed event is started on join.
 end
 
 local function onPlayerRemoving(player: Player)
