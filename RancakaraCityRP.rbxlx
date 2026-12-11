@@ -115008,21 +115008,19 @@ end)
 				<string name="Name">RoleplayJobsUI</string>
 				<ProtectedString name="Source"><![CDATA[--!strict
 -- RoleplayJobsUI.client.luau
--- Compact mobile-friendly role and job panel.
+-- Compact mobile-friendly role and job panel; interactions happen at world checkpoints.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
 local SelectRole = remotes:WaitForChild("SelectRole") :: RemoteEvent
 local StartRoleJob = remotes:WaitForChild("StartRoleJob") :: RemoteEvent
-local CompleteRoleJob = remotes:WaitForChild("CompleteRoleJob") :: RemoteEvent
+local StopRoleJob = remotes:WaitForChild("StopRoleJob") :: RemoteEvent
 
 local previous = playerGui:FindFirstChild("RancakaraJobsGui")
 if previous then previous:Destroy() end
-
 local gui = Instance.new("ScreenGui")
 gui.Name = "RancakaraJobsGui"
 gui.ResetOnSpawn = false
@@ -115063,7 +115061,6 @@ end
 local title = label("Title", "CITY JOBS", UDim2.fromOffset(16, 12), UDim2.new(1, -70, 0, 28), 20)
 title.Font = Enum.Font.GothamBlack
 title.TextColor3 = Color3.fromRGB(255, 215, 115)
-
 local close = Instance.new("TextButton")
 close.Name = "Close"
 close.Size = UDim2.fromOffset(34, 30)
@@ -115075,12 +115072,9 @@ close.Font = Enum.Font.GothamBlack
 close.TextSize = 15
 close.Parent = panel
 Instance.new("UICorner", close).CornerRadius = UDim.new(0, 7)
-close.MouseButton1Click:Connect(function()
-	player:SetAttribute("ToggleJobsUI", false)
-end)
+close.MouseButton1Click:Connect(function() player:SetAttribute("ToggleJobsUI", false) end)
 
 label("RoleCaption", "SELECT YOUR ROLE", UDim2.fromOffset(16, 48), UDim2.new(1, -32, 0, 18), 11).TextColor3 = Color3.fromRGB(155, 175, 205)
-
 local roles = { "Citizen", "Taxi Driver", "Police Officer", "Paramedic", "Delivery Driver" }
 local roleButtons: { TextButton } = {}
 for index, role in ipairs(roles) do
@@ -115099,9 +115093,7 @@ for index, role in ipairs(roles) do
 	button.Font = Enum.Font.GothamBold
 	button.Parent = panel
 	Instance.new("UICorner", button).CornerRadius = UDim.new(0, 8)
-	button.MouseButton1Click:Connect(function()
-		SelectRole:FireServer(role)
-	end)
+	button.MouseButton1Click:Connect(function() SelectRole:FireServer(role) end)
 	table.insert(roleButtons, button)
 end
 
@@ -115127,15 +115119,10 @@ local function makeActionButton(name: string, text: string, x: number, color: Co
 	Instance.new("UICorner", button).CornerRadius = UDim.new(0, 8)
 	return button
 end
-
 local startButton = makeActionButton("StartShift", "START SHIFT", 16, Color3.fromRGB(32, 145, 92))
-local arriveButton = makeActionButton("Arrived", "I HAVE ARRIVED", 182, Color3.fromRGB(43, 105, 175))
-startButton.MouseButton1Click:Connect(function()
-	StartRoleJob:FireServer()
-end)
-arriveButton.MouseButton1Click:Connect(function()
-	CompleteRoleJob:FireServer()
-end)
+local stopButton = makeActionButton("StopShift", "END SHIFT", 182, Color3.fromRGB(150, 68, 68))
+startButton.MouseButton1Click:Connect(function() StartRoleJob:FireServer() end)
+stopButton.MouseButton1Click:Connect(function() StopRoleJob:FireServer() end)
 
 local function refresh()
 	local role = tostring(player:GetAttribute("Role") or "Citizen")
@@ -115145,11 +115132,12 @@ local function refresh()
 	status.Text = tostring(player:GetAttribute("JobMessage") or "Choose a role to get started.")
 	local active = player:GetAttribute("JobActive") == true
 	startButton.Text = if active then "SHIFT ACTIVE" else "START SHIFT"
+	startButton.Active = not active
 	startButton.AutoButtonColor = not active
 	startButton.BackgroundColor3 = if active then Color3.fromRGB(65, 75, 90) else Color3.fromRGB(32, 145, 92)
-	arriveButton.Active = active
-	arriveButton.AutoButtonColor = active
-	arriveButton.BackgroundColor3 = if active then Color3.fromRGB(43, 105, 175) else Color3.fromRGB(65, 75, 90)
+	stopButton.Active = active
+	stopButton.AutoButtonColor = active
+	stopButton.BackgroundColor3 = if active then Color3.fromRGB(150, 68, 68) else Color3.fromRGB(65, 75, 90)
 	for _, button in ipairs(roleButtons) do
 		local selected = string.gsub(button.Text, " ", "") == string.gsub(role, " ", "")
 		button.BackgroundColor3 = if selected then Color3.fromRGB(145, 112, 42) else Color3.fromRGB(31, 43, 63)
