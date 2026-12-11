@@ -761,59 +761,6 @@ local nitroBarFill = makeFrame("NitroBarFill", UDim2.fromScale(1, 1), UDim2.from
 addCorner(nitroBarFill, 4)
 
 -- ==========================================
--- 6. MOBILE / TOUCH CONTROLS
--- ==========================================
-local touchContainer: Frame? = nil
-if UserInputService.TouchEnabled then
-	local tc = makeFrame("TouchControls", UDim2.new(1, 0, 0, 150), UDim2.new(0, 0, 1, -54), Vector2.new(0, 1), Color3.new(0, 0, 0), 1, gui)
-	tc.Visible = false
-	touchContainer = tc
-	local function makeTouchBtn(name: string, label: string, pos: UDim2, size: UDim2, bg: Color3, onHold: (boolean) -> ())
-		local b = Instance.new("TextButton")
-		b.Name = name
-		b.Text = label
-		b.Size = size
-		b.Position = pos
-		b.BackgroundColor3 = bg
-		b.BackgroundTransparency = 0.3
-		b.Font = Enum.Font.GothamBlack
-		b.TextSize = 14
-		b.TextColor3 = Color3.new(1, 1, 1)
-		b.Parent = tc
-		addCorner(b, 10)
-		b.InputBegan:Connect(function(inp)
-			if inp.UserInputType == Enum.UserInputType.Touch or inp.UserInputType == Enum.UserInputType.MouseButton1 then
-				onHold(true)
-			end
-		end)
-		b.InputEnded:Connect(function(inp)
-			if inp.UserInputType == Enum.UserInputType.Touch or inp.UserInputType == Enum.UserInputType.MouseButton1 then
-				onHold(false)
-			end
-		end)
-	end
-
-	makeTouchBtn("SteerLeft", "◀", UDim2.fromOffset(18, 72), UDim2.fromOffset(64, 64), Color3.fromRGB(45, 55, 75), function(down)
-		player:SetAttribute("TouchSteer", down and -1 or 0)
-	end)
-	makeTouchBtn("SteerRight", "▶", UDim2.fromOffset(90, 72), UDim2.fromOffset(64, 64), Color3.fromRGB(45, 55, 75), function(down)
-		player:SetAttribute("TouchSteer", down and 1 or 0)
-	end)
-	makeTouchBtn("Throttle", "GAS", UDim2.new(1, -296, 0, 72), UDim2.fromOffset(68, 64), Color3.fromRGB(45, 180, 90), function(down)
-		player:SetAttribute("TouchThrottle", down and 1 or 0)
-	end)
-	makeTouchBtn("Brake", "BRAKE", UDim2.new(1, -372, 0, 72), UDim2.fromOffset(68, 64), Color3.fromRGB(210, 65, 65), function(down)
-		player:SetAttribute("TouchThrottle", down and -1 or 0)
-	end)
-	makeTouchBtn("Drift", "DRIFT", UDim2.new(1, -372, 0, 10), UDim2.fromOffset(68, 54), Color3.fromRGB(220, 145, 40), function(down)
-		player:SetAttribute("TouchDrift", down)
-	end)
-	makeTouchBtn("Nitro", "NITRO", UDim2.new(1, -296, 0, 10), UDim2.fromOffset(68, 54), Color3.fromRGB(45, 165, 250), function(down)
-		player:SetAttribute("TouchNitro", down)
-	end)
-end
-
--- ==========================================
 -- 7. STATE UPDATES, POPUPS & REMOTES
 -- ==========================================
 local lastCash = -1
@@ -1188,9 +1135,9 @@ RunService.RenderStepped:Connect(function(dt: number)
 		or (player:GetAttribute("IsDriving") == true)
 
 	bottomRight.Visible = inVehicle
-	if touchContainer then
-		touchContainer.Visible = inVehicle
-	end
+	-- On touch devices, the dedicated CrossPlatformController owns driving controls.
+	-- Keep the utility dock off-screen while driving to avoid duplicate/overlapping buttons.
+	actionDock.Visible = not (UserInputService.TouchEnabled and inVehicle)
 
 	if inVehicle then
 		local speedMph = tonumber(player:GetAttribute("VehicleSpeedMPH") or player:GetAttribute("SpeedMPH")) or 0
