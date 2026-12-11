@@ -1,7 +1,7 @@
 --!strict
 --[[
 	TutorialAndGuideUI.client.luau
-	World of Destruction (Roblox)
+	Rancakara City RP (Roblox)
 	
 	Ultra-Visual [H] Guide & [M] VIP Store Modal:
 	- Bottom-Left Onboarding Card (`tutorialCard`) is permanently hidden (`tutorialCard.Visible = false`)
