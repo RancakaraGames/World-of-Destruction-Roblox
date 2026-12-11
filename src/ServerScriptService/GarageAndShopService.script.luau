@@ -1,7 +1,7 @@
 --!strict
 --[[
 	GarageAndShopService.script.luau
-	World of Destruction (Roblox)
+	Rancakara City RP (Roblox)
 	
 	Handles Vehicle Roster Unlocking, Vehicle Selection, Paint Customization,
 	the 5 Upgrade Tracks (Levels 1 to 5), Drive-Through Mechanic Spot Repairs,
