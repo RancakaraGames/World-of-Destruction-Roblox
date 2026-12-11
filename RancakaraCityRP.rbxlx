@@ -106415,8 +106415,8 @@ local routes: { [string]: { JobPoint } } = {
 		{ name = "Passenger drop-off • Bank District", position = bankDistrict, action = "Drop off passenger", object = "Taxi destination" },
 	},
 	Paramedic = {
-		{ name = "Emergency call • Hospital District", position = hospital, action = "Assist patient", object = "Emergency patient" },
-		{ name = "Return to medical center", position = hospital + Vector3.new(48, 0, 0), action = "Check in patient", object = "Medical center" },
+		{ name = "Emergency call • City Plaza", position = cityPlaza, action = "Load patient", object = "Emergency patient" },
+		{ name = "Return to medical center • Hospital", position = hospital, action = "Check in patient", object = "Medical center" },
 	},
 	["Delivery Driver"] = {
 		{ name = "Collect cargo • Harbor", position = harbor, action = "Collect package", object = "Delivery cargo" },
@@ -106575,7 +106575,7 @@ local function attachPatientToAmbulance(player: Player, actor: Instance): (boole
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local seatPart = humanoid and humanoid.SeatPart
 	if not seatPart or seatPart.Name ~= "DriveSeat" then
-		return false, "Enter your medical SUV and sit in the driver seat before loading the patient."
+		return false, "Enter your SUV and sit in the driver seat before loading the patient."
 	end
 
 	local vehicle = seatPart:FindFirstAncestorOfClass("Model")
@@ -106587,7 +106587,7 @@ local function attachPatientToAmbulance(player: Player, actor: Instance): (boole
 		return false, "Use your own vehicle for this paramedic shift."
 	end
 	if tostring(vehicle:GetAttribute("VehicleType") or "") ~= "SUV" then
-		return false, "For now, use your own SUV as the medical response vehicle."
+		return false, "This version uses your own SUV as a temporary medical transport vehicle. A dedicated ambulance is not added yet."
 	end
 
 	local patientModel = actor :: Model
