@@ -15,19 +15,19 @@ local Workspace = game:GetService("Workspace")
 --------------------------------------------------------------------------------
 -- CITY GRID CONFIG (Standardized on 180-stud blocks)
 --------------------------------------------------------------------------------
-local BLOCK_SIZE = (Workspace:GetAttribute("LeoCityBlockSize") :: number?) or 180
-local ROAD_WIDTH = (Workspace:GetAttribute("LeoCityRoadWidth") :: number?) or 38
-local GRID_RADIUS = (Workspace:GetAttribute("LeoCityGridRadius") :: number?) or 4
+local BLOCK_SIZE = (Workspace:GetAttribute("RancakaraCityBlockSize") :: number?) or 180
+local ROAD_WIDTH = (Workspace:GetAttribute("RancakaraCityRoadWidth") :: number?) or 38
+local GRID_RADIUS = (Workspace:GetAttribute("RancakaraCityGridRadius") :: number?) or 4
 local LANE_OFFSET = 9.0
 local SIDEWALK_OFFSET = ROAD_WIDTH * 0.5 + 6.0
 
-local existingAI = Workspace:FindFirstChild("LeoCityAI")
+local existingAI = Workspace:FindFirstChild("RancakaraCityAI")
 if existingAI then
 	existingAI:Destroy()
 end
 
 local AIFolder = Instance.new("Folder")
-AIFolder.Name = "LeoCityAI"
+AIFolder.Name = "RancakaraCityAI"
 AIFolder.Parent = Workspace
 
 local TrafficFolder = Instance.new("Folder")
