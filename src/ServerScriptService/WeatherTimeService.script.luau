@@ -1,6 +1,6 @@
 --!strict
 -- WeatherTimeService.script.luau
--- High-End Snowy Christmas NYC golden-blue twilight weather system for Leo City:
+-- High-End Snowy Christmas NYC golden-blue twilight weather system for Rancakara City:
 -- Keeps ClockTime at 16.0 (magical Manhattan winter golden-blue twilight where the sky is rich royal/slate blue,
 -- snow is crisp white, and every building window, Christmas tree, and concert spotlight glows warmly),
 -- 3D Volumetric Clouds under Workspace.Terrain, full PBR diffuse/specular scales (1.0),
@@ -237,7 +237,7 @@ RunService.Heartbeat:Connect(function()
 end)
 
 local function updateRoadWetness(reflectance: number, material: Enum.Material)
-	local city = Workspace:FindFirstChild("LeoCity")
+	local city = Workspace:FindFirstChild("RancakaraCity")
 	local roads = city and city:FindFirstChild("Roads")
 	if not roads then
 		return
