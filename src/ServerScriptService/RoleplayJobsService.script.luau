@@ -79,7 +79,7 @@ local allowedRoles = {
 	["Delivery Driver"] = true,
 }
 
-local cityPlaza = landmark("ChristmasPartyPos", Vector3.new(-36, 0, 18))
+local cityPlaza = landmark("CityPlazaPos", Vector3.new(-36, 0, 18))
 local bankDistrict = landmark("WallStreetBankPos", Vector3.new(180, 0, 0))
 local university = landmark("UniversityPos", Vector3.new(-360, 0, 0))
 local hospital = landmark("HospitalPos", Vector3.new(-180, 0, -180))
