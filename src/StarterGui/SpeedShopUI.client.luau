@@ -53,7 +53,7 @@ local VEHICLE_CLASSES: { VehicleClassInfo } = {
 		handling = 0.88,
 		armor = 0.40,
 		ram = 0.35,
-		tierBadge = "TIER 1 • SMASH CRATES & CARTS",
+		tierBadge = "CITY COMPACT • EVERYDAY DRIVE",
 		tierColor = Color3.fromRGB(65, 205, 255),
 	},
 	{
@@ -64,7 +64,7 @@ local VEHICLE_CLASSES: { VehicleClassInfo } = {
 		handling = 0.78,
 		armor = 0.55,
 		ram = 0.50,
-		tierBadge = "TIER 2 • SMASH GOLD ATMs & TAXIS",
+		tierBadge = "CITY SEDAN • DAILY DRIVER",
 		tierColor = Color3.fromRGB(75, 235, 130),
 	},
 	{
@@ -75,7 +75,7 @@ local VEHICLE_CLASSES: { VehicleClassInfo } = {
 		handling = 0.68,
 		armor = 0.65,
 		ram = 0.72,
-		tierBadge = "TIER 2+ • DRIFT & SMASH HYDRANTS",
+		tierBadge = "SPORT MUSCLE • PERFORMANCE",
 		tierColor = Color3.fromRGB(110, 245, 150),
 	},
 	{
@@ -86,7 +86,7 @@ local VEHICLE_CLASSES: { VehicleClassInfo } = {
 		handling = 0.65,
 		armor = 0.82,
 		ram = 0.80,
-		tierBadge = "TIER 3 • SMASH ARMORED CASH TRUCKS",
+		tierBadge = "UTILITY SUV • HEAVY DUTY",
 		tierColor = Color3.fromRGB(255, 200, 50),
 	},
 	{
@@ -97,7 +97,7 @@ local VEHICLE_CLASSES: { VehicleClassInfo } = {
 		handling = 0.64,
 		armor = 0.85,
 		ram = 0.86,
-		tierBadge = "TIER 3+ • RAM GAS STATIONS & COPS",
+		tierBadge = "UTILITY PICKUP • WORK READY",
 		tierColor = Color3.fromRGB(255, 175, 45),
 	},
 	{
@@ -108,7 +108,7 @@ local VEHICLE_CLASSES: { VehicleClassInfo } = {
 		handling = 0.94,
 		armor = 0.58,
 		ram = 0.65,
-		tierBadge = "TIER 3 MAX • 200 MPH HYPER SPEED",
+		tierBadge = "SPORTS CLASS • HIGH PERFORMANCE",
 		tierColor = Color3.fromRGB(255, 150, 40),
 	},
 	{
@@ -119,7 +119,7 @@ local VEHICLE_CLASSES: { VehicleClassInfo } = {
 		handling = 0.60,
 		armor = 0.94,
 		ram = 0.96,
-		tierBadge = "TIER 4 • CRUSH BUSES & SWAT TRUCKS",
+		tierBadge = "HEAVY 4X4 • OFF ROAD",
 		tierColor = Color3.fromRGB(255, 105, 45),
 	},
 	{
@@ -130,17 +130,17 @@ local VEHICLE_CLASSES: { VehicleClassInfo } = {
 		handling = 0.52,
 		armor = 1.00,
 		ram = 1.00,
-		tierBadge = "TIER 5 • BREAK GOLDEN BANK VAULTS",
+		tierBadge = "SPECIAL VEHICLE • HEAVY DUTY",
 		tierColor = Color3.fromRGB(255, 65, 85),
 	},
 }
 
 local UPGRADE_TRACKS: { UpgradeTrackInfo } = {
-	{ id = "Plow", shortName = "PLOW", iconTag = "3D PLOW", benefitTag = "+1 SMASH TIER", baseCost = 400, color = Color3.fromRGB(255, 75, 85) },
+	{ id = "Plow", shortName = "PLOW", iconTag = "3D PLOW", benefitTag = "+HANDLING", baseCost = 400, color = Color3.fromRGB(255, 75, 85) },
 	{ id = "Engine", shortName = "ENGINE", iconTag = "3D TURBO", benefitTag = "+TOP SPEED", baseCost = 400, color = Color3.fromRGB(255, 130, 50) },
 	{ id = "Armor", shortName = "ARMOR", iconTag = "3D CAGE", benefitTag = "+MAX ARMOR", baseCost = 400, color = Color3.fromRGB(75, 225, 125) },
 	{ id = "Nitro", shortName = "NITRO", iconTag = "3D NOS", benefitTag = "+NITRO BOOST", baseCost = 400, color = Color3.fromRGB(55, 185, 255) },
-	{ id = "Magnet", shortName = "MAGNET", iconTag = "3D COIL", benefitTag = "+2X CASH", baseCost = 400, color = Color3.fromRGB(255, 215, 65) },
+	{ id = "Magnet", shortName = "MAGNET", iconTag = "3D COIL", benefitTag = "+ECONOMY", baseCost = 400, color = Color3.fromRGB(255, 215, 65) },
 }
 
 local UPGRADE_COSTS = { 400, 900, 1800, 3200, 5500 }
@@ -238,7 +238,7 @@ titleLabel.Size = UDim2.fromOffset(340, 50)
 titleLabel.Position = UDim2.fromOffset(16, 0)
 titleLabel.BackgroundTransparency = 1
 titleLabel.Font = Enum.Font.GothamBlack
-titleLabel.Text = "GARAGE & SMASH TIERS"
+titleLabel.Text = "CITY GARAGE"
 titleLabel.TextSize = 21
 titleLabel.TextColor3 = Color3.fromRGB(245, 250, 255)
 titleLabel.TextXAlignment = Enum.TextXAlignment.Left
@@ -249,7 +249,7 @@ statusBanner.Size = UDim2.fromOffset(360, 50)
 statusBanner.Position = UDim2.new(1, -415, 0, 0)
 statusBanner.BackgroundTransparency = 1
 statusBanner.Font = Enum.Font.GothamBlack
-statusBanner.Text = "HIGHER SMASH TIER = BIGGER TARGETS!"
+statusBanner.Text = "CHOOSE A VEHICLE FOR YOUR CITY LIFE"
 statusBanner.TextSize = 13
 statusBanner.TextColor3 = Color3.fromRGB(255, 215, 65)
 statusBanner.TextXAlignment = Enum.TextXAlignment.Right
@@ -280,7 +280,7 @@ vehiclesTabBtn.Size = UDim2.fromOffset(244, 36)
 vehiclesTabBtn.Position = UDim2.fromOffset(0, 0)
 vehiclesTabBtn.BackgroundColor3 = Color3.fromRGB(45, 130, 235)
 vehiclesTabBtn.Font = Enum.Font.GothamBlack
-vehiclesTabBtn.Text = "CARS (TIER 1 -> TIER 5)"
+vehiclesTabBtn.Text = "VEHICLES"
 vehiclesTabBtn.TextSize = 14
 vehiclesTabBtn.TextColor3 = Color3.new(1, 1, 1)
 vehiclesTabBtn.Parent = tabBar
@@ -292,7 +292,7 @@ upgradesTabBtn.Size = UDim2.fromOffset(244, 36)
 upgradesTabBtn.Position = UDim2.fromOffset(254, 0)
 upgradesTabBtn.BackgroundColor3 = Color3.fromRGB(32, 38, 54)
 upgradesTabBtn.Font = Enum.Font.GothamBlack
-upgradesTabBtn.Text = "3D UPGRADES (5 PARTS)"
+upgradesTabBtn.Text = "PERFORMANCE UPGRADES"
 upgradesTabBtn.TextSize = 14
 upgradesTabBtn.TextColor3 = Color3.fromRGB(185, 195, 215)
 upgradesTabBtn.Parent = tabBar
@@ -376,7 +376,7 @@ showroomTierText.Size = UDim2.new(1, -12, 1, 0)
 showroomTierText.Position = UDim2.fromOffset(6, 0)
 showroomTierText.BackgroundTransparency = 1
 showroomTierText.Font = Enum.Font.GothamBlack
-showroomTierText.Text = "TIER 1 • SMASH CRATES & CARTS"
+showroomTierText.Text = "CITY COMPACT • EVERYDAY DRIVE"
 showroomTierText.TextSize = 11
 showroomTierText.TextColor3 = Color3.fromRGB(255, 220, 65)
 showroomTierText.TextXAlignment = Enum.TextXAlignment.Center
@@ -817,7 +817,7 @@ end)
 
 -- ==========================================
 -- 2. UPGRADES TAB UI
--- Ultra-Simple Row Layout: [3D Part Icon] | PLOW (LV. 2/5) | +1 SMASH TIER | [UPGRADE $1,250]
+-- Ultra-Simple Row Layout: [3D Part Icon] | PLOW (LV. 2/5) | +HANDLING | [UPGRADE $1,250]
 -- ==========================================
 local upgradeRows: { [string]: { lvlLabel: TextLabel, btn: TextButton, pips: { Frame }, cardStroke: UIStroke } } = {}
 
@@ -901,7 +901,7 @@ for idx, track in ipairs(UPGRADE_TRACKS) do
 		table.insert(pips, pip)
 	end
 
-	-- +1 SMASH TIER (Short Benefit Pill)
+	-- +HANDLING (Short Benefit Pill)
 	local benefitBadge = Instance.new("TextLabel")
 	benefitBadge.Name = "BenefitBadge"
 	benefitBadge.Size = UDim2.fromOffset(118, 28)
