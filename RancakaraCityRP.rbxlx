@@ -107540,6 +107540,19 @@ RunService.Heartbeat:Connect(function(dt: number)
 		end
 	end
 
+	-- Distance-based simulation: expensive movement/animation only runs near players.
+	-- Use squared distances to avoid repeated square-root calculations.
+	local function isNearAnyPlayer(position: Vector3, maxDistance: number): boolean
+		local maxDistanceSquared = maxDistance * maxDistance
+		for _, playerRoot in ipairs(playerRoots) do
+			local offset = playerRoot.Position - position
+			if offset:Dot(offset) <= maxDistanceSquared then
+				return true
+			end
+		end
+		return false
+	end
+
 	-- Update mobile-friendly AI traffic vehicles
 	for _, car in ipairs(aiCars) do
 		if car.model:GetAttribute("Destroyed") == true then
@@ -107566,6 +107579,11 @@ RunService.Heartbeat:Connect(function(dt: number)
 					end
 				end)
 			end
+			continue
+		end
+
+		-- Cars outside the active bubble sleep in place and resume when a player approaches.
+		if not isNearAnyPlayer(car.primary.Position, 520) then
 			continue
 		end
 
@@ -107598,8 +107616,11 @@ RunService.Heartbeat:Connect(function(dt: number)
 		car.primary.CFrame = computeCarCFrame(car)
 	end
 
-	-- Update moving harbor boats on the East & West Rivers
+	-- Harbor boats only animate while a player is close enough to see them.
 	for _, boat in ipairs(aiHarborBoats) do
+		if not isNearAnyPlayer(boat.primary.Position, 650) then
+			continue
+		end
 		boat.phase += clampedDt * 2.2
 		boat.posZ += boat.dir * boat.speed * clampedDt
 		if boat.posZ > CITY_LIMIT then
@@ -107613,8 +107634,11 @@ RunService.Heartbeat:Connect(function(dt: number)
 		boat.primary.CFrame = CFrame.new(boat.riverX, bobY, boat.posZ) * CFrame.Angles(0, yaw, roll)
 	end
 
-	-- Update sidewalk pedestrians with animated arm & leg swing
+	-- Pedestrians outside the active bubble stop walking, chatter and limb animation.
 	for _, ped in ipairs(aiPeds) do
+		if not isNearAnyPlayer(ped.root.Position, 300) then
+			continue
+		end
 		ped.phase += clampedDt * 8.5
 		if ped.dodgeCooldown > 0 then
 			ped.dodgeCooldown = math.max(0, ped.dodgeCooldown - clampedDt)
@@ -107668,8 +107692,11 @@ RunService.Heartbeat:Connect(function(dt: number)
 		ped.root.CFrame = CFrame.new(basePos + ped.leapOffset) * CFrame.Angles(0, yaw, 0)
 	end
 
-	-- Update optional event dancers (disabled on the mobile baseline)
+	-- Event dancers only animate when visible to a nearby player.
 	for _, dancer in ipairs(aiPartyDancers) do
+		if not isNearAnyPlayer(dancer.root.Position, 300) then
+			continue
+		end
 		dancer.phase += clampedDt * 6.5
 		local bounce = math.abs(math.sin(dancer.phase)) * 0.55
 		local wave = math.sin(dancer.phase * 1.4) * math.rad(38)
@@ -107682,7 +107709,7 @@ RunService.Heartbeat:Connect(function(dt: number)
 	end
 end)
 
-print("[TrafficAndNPCAIService] Mobile profile active: 18 AI vehicles, 2 harbor boats, 25 pedestrians, event dancers disabled; AI updates at 20 Hz.")
+print("[TrafficAndNPCAIService] Mobile profile active: distance-based AI sleep (cars 520, pedestrians 300, boats 650 studs), 18 vehicles, 2 boats, 25 pedestrians; AI updates at 20 Hz.")
 ]]></ProtectedString>
 			</Properties>
 		</Item>
