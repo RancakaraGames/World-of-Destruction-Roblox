@@ -923,13 +923,13 @@ end
 --------------------------------------------------------------------------------
 -- Mobile-friendly population: keep the city active without overwhelming mid-range phones.
 -- Source is packed into RancakaraCityRP.rbxlx by the repository build workflow. QA is checked before each rebuilt place commit.
-spawnTrafficCars(4)
+spawnTrafficCars(3)
 spawnHarborBoats(0)
-spawnPedestrians(4)
+spawnPedestrians(2)
 
 -- NPC and traffic transforms do not need to be recalculated every rendered frame.
 -- A conservative 5 Hz server update reduces script and replication pressure on mobile.
-local AI_UPDATE_INTERVAL = 1 / 5
+local AI_UPDATE_INTERVAL = 1 / 4
 local aiUpdateAccumulator = 0
 
 RunService.Heartbeat:Connect(function(dt: number)
@@ -1112,4 +1112,4 @@ RunService.Heartbeat:Connect(function(dt: number)
 
 end)
 
-print("[TrafficAndNPCAIService] Mobile RP profile active: 4 traffic vehicles, 4 pedestrians, no boats or event crowds; 5 Hz distance-gated AI.")
+print("[TrafficAndNPCAIService] Mobile RP profile active: 3 traffic vehicles, 2 pedestrians, no boats or event crowds; 4 Hz distance-gated AI.")
