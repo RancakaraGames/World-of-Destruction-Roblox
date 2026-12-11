@@ -278,6 +278,8 @@ local function triggerQuickAction(actionId: string)
 		player:SetAttribute("ToggleVIPUI", not player:GetAttribute("ToggleVIPUI"))
 	elseif actionId == "MenuSettings" then
 		player:SetAttribute("ToggleSettingsUI", not player:GetAttribute("ToggleSettingsUI"))
+	elseif actionId == "Jobs" then
+		player:SetAttribute("ToggleJobsUI", not player:GetAttribute("ToggleJobsUI"))
 	elseif actionId == "Help" then
 		player:SetAttribute("ToggleHelpUI", not player:GetAttribute("ToggleHelpUI"))
 	elseif actionId == "SpawnCar" and remotes then
@@ -729,7 +731,7 @@ local dockButtons = {
 	{ id = "Shop", key = "B", text = "Garage", color = Color3.fromRGB(42, 128, 225) },
 	{ id = "Avatar", key = "C", text = "Avatar", color = Color3.fromRGB(138, 75, 220) },
 	{ id = "Repair", key = "R", text = "Repair", color = Color3.fromRGB(220, 132, 35) },
-	{ id = "Help", key = "H", text = "Guide", color = Color3.fromRGB(68, 115, 165) },
+	{ id = "Jobs", key = "J", text = "Jobs", color = Color3.fromRGB(68, 145, 165) },
 	{ id = "MenuSettings", key = "P", text = "Settings", color = Color3.fromRGB(195, 145, 38) },
 }
 
