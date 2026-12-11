@@ -14,7 +14,7 @@
 	     - DPadLeft: Toggle Garage & Speed Shop (ToggleShopUI attribute)
 	     - DPadRight: Toggle Avatar Shop (ToggleAvatarUI attribute)
 	     - DPadDown: Instant Repair Vehicle (RepairVehicle remote)
-	     - ButtonSelect / ButtonStart: Toggle Home Menu / Settings (ToggleHomeMenu attribute)
+	     - ButtonSelect / ButtonStart: Toggle the roleplay jobs panel
 	     - ButtonB (B / Circle): Close any open UI modal (HomeMenu, SpeedShop, AvatarShop, Guide), or Tactical Dodge when on foot
 	     - Gamepad Modal Focus Management (GuiService.SelectedObject) for D-Pad / Left Stick menu navigation + ButtonA selection
 	     - Controller Haptic Rumble (HapticService): Pulses Large/Small vibration motors on DestructionOccurred, IsBoosting, and StyleCallout
@@ -358,27 +358,9 @@ local function updateGamepadModalFocus()
 end
 
 local function toggleHomeMenuModal()
-	local homeOverlay, settingsModal, _ = getHomeMenuFrames()
-	local wasOpen = if homeOverlay then homeOverlay.Visible else false
-
-	local nextFlag = not (localPlayer:GetAttribute("ToggleHomeMenu") == true)
-	localPlayer:SetAttribute("ToggleHomeMenu", nextFlag)
-
-	-- Ensure compatibility if HomeMenuAndSettingsUI listens to ToggleHomeMenuUI
-	if homeOverlay and homeOverlay.Visible == wasOpen then
-		local nextUIFlag = not (localPlayer:GetAttribute("ToggleHomeMenuUI") == true)
-		localPlayer:SetAttribute("ToggleHomeMenuUI", nextUIFlag)
-	end
-	if homeOverlay and homeOverlay.Visible == wasOpen then
-		local targetState = not wasOpen
-		homeOverlay.Visible = targetState
-		localPlayer:SetAttribute("HomeMenuActive", targetState)
-		localPlayer:SetAttribute("HomeMenuCameraActive", targetState)
-	end
-	if settingsModal and settingsModal.Visible and homeOverlay and not homeOverlay.Visible then
-		settingsModal.Visible = false
-	end
-
+	-- The old lobby/settings overlay is retired. Controller Start now opens
+	-- the active roleplay jobs panel instead of reviving the lobby.
+	localPlayer:SetAttribute("ToggleJobsUI", not (localPlayer:GetAttribute("ToggleJobsUI") == true))
 	task.defer(updateGamepadModalFocus)
 end
 
