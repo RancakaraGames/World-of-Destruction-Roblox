@@ -1225,8 +1225,8 @@ def build_workspace_xml(ref: RefGen) -> str:
 \t\t\t<Item class="Clouds" referent="{ref.next()}">
 \t\t\t\t<Properties>
 \t\t\t\t\t<string name="Name">Clouds</string>
-\t\t\t\t\t<float name="Cover">0.65</float>
-\t\t\t\t\t<float name="Density">0.72</float>
+\t\t\t\t\t<float name="Cover">0.35</float>
+\t\t\t\t\t<float name="Density">0.40</float>
 \t\t\t\t\t<Color3 name="Color"><R>0.5804</R><G>0.6235</G><B>0.7059</B></Color3>
 \t\t\t\t\t<bool name="Enabled">true</bool>
 \t\t\t\t</Properties>
@@ -1284,8 +1284,8 @@ def build_lighting_xml(ref: RefGen) -> str:
 \t\t<Item class="BloomEffect" referent="{ref.next()}">
 \t\t\t<Properties>
 \t\t\t\t<string name="Name">Bloom</string>
-\t\t\t\t<bool name="Enabled">true</bool>
-\t\t\t\t<float name="Intensity">0.52</float>
+\t\t\t\t<bool name="Enabled">false</bool>
+\t\t\t\t<float name="Intensity">0.20</float>
 \t\t\t\t<float name="Size">24</float>
 \t\t\t\t<float name="Threshold">1.15</float>
 \t\t\t</Properties>
