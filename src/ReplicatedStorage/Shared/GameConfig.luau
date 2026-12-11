@@ -1,14 +1,14 @@
 --!strict
 --[[
 	GameConfig.luau
-	Central tuning & balance configuration for World of Destruction (Roblox Edition).
+	Central tuning & balance configuration for Rancakara City RP.
 	Covers:
 	  1. All 8 vehicle classes (Compact, Sedan, Muscle, SUV, Sports, Pickup, MonsterTruck, Tank)
 	  2. All 8 core destructible object tiers (Hydrant, Fence, StreetLight, Crate, Billboard, BusStop, GasPump, Kiosk)
 	  3. Combo window & multiplier thresholds
 	  4. 5-star police heat thresholds & unit configs
 	  5. Garage upgrade levels & costs (Engine, Armor, Nitro, Plow, CashMagnet)
-	  6. Leo City layout constants, districts, and landmarks
+	  6. Rancakara City layout constants, districts, and landmarks
 ]]
 
 local Types = require(script.Parent:WaitForChild("Types"))
@@ -38,7 +38,7 @@ GameConfig.Vehicles = {
 		Id = "Compact",
 		Class = "Compact",
 		Name = "Compact Hatch",
-		DisplayName = "Leo Hatch",
+		DisplayName = "City Hatch",
 		Description = "Nimble city hatchback. Quick cornering and free to drive from the start!",
 		Order = 1,
 		Tier = 1,
@@ -368,7 +368,7 @@ GameConfig.Vehicles = {
 		Class = "Tank",
 		Name = "Demolition Tank",
 		DisplayName = "Rampage Dozer",
-		Description = "Ultimate armored juggernaut. Unstoppable mass that flattens anything standing in Leo City!",
+		Description = "Ultimate armored juggernaut. Unstoppable mass that flattens anything standing in Rancakara City!",
 		Order = 8,
 		Tier = 8,
 		Cost = 40000,
@@ -799,8 +799,8 @@ GameConfig.Combo = {
 			Hits = 25,
 			Chain = 25,
 			Multiplier = 20,
-			Label = "WORLD OF DESTRUCTION!",
-			Name = "WORLD OF DESTRUCTION!",
+			Label = "RANCAKARA CITY RP",
+			Name = "RANCAKARA CITY RP",
 			Color = Color3.fromRGB(175, 85, 255),
 		},
 	} :: { Types.ComboThreshold },
@@ -1156,7 +1156,7 @@ end
 --------------------------------------------------------------------------------
 
 GameConfig.City = {
-	Name = "Leo City",
+	Name = "Rancakara City",
 	GridRadius = 3, -- 7x7 city block grid (-3..3) around Leo Plaza
 	GridBlocksPerSide = 7,
 	BlockSize = 180, -- Studs between intersection centers (lot + road)

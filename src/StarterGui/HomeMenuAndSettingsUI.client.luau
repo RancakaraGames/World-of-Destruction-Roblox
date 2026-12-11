@@ -1,11 +1,11 @@
 --!strict
 --[[
 	HomeMenuAndSettingsUI.client.luau
-	World of Destruction (Roblox)
+	Rancakara City RP (Roblox)
 	
 	Ultra-Clean, Zero-Emoji, Minimal-Text Home Menu & 2x2 Settings Modal:
 	- Home Menu:
-	  * Title: "WORLD OF DESTRUCTION"
+	  * Title: "RANCAKARA CITY RP"
 	  * 4 big, clean 3D buttons with ONLY 1-2 words each (no subtitles or paragraphs!):
 	    1. PLAY
 	    2. GARAGE
@@ -57,13 +57,13 @@ if localPlayer:GetAttribute("HomeMenuCameraActive") == nil then
 	localPlayer:SetAttribute("HomeMenuCameraActive", true)
 end
 
-local existingGui = playerGui:FindFirstChild("WorldOfDestructionHomeMenuGui")
+local existingGui = playerGui:FindFirstChild("RancakaraCityRPHomeMenuGui")
 if existingGui then
 	existingGui:Destroy()
 end
 
 local screenGui = Instance.new("ScreenGui")
-screenGui.Name = "WorldOfDestructionHomeMenuGui"
+screenGui.Name = "RancakaraCityRPHomeMenuGui"
 screenGui.IgnoreGuiInset = true
 screenGui.ResetOnSpawn = false
 screenGui.DisplayOrder = 25
@@ -235,7 +235,7 @@ local function makeTactile3DButton(params: {
 end
 
 --------------------------------------------------------------------------------
--- 1. CENTERED HOME CARD (Title: WORLD OF DESTRUCTION + Goal Banner + 5-Tier Strip + 4 Clean Buttons)
+-- 1. CENTERED HOME CARD (Title: RANCAKARA CITY RP + Goal Banner + 5-Tier Strip + 4 Clean Buttons)
 --------------------------------------------------------------------------------
 local homeRoot = Instance.new("Frame")
 homeRoot.Name = "HomeMenuOverlay"
@@ -274,7 +274,7 @@ heroTitle.Size = UDim2.new(1, -24, 1, 0)
 heroTitle.Position = UDim2.fromOffset(12, 0)
 heroTitle.BackgroundTransparency = 1
 heroTitle.Font = Enum.Font.GothamBlack
-heroTitle.Text = "WORLD OF DESTRUCTION"
+heroTitle.Text = "RANCAKARA CITY RP"
 heroTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
 heroTitle.TextSize = 28
 heroTitle.TextScaled = true

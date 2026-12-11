@@ -1,6 +1,6 @@
 --!strict
 -- GameHUD.client.luau
--- Sleek, minimal, auto-scaled HUD for World of Destruction:
+-- Sleek, minimal, auto-scaled HUD for Rancakara City RP:
 -- 1. Top-Left Compact Pill at (14, 62) [196x56] (below Roblox TopBar): ONLY Cash ($140,581) + Smash Tier Badge (SMASH TIER 1 • LV. 1)
 -- 2. Top-Center Casino Jackpot & Next Car Unlock Bar at (0.5, 0, 0, 10) [380x68]:
 --    - Row 1: JACKPOT SPIN ([ 7 | 7 | 7 ]) + glowing gold progress bar (0..100%)
@@ -36,13 +36,13 @@ end)
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
-local existingHud = playerGui:FindFirstChild("WorldOfDestructionHUD")
+local existingHud = playerGui:FindFirstChild("RancakaraCityRPHUD")
 if existingHud then
 	existingHud:Destroy()
 end
 
 local gui = Instance.new("ScreenGui")
-gui.Name = "WorldOfDestructionHUD"
+gui.Name = "RancakaraCityRPHUD"
 gui.IgnoreGuiInset = true
 gui.ResetOnSpawn = false
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling

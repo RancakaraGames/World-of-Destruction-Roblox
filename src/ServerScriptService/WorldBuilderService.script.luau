@@ -1,6 +1,6 @@
 --!strict
 -- WorldBuilderService.script.luau
--- Procedurally generates Leo City in Workspace.LeoCity with multi-block grid,
+-- Procedurally generates Rancakara City in Workspace.LeoCity with multi-block grid,
 -- districts (Downtown, Industrial Construction Yard, Beachfront Boardwalk, Suburban Park),
 -- interactive zones (Speed Shop, Mechanic Repair Bays, Stunt Ramps), and hundreds of
 -- CollectionService-tagged "Destructible" props.
@@ -942,8 +942,8 @@ local function buildSpeedShop(pos: Vector3, yawDeg: number)
 	glass.Transparency = 0.55
 
 	local signBoard = makePart(m, "SignBoard", Vector3.new(34, 6.0, 1.5), rot * CFrame.new(0, 26.8, -9.5), Color3.fromRGB(16, 20, 30), Enum.Material.Metal, true)
-	addSurfaceSign(signBoard, "LEO SPEED SHOP & DEALER", Color3.fromRGB(40, 240, 255), Enum.NormalId.Front)
-	addSurfaceSign(signBoard, "LEO SPEED SHOP & DEALER", Color3.fromRGB(40, 240, 255), Enum.NormalId.Back)
+	addSurfaceSign(signBoard, "RANCAKARA AUTO HUB", Color3.fromRGB(40, 240, 255), Enum.NormalId.Front)
+	addSurfaceSign(signBoard, "RANCAKARA AUTO HUB", Color3.fromRGB(40, 240, 255), Enum.NormalId.Back)
 
 	-- SpeedShopPad at Y = 0.58 (top Y = 0.70) — strictly above ShowroomFloor (top Y = 0.46) for zero Z-fighting!
 	local pad = makePart(m, "SpeedShopPad", Vector3.new(18, 0.24, 14), rot * CFrame.new(0, 0.58, -16), Color3.fromRGB(25, 235, 255), Enum.Material.Neon, true)
@@ -2030,4 +2030,4 @@ end
 
 buildLeoCity()
 Workspace:SetAttribute("LeoCityReady", true)
-print(string.format("[WorldBuilderService] Leo City built with %d destructible props!", #CollectionService:GetTagged("Destructible")))
+print(string.format("[WorldBuilderService] Rancakara City built with %d destructible props!", #CollectionService:GetTagged("Destructible")))
