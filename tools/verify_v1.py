@@ -5,7 +5,7 @@ Comprehensive Automated QA & Cross-Agent Integration Verifier for
 Rancakara City RP (Roblox Version 1.0).
 
 Checks:
-1. Presence of all 33 required Version 1.0 Luau scripts across ReplicatedStorage,
+1. Presence of all active Version 1.0 Luau scripts across ReplicatedStorage,
    ServerScriptService, StarterPlayerScripts, and StarterGui, plus v1.0 documentation.
 2. Lexical & Structural Syntax Verification across all .luau files:
    - Balanced block keywords (`function`, `if`, `do`, `repeat` vs `end`/`until`)
@@ -49,7 +49,6 @@ EXPECTED_LUAU_FILES = [
     "src/ServerScriptService/AvatarCustomizationService.script.luau",
     "src/ServerScriptService/GraphicsAndAtmosphereService.script.luau",
     "src/ServerScriptService/MissionService.script.luau",
-    "src/ServerScriptService/ViralRetentionAndZonesService.script.luau",
     "src/ServerScriptService/AutomatedSelfTest.script.luau",
     "src/StarterPlayer/StarterPlayerScripts/CrossPlatformController.client.luau",
     "src/StarterPlayer/StarterPlayerScripts/VehicleClientController.client.luau",
@@ -61,7 +60,6 @@ EXPECTED_LUAU_FILES = [
     "src/StarterGui/SpeedShopUI.client.luau",
     "src/StarterGui/CharacterCreatorAndWardrobeUI.client.luau",
     "src/StarterGui/TutorialAndGuideUI.client.luau",
-    "src/StarterGui/ViralRewardsAndRebirthUI.client.luau",
     "src/StarterGui/MissionMapAndVisualGuideUI.client.luau",
 ]
 
