@@ -1157,7 +1157,7 @@ end
 
 GameConfig.City = {
 	Name = "Rancakara City",
-	GridRadius = 3, -- 7x7 city block grid (-3..3) around Leo Plaza
+	GridRadius = 3, -- 7x7 city block grid (-3..3) around Rancakara Plaza
 	GridBlocksPerSide = 7,
 	BlockSize = 180, -- Studs between intersection centers (lot + road)
 	LotSize = 140, -- Buildable block interior size in studs
@@ -1183,7 +1183,7 @@ GameConfig.City = {
 	Districts = {
 		Plaza = {
 			Id = "Plaza",
-			Name = "Leo Plaza",
+			Name = "Rancakara Plaza",
 			GroundColor = Color3.fromRGB(185, 182, 175),
 			MinBuildingHeight = 25,
 			MaxBuildingHeight = 45,
@@ -1224,15 +1224,15 @@ GameConfig.City = {
 	},
 
 	Landmarks = {
-		LeoPlaza = {
-			Name = "Leo Plaza & Garage",
+		RancakaraPlaza = {
+			Name = "Rancakara Plaza & Garage",
 			GridX = 0,
 			GridZ = 0,
 			Position = Vector3.new(0, 0, 0),
 			Description = "Central plaza featuring the Mechanic Garage, fountain, and starter ramps.",
 		},
-		LeoTower = {
-			Name = "Leo Tower",
+		RancakaraTower = {
+			Name = "Rancakara Tower",
 			GridX = 1,
 			GridZ = 1,
 			Position = Vector3.new(180, 0, 180),
@@ -1269,7 +1269,7 @@ GameConfig.City = {
 	},
 }
 
-GameConfig.LeoCity = GameConfig.City
+GameConfig.RancakaraCity = GameConfig.City
 GameConfig.World = GameConfig.City
 
 --------------------------------------------------------------------------------
