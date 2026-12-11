@@ -588,11 +588,11 @@ def build_skyscraper_preview(
         ),
         make_part_xml(
             ref,
-            "SnowDustedLedge",
+            "FacadeLedge",
             (width + 1.8, 0.4, depth + 1.8),
             (cx, cy + lower_h + 0.9, cz),
-            snow_col,
-            MAT_SNOW,
+            (115, 122, 130),
+            MAT_CONCRETE,
             can_collide=False,
             indent=indent + 1,
         ),
@@ -658,7 +658,7 @@ def build_skyscraper_preview(
     parts.append(
         make_part_xml(
             ref,
-            "RoofSnowCap",
+            "RoofTrim",
             (width * 0.84 + 2.2, 0.45, depth * 0.84 + 2.2),
             (cx, cy + height + 1.8, cz),
             snow_col,
@@ -685,84 +685,24 @@ def build_skyscraper_preview(
     return make_model_xml(ref, name, parts, indent=indent)
 
 
-def build_christmas_tree_preview(
+def build_city_tree_preview(
     ref: RefGen,
     pos: Tuple[float, float, float],
     height: float = 16.0,
-    name: str = "SnowyChristmasTree",
+    name: str = "CityTree",
     indent: int = 4,
 ) -> str:
     px, py, pz = pos
-    pine_col = (26, 76, 46)
-    snow_col = (238, 244, 252)
     scale = height / 16.0
     parts: List[str] = [
-        make_part_xml(
-            ref,
-            "Trunk",
-            (1.8 * scale, 5.2 * scale, 1.8 * scale),
-            (px, py + 2.6 * scale, pz),
-            (104, 68, 42),
-            MAT_WOOD,
-            indent=indent + 1,
-        ),
-        make_part_xml(
-            ref,
-            "PineTier1",
-            (8.2 * scale, 4.6 * scale, 8.2 * scale),
-            (px, py + 6.2 * scale, pz),
-            pine_col,
-            MAT_GRASS,
-            indent=indent + 1,
-        ),
-        make_part_xml(
-            ref,
-            "SnowCap1",
-            (8.5 * scale, 0.65 * scale, 8.5 * scale),
-            (px, py + 8.3 * scale, pz),
-            snow_col,
-            MAT_SNOW,
-            can_collide=False,
-            indent=indent + 1,
-        ),
-        make_part_xml(
-            ref,
-            "PineTier2",
-            (6.0 * scale, 4.2 * scale, 6.0 * scale),
-            (px, py + 10.2 * scale, pz),
-            pine_col,
-            MAT_GRASS,
-            indent=indent + 1,
-        ),
-        make_part_xml(
-            ref,
-            "SnowCap2",
-            (6.3 * scale, 0.65 * scale, 6.3 * scale),
-            (px, py + 12.1 * scale, pz),
-            snow_col,
-            MAT_SNOW,
-            can_collide=False,
-            indent=indent + 1,
-        ),
-        make_part_xml(
-            ref,
-            "PineTier3",
-            (3.8 * scale, 3.8 * scale, 3.8 * scale),
-            (px, py + 13.8 * scale, pz),
-            pine_col,
-            MAT_GRASS,
-            indent=indent + 1,
-        ),
-        make_part_xml(
-            ref,
-            "GoldenStarTopper",
-            (1.5 * scale, 1.5 * scale, 0.6 * scale),
-            (px, py + 16.2 * scale, pz),
-            (255, 220, 85),
-            MAT_NEON,
-            can_collide=False,
-            indent=indent + 1,
-        ),
+        make_part_xml(ref, "Trunk", (1.8 * scale, 5.2 * scale, 1.8 * scale),
+                      (px, py + 2.6 * scale, pz), (104, 76, 48), MAT_WOOD, indent=indent + 1),
+        make_part_xml(ref, "FoliageLower", (9.0 * scale, 7.0 * scale, 9.0 * scale),
+                      (px, py + 7.0 * scale, pz), (48, 112, 65), MAT_GRASS, indent=indent + 1),
+        make_part_xml(ref, "FoliageMiddle", (7.0 * scale, 6.0 * scale, 7.0 * scale),
+                      (px, py + 11.0 * scale, pz), (58, 128, 72), MAT_GRASS, indent=indent + 1),
+        make_part_xml(ref, "FoliageTop", (5.0 * scale, 5.0 * scale, 5.0 * scale),
+                      (px, py + 14.0 * scale, pz), (68, 140, 82), MAT_GRASS, indent=indent + 1),
     ]
     return make_model_xml(ref, name, parts, indent=indent)
 
@@ -770,8 +710,8 @@ def build_christmas_tree_preview(
 def build_rancakara_city_edit_preview_xml(ref: RefGen) -> str:
     """
     Builds Workspace.RancakaraCity_EditPreview so that opening RancakaraCityRP.rbxlx in Roblox Studio
-    Edit Mode immediately displays the moody dark cloudy/snowy NYC Rancakara City (tight 140-stud blocks,
-    zero-flicker Y elevations, and Tier 1..5 destruction targets) in front of the viewport camera.
+    Edit Mode immediately displays the modern urban Rancakara City (tight 140-stud blocks,
+    zero-flicker Y elevations, and roleplay landmarks and city services) in front of the viewport camera.
     Replaced cleanly at runtime by WorldBuilderService.script.luau.
     """
     block_size = 180.0
@@ -938,13 +878,13 @@ def build_rancakara_city_edit_preview_xml(ref: RefGen) -> str:
                 )
 
             if bx == 0 and bz == 0:
-                # 52-stud Rockefeller / Plaza Christmas Tree at (-46, 0.3, 18) & Marble Fountain at (-46, 0.3, 42)
+                # City plaza tree at (-46, 0.3, 18) & Marble Fountain at (-46, 0.3, 42)
                 landmarks_items.append(
-                    build_christmas_tree_preview(
+                    build_city_tree_preview(
                         ref,
                         (ox - 46.0, 0.3, oz + 18.0),
                         height=52.0,
-                        name="RockefellerPlazaChristmasTree",
+                        name="PlazaCityTree",
                         indent=4,
                     )
                 )
@@ -971,44 +911,16 @@ def build_rancakara_city_edit_preview_xml(ref: RefGen) -> str:
                         indent=4,
                     )
                 )
-                # Festive Holiday Gift Stacks along the curb/plaza edges (never blocking 5th Avenue center driving lane!)
-                for gx_off, gz_off in ((-22.0, 8.0), (22.0, 8.0), (-22.0, -18.0), (22.0, -18.0)):
-                    landmarks_items.append(
-                        make_part_xml(
-                            ref,
-                            "HolidayGiftStack",
-                            (3.6, 2.8, 3.6),
-                            (ox + gx_off, 1.7, oz + gz_off),
-                            (186, 32, 38),
-                            MAT_SMOOTH_PLASTIC,
-                            indent=4,
-                        )
-                    )
                 landmarks_items.append(
                     make_part_xml(
                         ref,
-                        "ArmoredCashTruck",
-                        (6.8, 4.4, 15.6),
-                        (ox + 26.0, 2.5, oz + 44.0),
-                        (34, 40, 52),
+                        "PlazaBench",
+                        (8.0, 1.0, 2.0),
+                        (ox - 22.0, 1.0, oz + 8.0),
+                        (92, 102, 112),
                         MAT_METAL,
                         indent=4,
                     )
-                )
-                landmarks_items.append(
-                    make_part_xml(
-                        ref,
-                        "MegaCorpBankVault",
-                        (10.5, 8.2, 7.6),
-                        (ox + 48.0, 4.4, oz + 44.0),
-                        (235, 185, 32),
-                        MAT_METAL,
-                        indent=4,
-                    )
-                )
-                # Stunt Ramp on side plaza at (-30, 0.3, -52) so 5th Avenue center canyon view is 100% open!
-                zones_items.append(
-                    build_stunt_ramp_preview(ref, (ox - 30.0, 0.3, oz - 52.0), 0.0, 24.0, 5.8, 34.0, "RancakaraPlazaRamp", indent=4)
                 )
                 zones_items.append(
                     build_speed_shop_preview(ref, (ox + 52.0, 0.0, oz - 22.0), -90.0, "PlazaSpeedShop", indent=4)
@@ -1043,35 +955,46 @@ def build_rancakara_city_edit_preview_xml(ref: RefGen) -> str:
                     )
                 )
             elif (bx == -1 and bz == 0) or (bx <= -1 and bz >= 1):
-                # Snowy Christmas Central Park: white snow lawn, Wollman Ice Skating Rink, and 48-stud Christmas Tree!
+                # Green Central Park with simple walking paths and low-part trees.
                 ground_items.append(
                     make_part_xml(
                         ref,
-                        "SnowyParkLawn",
+                        "CentralParkGrass",
                         (usable - 12.0, 0.24, usable - 12.0),
                         (ox, 0.24, oz),
-                        (238, 244, 252),
-                        MAT_SNOW,
+                        (66, 112, 68),
+                        MAT_GRASS,
                         indent=4,
                     )
                 )
                 ground_items.append(
                     make_part_xml(
                         ref,
-                        "WollmanIceSkatingRink",
-                        (54.0, 0.24, 40.0),
-                        (ox - 14.0, 0.34, oz + 16.0),
-                        (168, 214, 248),
-                        MAT_ICE,
+                        "ParkWalkwayNS",
+                        (7.0, 0.18, usable - 20.0),
+                        (ox, 0.42, oz),
+                        (116, 119, 116),
+                        MAT_CONCRETE,
+                        indent=4,
+                    )
+                )
+                ground_items.append(
+                    make_part_xml(
+                        ref,
+                        "ParkWalkwayEW",
+                        (usable - 20.0, 0.18, 7.0),
+                        (ox, 0.43, oz),
+                        (116, 119, 116),
+                        MAT_CONCRETE,
                         indent=4,
                     )
                 )
                 landmarks_items.append(
-                    build_christmas_tree_preview(
+                    build_city_tree_preview(
                         ref,
                         (ox + 28.0, 0.36, oz - 18.0),
-                        height=48.0,
-                        name="CentralParkChristmasTree",
+                        height=16.0,
+                        name="CentralParkCityTree",
                         indent=4,
                     )
                 )
