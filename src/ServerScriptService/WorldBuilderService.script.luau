@@ -984,6 +984,7 @@ local function buildMidRiseCommercialBlock(origin: Vector3, variant: number)
 
 	local seed = math.abs(variant)
 	for qIdx, q in ipairs(quadrants) do
+		if qIdx == 1 or qIdx == 4 then
 		local tCenter = origin + Vector3.new(q.x, 0.3, q.z)
 		local h = math.clamp(q.baseH + ((seed * 13 + qIdx * 29) % 35) - 10, 135, 230)
 		local tint = towerTints[((seed + qIdx) % #towerTints) + 1]
@@ -1009,8 +1010,6 @@ local function buildMidRiseCommercialBlock(origin: Vector3, variant: number)
 	-- Low-part city trees, cafe seating, and street vendors
 	spawnCityTree(origin + Vector3.new(-58, 0.3, 0))
 	spawnCityTree(origin + Vector3.new(58, 0.3, 0))
-	spawnCityTree(origin + Vector3.new(0, 0.3, -58))
-	spawnCityTree(origin + Vector3.new(0, 0.3, 58))
 	spawnCafePatio(origin + Vector3.new(0, 0.3, 18), 0)
 	spawnFoodVendorCart(origin + Vector3.new(0, 0.3, -22), 180, variant)
 	spawnGoldATM(origin + Vector3.new(-14, 0.3, -56), 0)
@@ -1448,7 +1447,7 @@ local function buildRancakaraCity()
 
 	-- Steaming NYC Manholes along Grand Central Avenue
 	for z = -280, 280, 140 do
-		spawnSteamingManhole(Vector3.new(8, 0.2, z + 35))
+
 	end
 
 	-- Build Road Grid & Intersections along block borders: (i + 0.5) * BLOCK_SIZE
@@ -1491,7 +1490,7 @@ local function buildRancakaraCity()
 			spawnTrafficLight(interPos, Vector3.new(-ROAD_WIDTH * 0.5 - 3, 0, -ROAD_WIDTH * 0.5 - 3), 0, "NS")
 			spawnTrafficLight(interPos, Vector3.new(ROAD_WIDTH * 0.5 + 3, 0, ROAD_WIDTH * 0.5 + 3), 90, "EW")
 			if math.abs(rx) <= 240 and math.abs(rz) <= 240 then
-				spawnSteamingManhole(Vector3.new(rx - 9, 0.2, rz + 9))
+
 			end
 		end
 	end
@@ -1586,9 +1585,8 @@ local function buildRancakaraCity()
 				local hSW = if isRancakaraBlock then 240 else 160 + ((seed + 61) % 110)
 				local hSE = if isRancakaraBlock then 280 else 195 + ((seed + 83) % 95)
 
+				-- Two landmark towers per block preserve the skyline while cutting part count.
 				buildSkyscraper(origin + Vector3.new(-44, 0.3, -32), 36, 36, hNW, Color3.fromRGB(58, 68, 86), if isRancakaraBlock then "RancakaraTower" else "FifthAveTowerNW", false)
-				buildSkyscraper(origin + Vector3.new(44, 0.3, -32), 36, 36, hNE, Color3.fromRGB(76, 82, 96), "FifthAveTowerNE", false)
-				buildSkyscraper(origin + Vector3.new(-44, 0.3, 32), 36, 36, hSW, Color3.fromRGB(88, 78, 70), "FifthAveTowerSW", false)
 				buildSkyscraper(origin + Vector3.new(44, 0.3, 32), 36, 36, hSE, Color3.fromRGB(64, 72, 86), "FifthAveTowerSE", false)
 
 				spawnCityTree(origin + Vector3.new(-24, 0.3, 0))
@@ -1623,8 +1621,6 @@ local function buildRancakaraCity()
 				local isEastCrown = (bx == 1 and bz == -1)
 				local baseH = if isEastCrown then 235 else 175
 				buildSkyscraper(origin + Vector3.new(-34, 0.3, -34), 36, 36, baseH + 45, Color3.fromRGB(58, 68, 86), "DowntownTowerNW", false)
-				buildSkyscraper(origin + Vector3.new(34, 0.3, -34), 36, 36, baseH + 15, Color3.fromRGB(74, 82, 96), "DowntownTowerNE", false)
-				buildSkyscraper(origin + Vector3.new(-34, 0.3, 34), 36, 36, baseH, Color3.fromRGB(86, 78, 72), "DowntownTowerSW", false)
 				buildSkyscraper(origin + Vector3.new(34, 0.3, 34), 36, 36, baseH + 30, Color3.fromRGB(64, 72, 84), "DowntownTowerSE", false)
 
 				spawnCityTree(origin + Vector3.new(-58, 0.3, 0))
