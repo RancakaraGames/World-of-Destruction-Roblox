@@ -1,7 +1,7 @@
 --!strict
 --[[
 	PoliceHeatService.script.luau
-	World of Destruction (Roblox)
+	Rancakara City RP (Roblox)
 	
 	Full 5-Star Wanted Heat & Autonomous Police Pursuit System:
 	- Heat builds as the player causes destruction; decays when out of police
@@ -381,9 +381,9 @@ local function refreshObstacleFilters()
 	end
 	lastFilterRefreshAt = now
 
-	local leoCity = Workspace:FindFirstChild("LeoCity")
-	local buildingsFolder = if leoCity then leoCity:FindFirstChild("Buildings") else nil
-	local landmarksFolder = if leoCity then leoCity:FindFirstChild("Landmarks") else nil
+	local rancakaraCity = Workspace:FindFirstChild("RancakaraCity")
+	local buildingsFolder = if rancakaraCity then rancakaraCity:FindFirstChild("Buildings") else nil
+	local landmarksFolder = if rancakaraCity then rancakaraCity:FindFirstChild("Landmarks") else nil
 
 	if buildingsFolder or landmarksFolder then
 		local includeList: { Instance } = {}
@@ -399,15 +399,15 @@ local function refreshObstacleFilters()
 		obstacleOverlapParams.FilterDescendantsInstances = includeList
 	else
 		local excludeList: { Instance } = { policeWorldFolder }
-		for _, folderName in ipairs({ "Vehicles", "PlayerVehicles", "ParkedVehicles", "LeoCityAI" }) do
+		for _, folderName in ipairs({ "Vehicles", "PlayerVehicles", "ParkedVehicles", "RancakaraCityAI" }) do
 			local f = Workspace:FindFirstChild(folderName)
 			if f then
 				table.insert(excludeList, f)
 			end
 		end
-		if leoCity then
+		if rancakaraCity then
 			for _, subName in ipairs({ "DestructibleProps", "Roads", "Sidewalks", "Trees" }) do
-				local sub = leoCity:FindFirstChild(subName)
+				local sub = rancakaraCity:FindFirstChild(subName)
 				if sub then
 					table.insert(excludeList, sub)
 				end
