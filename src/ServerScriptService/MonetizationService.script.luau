@@ -1,7 +1,7 @@
 --!strict
 --[[
 	MonetizationService.script.luau
-	World of Destruction (Roblox) — Version 1.0
+	Rancakara City RP (Roblox) — Version 1.0
 	
 	Complete Roblox MarketplaceService Integration for GamePasses & Developer Products,
 	plus Studio Sandbox Purchase Mode:
