@@ -1,9 +1,7 @@
 --!strict
 -- WorldBuilderService.script.luau
--- Procedurally generates Rancakara City in Workspace.RancakaraCity with multi-block grid,
--- districts (Downtown, Industrial Construction Yard, Beachfront Boardwalk, Suburban Park),
--- interactive zones (Speed Shop, Mechanic Repair Bays, Stunt Ramps), and hundreds of
--- CollectionService-tagged "Destructible" props.
+-- Procedurally generates the compact Rancakara City RP map with districts,
+-- core services, and a deliberately reduced mobile-friendly decoration density.
 
 local CollectionService = game:GetService("CollectionService")
 local Workspace = game:GetService("Workspace")
