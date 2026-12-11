@@ -1401,65 +1401,6 @@ local function buildPrometheusMonument(pos: Vector3)
 	m.Parent = LandmarksFolder
 end
 
--- 2. Times Square Live Outdoor Concert Stage & Block Party (`buildConcertStage`)
-local function buildConcertStage(pos: Vector3, yawDeg: number)
-	local m = Instance.new("Model")
-	m.Name = "TimesSquareConcertStage"
-	local rot = CFrame.new(pos) * CFrame.Angles(0, math.rad(yawDeg), 0)
-
-	local deck = makePart(m, "ConcertStageDeck", Vector3.new(42, 2.8, 24), rot * CFrame.new(0, 1.4, 0), Color3.fromRGB(24, 28, 40), Enum.Material.Metal, true)
-	makePart(m, "NeonStageTrim", Vector3.new(42.6, 0.5, 24.6), rot * CFrame.new(0, 2.75, 0), Color3.fromRGB(255, 65, 215), Enum.Material.Neon, true)
-
-	-- Giant LED Backdrop Screen + Steel Truss Arch with Colored Stage SpotLights
-	local screen = makePart(m, "GiantLEDBackdrop", Vector3.new(36, 18, 1.8), rot * CFrame.new(0, 11.8, 10.5), Color3.fromRGB(16, 20, 34), Enum.Material.Metal, true)
-	local screenGlow = makePart(m, "LEDScreenBorder", Vector3.new(37.2, 19.2, 1.4), rot * CFrame.new(0, 11.8, 10.6), Color3.fromRGB(55, 235, 255), Enum.Material.Neon, true)
-	screenGlow.CanCollide = false
-	addSurfaceSign(screen, "LIVE IN MANHATTAN • NEW YEAR CONCERT", Color3.fromRGB(255, 235, 85), Enum.NormalId.Front)
-	addSurfaceSign(screen, "LIVE IN MANHATTAN • NEW YEAR CONCERT", Color3.fromRGB(255, 235, 85), Enum.NormalId.Back)
-
-	for _, sx in ipairs({ -19, 19 }) do
-		makePart(m, "SteelTrussPillar", Vector3.new(2.2, 24, 2.2), rot * CFrame.new(sx, 12, -2), Color3.fromRGB(48, 56, 70), Enum.Material.DiamondPlate, true)
-		-- Giant Stacked Concert Subwoofers
-		local sub = makePart(m, "ConcertSubwooferStack", Vector3.new(6.2, 11.5, 5.6), rot * CFrame.new(sx, 7.2, 3), Color3.fromRGB(20, 22, 28), Enum.Material.Metal, true)
-		makePart(m, "SubwooferNeonCone", Vector3.new(4.2, 4.2, 0.4), rot * CFrame.new(sx, 9.2, 0.1), Color3.fromRGB(55, 235, 255), Enum.Material.Neon, true)
-		addSurfaceSign(sub, "BASS 10,000W", Color3.fromRGB(255, 95, 225), Enum.NormalId.Front)
-	end
-	local topTruss = makePart(m, "OverheadLightTruss", Vector3.new(42, 2.0, 2.2), rot * CFrame.new(0, 23.5, -2), Color3.fromRGB(48, 56, 70), Enum.Material.DiamondPlate, true)
-
-	local beamColors = {
-		Color3.fromRGB(255, 65, 220),
-		Color3.fromRGB(55, 235, 255),
-		Color3.fromRGB(255, 225, 55),
-		Color3.fromRGB(85, 255, 130),
-	}
-	for i = 1, 4 do
-		local lx = -15 + (i - 1) * 10
-		local lamp = makePart(m, "StageSpotLamp_" .. i, Vector3.new(2.0, 1.6, 2.0), rot * CFrame.new(lx, 22.0, -2), beamColors[i], Enum.Material.Neon, true)
-		local spot = Instance.new("SpotLight")
-		spot.Color = beamColors[i]
-		spot.Brightness = 2.0
-		spot.Range = 30
-		spot.Angle = 55
-		spot.Face = Enum.NormalId.Bottom
-		spot.Parent = lamp
-	end
-
-	-- Illuminated DJ Booth & Neon Dance Floor in front of stage
-	local djBooth = makePart(m, "DJBooth", Vector3.new(11.0, 3.8, 4.2), rot * CFrame.new(0, 4.7, 2.0), Color3.fromRGB(255, 75, 215), Enum.Material.Neon, true)
-	addSurfaceSign(djBooth, "DJ RANCAKARA LIVE", Color3.fromRGB(255, 255, 255), Enum.NormalId.Front)
-	local danceFloor = makePart(m, "NeonDanceFloor", Vector3.new(34, 0.22, 22), rot * CFrame.new(0, 0.34, -24), Color3.fromRGB(45, 195, 255), Enum.Material.Neon, true)
-	danceFloor.Transparency = 0.25
-
-	-- Smashable VIP Party Tables around the dance floor
-	for _, tx in ipairs({ -14, 0, 14 }) do
-		spawnJackpotCrate((rot * CFrame.new(tx, 0.3, -18)).Position)
-		spawnCafePatio((rot * CFrame.new(tx, 0.3, -30)).Position, yawDeg)
-	end
-
-	m.PrimaryPart = deck
-	m.Parent = LandmarksFolder
-end
-
 -- 3. Wall Street Federal Reserve Gold Bank & Charging Bull Monument (`buildGrandBankBlock`)
 local function buildGrandBankBlock(origin: Vector3)
 	local m = Instance.new("Model")
@@ -1767,7 +1708,6 @@ local function buildRancakaraCity()
 
 	-- Expose Landmark Coordinates on Workspace.RancakaraCity for the Map & Mission System
 	CityRoot:SetAttribute("ChristmasPartyPos", Vector3.new(-36, 0, 18))
-	CityRoot:SetAttribute("ConcertStagePos", Vector3.new(0, 0, -180))
 	CityRoot:SetAttribute("WallStreetBankPos", Vector3.new(180, 0, 0))
 	CityRoot:SetAttribute("UniversityPos", Vector3.new(-360, 0, 0))
 	CityRoot:SetAttribute("HospitalPos", Vector3.new(-180, 0, -180))
@@ -1973,10 +1913,6 @@ local function buildRancakaraCity()
 				spawnGoldATM(origin + Vector3.new(-24, 0.3, 14), 90)
 				spawnFoodVendorCart(origin + Vector3.new(24, 0.3, 18), -90, bz)
 				if isRancakaraBlock then
-					-- Times Square Live Concert Stage & Neon Dance Floor at (0, 0, -180)!
-					buildConcertStage(origin + Vector3.new(0, 0.3, 0), 0)
-					spawnBillboard(origin + Vector3.new(-26, 0.3, -48), 25, "TIMES SQUARE NEW YEAR LIVE!", Color3.fromRGB(255, 85, 220))
-					spawnBillboard(origin + Vector3.new(26, 0.3, -48), -25, "BROADWAY & 5TH AVE CONCERT", Color3.fromRGB(55, 235, 255))
 					spawnMegaCorpBankVault(origin + Vector3.new(44, 0.3, 0), -90)
 					spawnArmoredCashTruck(origin + Vector3.new(26, 0.3, 48), 0)
 				elseif bz == -2 then
@@ -2008,9 +1944,6 @@ local function buildRancakaraCity()
 				buildSkyscraper(origin + Vector3.new(34, 0.3, -34), 36, 36, baseH + 15, Color3.fromRGB(74, 82, 96), "DowntownTowerNE", false)
 				buildSkyscraper(origin + Vector3.new(-34, 0.3, 34), 36, 36, baseH, Color3.fromRGB(86, 78, 72), "DowntownTowerSW", false)
 				buildSkyscraper(origin + Vector3.new(34, 0.3, 34), 36, 36, baseH + 30, Color3.fromRGB(64, 72, 84), "DowntownTowerSE", false)
-				if isEastCrown then
-					buildConcertStage(origin + Vector3.new(0, 0.3, -12), 180)
-				end
 
 				spawnSnowyChristmasTree(origin + Vector3.new(-58, 0.3, 0))
 				spawnSnowyChristmasTree(origin + Vector3.new(58, 0.3, 0))
