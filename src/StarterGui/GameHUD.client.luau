@@ -305,7 +305,7 @@ addStroke(topLeft, Color3.fromRGB(255, 190, 45), 1.6, 0.25)
 local cashLabel = makeLabel("CashLabel", "$500", UDim2.new(1, -20, 0, 26), UDim2.fromOffset(10, 4), Enum.Font.GothamBlack, 24, Color3.fromRGB(85, 255, 130), Enum.TextXAlignment.Left, topLeft)
 cashLabel.TextScaled = false
 
-local smashTierBadge = makeLabel("SmashTierLabel", "SMASH TIER 1 • LV. 1", UDim2.new(1, -20, 0, 18), UDim2.fromOffset(10, 32), Enum.Font.GothamBlack, 12, Color3.fromRGB(255, 215, 65), Enum.TextXAlignment.Left, topLeft)
+local smashTierBadge = makeLabel("SmashTierLabel", "LEVEL 1 • CITY RP", UDim2.new(1, -20, 0, 18), UDim2.fromOffset(10, 32), Enum.Font.GothamBlack, 12, Color3.fromRGB(255, 215, 65), Enum.TextXAlignment.Left, topLeft)
 smashTierBadge.TextTruncate = Enum.TextTruncate.AtEnd
 
 -- ==========================================
@@ -315,6 +315,7 @@ smashTierBadge.TextTruncate = Enum.TextTruncate.AtEnd
 -- Row 3: Compact Casino Jackpot Meter (Height = 18px): [ 7 | 7 | 7 ] JACKPOT BONUS METER: 26%
 -- ==========================================
 local campaignTracker = makeFrame("CasinoJackpotHudCard", UDim2.fromOffset(460, 88), UDim2.new(0.5, 0, 0, 10), Vector2.new(0.5, 0), Color3.fromRGB(14, 18, 30), 0.08, gui)
+campaignTracker.Visible = false -- RP HUD: hide arcade progression and jackpot panel.
 addCorner(campaignTracker, 12)
 local campaignStroke = addStroke(campaignTracker, Color3.fromRGB(255, 200, 45), 2.0, 0.12)
 
@@ -469,6 +470,7 @@ local launchPromptDriveSeconds = 0.0
 local wasHomeMenuActive = true
 
 local function triggerLaunchPromptBanner()
+	return -- RP onboarding is handled by the city guide, not smash prompts.
 	if launchPromptActive then
 		return
 	end
@@ -768,20 +770,8 @@ local calloutActiveUntil = 0
 local lastComboHitAt = 0
 
 local function updateComboVisibility()
-	local hits = tonumber(player:GetAttribute("ComboCount")) or 0
-	if hits > 0 then
-		lastComboHitAt = os.clock()
-		topCenter.Visible = true
-		return
-	end
-	-- When ComboCount == 0, hide within 1.2s and never leave 0 HITS ACTIVE on screen
-	local withinFadeWindow = (os.clock() - lastComboHitAt < 1.2) and (os.clock() < calloutActiveUntil) and (styleCalloutLabel.Text ~= "")
-	if not withinFadeWindow then
-		topCenter.Visible = false
-		styleCalloutLabel.Text = ""
-	else
-		topCenter.Visible = true
-	end
+	topCenter.Visible = false
+	styleCalloutLabel.Text = ""
 end
 
 local function spawnCashPopup(delta: number)
@@ -800,6 +790,7 @@ local function spawnCashPopup(delta: number)
 end
 
 local function showStyleCallout(text: string)
+	return -- No arcade combo callouts in the RP HUD.
 	if #text == 0 then
 		return
 	end
@@ -830,7 +821,7 @@ local function refreshHUDStats()
 	local level = tonumber(player:GetAttribute("Level")) or 1
 	local smashTier = computeCurrentSmashTier()
 	local destCount = tonumber(player:GetAttribute("TotalDestructions")) or 0
-	smashTierBadge.Text = string.format("SMASH TIER %d • LV. %d", smashTier, level)
+	smashTierBadge.Text = string.format("LEVEL %d • CITY RP", level)
 
 	-- Top-Center Row 1: 5-Tier Vehicle Unlock Ladder
 	local unlockedStr = tostring(player:GetAttribute("UnlockedVehicles") or "Compact")
