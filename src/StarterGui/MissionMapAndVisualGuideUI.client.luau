@@ -271,6 +271,7 @@ visualStrip.BackgroundColor3 = Color3.fromRGB(12, 16, 28)
 visualStrip.BackgroundTransparency = 0.10
 visualStrip.BorderSizePixel = 0
 visualStrip.Parent = gui
+visualStrip.Visible = false -- Remove arcade smash-progress strip from RP HUD.
 addCorner(visualStrip, 12)
 local stripStroke = addStroke(visualStrip, Color3.fromRGB(255, 215, 55), 2.0, 0.12)
 
@@ -283,7 +284,7 @@ leftIconPill.BackgroundColor3 = Color3.fromRGB(22, 30, 48)
 leftIconPill.BorderSizePixel = 0
 leftIconPill.AutoButtonColor = false
 leftIconPill.Font = Enum.Font.GothamBlack
-leftIconPill.Text = "🚗 ➔ 🎄"
+leftIconPill.Text = "🚗 CITY"
 leftIconPill.TextSize = 16
 leftIconPill.TextColor3 = Color3.fromRGB(255, 240, 120)
 leftIconPill.Parent = visualStrip
@@ -307,7 +308,7 @@ smashEmojiLbl.Size = UDim2.fromOffset(26, 32)
 smashEmojiLbl.Position = UDim2.fromOffset(4, 0)
 smashEmojiLbl.BackgroundTransparency = 1
 smashEmojiLbl.Font = Enum.Font.GothamBlack
-smashEmojiLbl.Text = "💥"
+smashEmojiLbl.Text = "📍"
 smashEmojiLbl.TextSize = 16
 smashEmojiLbl.TextColor3 = Color3.new(1, 1, 1)
 smashEmojiLbl.Parent = centerDotsPill
@@ -340,7 +341,7 @@ for i = 1, MAX_VISUAL_DOTS do
 	table.insert(progressDotFrames, { frame = dot, stroke = dStroke })
 end
 
--- Right Pill: [ 🏆 +$1,500 ]
+-- Right Pill: [ CITY MAP ]
 local rightRewardPill = Instance.new("TextButton")
 rightRewardPill.Name = "VisualRewardPill"
 rightRewardPill.Size = UDim2.fromOffset(86, 32)
@@ -349,7 +350,7 @@ rightRewardPill.BackgroundColor3 = Color3.fromRGB(24, 115, 58)
 rightRewardPill.BorderSizePixel = 0
 rightRewardPill.AutoButtonColor = false
 rightRewardPill.Font = Enum.Font.GothamBlack
-rightRewardPill.Text = "🏆 +$1,500"
+rightRewardPill.Text = "CITY MAP"
 rightRewardPill.TextSize = 12
 rightRewardPill.TextColor3 = Color3.fromRGB(165, 255, 185)
 rightRewardPill.Parent = visualStrip
@@ -474,7 +475,7 @@ mapOpenBtn.BackgroundColor3 = Color3.fromRGB(22, 34, 58)
 mapOpenBtn.BorderSizePixel = 0
 mapOpenBtn.AutoButtonColor = false
 mapOpenBtn.Font = Enum.Font.GothamBlack
-mapOpenBtn.Text = "🗺️ MAP & MISSIONS [M]"
+mapOpenBtn.Text = "🗺️ CITY MAP [M]"
 mapOpenBtn.TextSize = 11
 mapOpenBtn.TextColor3 = Color3.fromRGB(255, 225, 75)
 mapOpenBtn.Parent = gui
@@ -509,7 +510,7 @@ mapTitle.Size = UDim2.fromOffset(480, 48)
 mapTitle.Position = UDim2.fromOffset(16, 0)
 mapTitle.BackgroundTransparency = 1
 mapTitle.Font = Enum.Font.GothamBlack
-mapTitle.Text = "🗺️ MANHATTAN MISSIONS & FAST-TRAVEL MAP"
+mapTitle.Text = "🗺️ RANCAKARA CITY MAP"
 mapTitle.TextSize = 19
 mapTitle.TextColor3 = Color3.fromRGB(255, 230, 85)
 mapTitle.TextXAlignment = Enum.TextXAlignment.Left
@@ -573,7 +574,7 @@ parkTitle.Size = UDim2.fromScale(1, 0.25)
 parkTitle.Position = UDim2.fromScale(0, 0.04)
 parkTitle.BackgroundTransparency = 1
 parkTitle.Font = Enum.Font.GothamBlack
-parkTitle.Text = "❄️ CENTRAL PARK"
+parkTitle.Text = "CENTRAL PARK"
 parkTitle.TextSize = 10
 parkTitle.TextColor3 = Color3.fromRGB(28, 64, 92)
 parkTitle.Parent = centralParkBox
@@ -622,7 +623,7 @@ selectedEmojiBig.Size = UDim2.new(1, -20, 0, 56)
 selectedEmojiBig.Position = UDim2.fromOffset(10, 12)
 selectedEmojiBig.BackgroundTransparency = 1
 selectedEmojiBig.Font = Enum.Font.GothamBlack
-selectedEmojiBig.Text = "🎄 ➔ 💥🎁 ➔ 💰"
+selectedEmojiBig.Text = "🎄 ➔ 📍🎁 ➔ 💰"
 selectedEmojiBig.TextSize = 30
 selectedEmojiBig.TextColor3 = Color3.fromRGB(255, 235, 95)
 selectedEmojiBig.Parent = rightPanel
@@ -633,7 +634,7 @@ selectedTitleLbl.Size = UDim2.new(1, -20, 0, 26)
 selectedTitleLbl.Position = UDim2.fromOffset(10, 70)
 selectedTitleLbl.BackgroundTransparency = 1
 selectedTitleLbl.Font = Enum.Font.GothamBlack
-selectedTitleLbl.Text = "CHRISTMAS PARTY CRASH"
+selectedTitleLbl.Text = "CITY PLAZA"
 selectedTitleLbl.TextSize = 16
 selectedTitleLbl.TextColor3 = Color3.new(1, 1, 1)
 selectedTitleLbl.TextScaled = true
@@ -645,7 +646,7 @@ selectedRewardLbl.Size = UDim2.new(1, -20, 0, 24)
 selectedRewardLbl.Position = UDim2.fromOffset(10, 98)
 selectedRewardLbl.BackgroundTransparency = 1
 selectedRewardLbl.Font = Enum.Font.GothamBlack
-selectedRewardLbl.Text = "🏆 REWARD: +$1,500 CASH!"
+selectedRewardLbl.Text = "CITY LANDMARK"
 selectedRewardLbl.TextSize = 15
 selectedRewardLbl.TextColor3 = Color3.fromRGB(95, 255, 140)
 selectedRewardLbl.Parent = rightPanel
@@ -657,7 +658,7 @@ goThereNowBtn.Position = UDim2.fromOffset(12, 130)
 goThereNowBtn.BackgroundColor3 = Color3.fromRGB(32, 215, 95)
 goThereNowBtn.BorderSizePixel = 0
 goThereNowBtn.Font = Enum.Font.GothamBlack
-goThereNowBtn.Text = "🚀 GO THERE NOW!"
+goThereNowBtn.Text = "TRAVEL TO LOCATION"
 goThereNowBtn.TextSize = 20
 goThereNowBtn.TextColor3 = Color3.fromRGB(10, 24, 14)
 goThereNowBtn.Parent = rightPanel
@@ -690,8 +691,8 @@ type MapPinSpec = {
 }
 
 local LANDMARK_PINS: { MapPinSpec } = {
-	{ id = "Side_ChristmasMarket", label = "CHRISTMAS PARTY", emoji = "🎄", targetEmoji = "🎁", pos = Vector3.new(-36, 0, 18), reward = 1500, color = Color3.fromRGB(65, 235, 115) },
-	{ id = "Side_ConcertStage", label = "CONCERT STAGE", emoji = "🎸", targetEmoji = "🔊", pos = Vector3.new(0, 0, -180), reward = 3000, color = Color3.fromRGB(255, 85, 220) },
+	{ id = "Side_ChristmasMarket", label = "CITY PLAZA", emoji = "🎄", targetEmoji = "🎁", pos = Vector3.new(-36, 0, 18), reward = 1500, color = Color3.fromRGB(65, 235, 115) },
+	{ id = "Side_ConcertStage", label = "DOWNTOWN PLAZA", emoji = "🎸", targetEmoji = "🔊", pos = Vector3.new(0, 0, -180), reward = 3000, color = Color3.fromRGB(255, 85, 220) },
 	{ id = "Side_GoldBank", label = "WALL ST BANK", emoji = "🏦", targetEmoji = "💰", pos = Vector3.new(180, 0, 0), reward = 6000, color = Color3.fromRGB(255, 215, 55) },
 	{ id = "Side_UniversitySchool", label = "SCHOOL & UNI", emoji = "🎓", targetEmoji = "📚", pos = Vector3.new(-360, 0, 0), reward = 10000, color = Color3.fromRGB(70, 185, 255) },
 	{ id = "Side_CityHospital", label = "CITY HOSPITAL", emoji = "🏥", targetEmoji = "🚑", pos = Vector3.new(-180, 0, -180), reward = 16000, color = Color3.fromRGB(255, 75, 85) },
@@ -704,7 +705,7 @@ local mapPinButtons: { [string]: { btn: TextButton, stroke: UIStroke } } = {}
 
 local function selectLandmarkPin(spec: MapPinSpec, fireRemote: boolean)
 	selectedPinSpec = spec
-	selectedEmojiBig.Text = string.format("%s ➔ 💥%s ➔ 💰", spec.emoji, spec.targetEmoji)
+	selectedEmojiBig.Text = string.format("%s ➔ 📍%s ➔ 💰", spec.emoji, spec.targetEmoji)
 	selectedTitleLbl.Text = spec.label
 	selectedRewardLbl.Text = string.format("🏆 REWARD: +$%s CASH!", formatNumber(spec.reward))
 	rightPanelStroke.Color = spec.color
@@ -859,7 +860,7 @@ local function refreshVisualProgressStrip()
 	local mColor = if typeof(mColorAttr) == "Color3" then mColorAttr else Color3.fromRGB(255, 215, 55)
 
 	leftIconPill.Text = "🚗 ➔ " .. iconEmoji
-	smashEmojiLbl.Text = "💥" .. targetEmoji
+	smashEmojiLbl.Text = "📍" .. targetEmoji
 	stripStroke.Color = mColor
 
 	local litDots = math.clamp(math.round((progress / goal) * MAX_VISUAL_DOTS), 0, MAX_VISUAL_DOTS)
