@@ -107695,7 +107695,7 @@ print("[TrafficAndNPCAIService] Mobile profile active: 18 AI vehicles, 2 harbor 
 	VehicleService.script.luau
 	Server-side vehicle lifecycle, physics ownership, upgrade integration,
 	damage/smoke/fire states, Mechanic Spot repairs, and city parked cars
-	for World of Destruction (Leo City).
+	for Rancakara City RP (Rancakara City).
 ]]
 
 local CollectionService = game:GetService("CollectionService")
@@ -107794,14 +107794,14 @@ local lastDamageAt: { [Model]: number } = {}
 local MECHANIC_HEAL_RADIUS = (GameConfig and GameConfig.City and GameConfig.City.MechanicHealRadius) or 28
 local MECHANIC_COOLDOWN = (GameConfig and GameConfig.City and GameConfig.City.RepairCooldown) or 4.5
 
--- Default Mechanic & Service bay coordinates in Leo City (aligned with WorldBuilderService 180-stud grid)
+-- Default Mechanic & Service bay coordinates in Rancakara City (aligned with WorldBuilderService 180-stud grid)
 local DEFAULT_MECHANIC_SPOTS: { { Name: string, Position: Vector3 } } = {
-	{ Name = "Leo Plaza Mechanic Garage", Position = Vector3.new(-52, 2, -22) },
+	{ Name = "Rancakara Plaza Mechanic Garage", Position = Vector3.new(-52, 2, -22) },
 	{ Name = "West Midtown Service Bay", Position = Vector3.new(-180, 2, 0) },
 	{ Name = "North Gas & Service Bay", Position = Vector3.new(-44, 2, -360) },
 }
 
--- Curated parked vehicle spawn spots along Leo City curbs (clear of Grand Central Ave driving lanes)
+-- Curated parked vehicle spawn spots along Rancakara City curbs (clear of Grand Central Ave driving lanes)
 local PARKED_SPAWN_SPOTS: { { Archetype: string, CFrame: CFrame, Color: Color3? } } = {
 	{
 		Archetype = "Sports",
@@ -108455,7 +108455,7 @@ function SpawnPlayerVehicle(
 			else
 				flatLook = flatLook.Unit
 			end
-			-- If player is standing in Leo Plaza near SpawnLocation / fountain, snap onto open Grand Central Avenue
+			-- If player is standing in Rancakara Plaza near SpawnLocation / fountain, snap onto open Grand Central Avenue
 			local candidatePos = if autoSit
 				then hrp.Position
 				else hrp.Position + flatLook * 14
@@ -108876,8 +108876,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
--- Clean up any legacy LeoCityViralZones folder if present
-local existingZones = Workspace:FindFirstChild("LeoCityViralZones")
+-- Clean up any legacy RancakaraCityViralZones folder if present
+local existingZones = Workspace:FindFirstChild("RancakaraCityViralZones")
 if existingZones then
 	existingZones:Destroy()
 end
