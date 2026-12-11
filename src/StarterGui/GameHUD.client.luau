@@ -472,20 +472,7 @@ local launchPromptDriveSeconds = 0.0
 local wasHomeMenuActive = true
 
 local function triggerLaunchPromptBanner()
-	return -- RP onboarding is handled by the city guide, not smash prompts.
-	if launchPromptActive then
-		return
-	end
-	launchPromptActive = true
-	launchPromptFading = false
-	launchPromptShownAt = os.clock()
-	launchPromptStartDestructions = tonumber(player:GetAttribute("TotalDestructions")) or 0
-	launchPromptDriveSeconds = 0.0
-	launchPromptBanner.BackgroundTransparency = 0.08
-	launchPromptStroke.Transparency = 0.08
-	launchPromptLabel.TextTransparency = 0
-	launchPromptLabel.TextStrokeTransparency = 0.25
-	launchPromptBanner.Visible = true
+	launchPromptBanner.Visible = false
 end
 
 local function dismissLaunchPromptBanner()
@@ -791,21 +778,9 @@ local function spawnCashPopup(delta: number)
 	end)
 end
 
-local function showStyleCallout(text: string)
-	return -- No arcade combo callouts in the RP HUD.
-	if #text == 0 then
-		return
-	end
-	calloutActiveUntil = os.clock() + 1.2
-	styleCalloutLabel.Text = string.upper(text)
-	styleCalloutLabel.TextTransparency = 0
-	updateComboVisibility()
-	task.delay(1.2, function()
-		if os.clock() >= calloutActiveUntil then
-			styleCalloutLabel.Text = ""
-			updateComboVisibility()
-		end
-	end)
+local function showStyleCallout(_text: string)
+	styleCalloutLabel.Text = ""
+	topCenter.Visible = false
 end
 
 local isGarageReadyState = false
