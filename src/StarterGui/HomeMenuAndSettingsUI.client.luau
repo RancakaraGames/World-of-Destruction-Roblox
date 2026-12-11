@@ -306,14 +306,14 @@ goalBannerLabel.Size = UDim2.new(1, -16, 1, 0)
 goalBannerLabel.Position = UDim2.fromOffset(8, 0)
 goalBannerLabel.BackgroundTransparency = 1
 goalBannerLabel.Font = Enum.Font.GothamBlack
-goalBannerLabel.Text = "GOAL: SMASH MANHATTAN FOR CASH -> UNLOCK ALL 8 CARS (TIER 1 TO TIER 5)!"
+goalBannerLabel.Text = "EXPLORE THE CITY • WORK • EARN • DRIVE"
 goalBannerLabel.TextColor3 = Color3.fromRGB(120, 255, 165)
 goalBannerLabel.TextSize = 11
 goalBannerLabel.TextScaled = true
 goalBannerLabel.TextXAlignment = Enum.TextXAlignment.Center
 goalBannerLabel.Parent = goalBannerFrame
 
--- Visual 5-Tier Car Progression Strip: [T1 COMPACT] -> [T2 SEDAN] -> [T3 SUV] -> [T4 MONSTER] -> [T5 DOZER]
+-- Visual 5-Tier Car Progression Strip: CITY LIFE • VEHICLES • JOBS • SERVICES
 local tierStripContainer = Instance.new("Frame")
 tierStripContainer.Name = "FiveTierProgressionStrip"
 tierStripContainer.Size = UDim2.new(1, -36, 0, 44)
@@ -321,6 +321,7 @@ tierStripContainer.Position = UDim2.fromOffset(18, 108)
 tierStripContainer.BackgroundColor3 = Color3.fromRGB(16, 22, 36)
 tierStripContainer.BorderSizePixel = 0
 tierStripContainer.Parent = homeCard
+tierStripContainer.Visible = false -- Vehicle tiers belong in the garage, not the RP home screen.
 addCorner(tierStripContainer, 10)
 addStroke(tierStripContainer, Color3.fromRGB(255, 200, 55), 1.4, 0.25)
 
@@ -660,7 +661,7 @@ vicHeader.Size = UDim2.new(1, -32, 0, 48)
 vicHeader.Position = UDim2.fromOffset(16, 24)
 vicHeader.BackgroundTransparency = 1
 vicHeader.Font = Enum.Font.GothamBlack
-vicHeader.Text = "VICTORY • +$50,000 JACKPOT"
+vicHeader.Text = "CITY TASK COMPLETED"
 vicHeader.TextColor3 = Color3.fromRGB(255, 220, 65)
 vicHeader.TextSize = 24
 vicHeader.TextScaled = true
@@ -691,7 +692,7 @@ localPlayer.AttributeChanged:Connect(function(attr: string)
 		local nowCompleted = localPlayer:GetAttribute("CampaignCompleted") == true
 		if nowCompleted and not wasCompleted then
 			wasCompleted = true
-			victoryModal.Visible = true
+			victoryModal.Visible = false
 		end
 	elseif attr == "ToggleSettingsUI" then
 		settingsModal.Visible = not settingsModal.Visible
