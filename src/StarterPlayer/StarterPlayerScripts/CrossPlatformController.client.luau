@@ -1032,6 +1032,9 @@ local function updateContextCarButtonVisual()
 	exitCarLabel.Text = "🚪 EXIT CAR"
 end
 
+-- Set the correct initial state immediately so both controls never flash together.
+updateContextCarButtonVisual()
+
 --------------------------------------------------------------------------------
 -- Console Gamepad Global Navigation & Shortcuts (Xbox / PlayStation DualSense)
 --------------------------------------------------------------------------------
