@@ -1293,6 +1293,75 @@ def build_lighting_xml(ref: RefGen) -> str:
 \t</Item>"""
 
 
+
+
+def make_hud_gui_xml(ref: RefGen) -> str:
+    """Bake the lightweight roleplay HUD as permanent StarterGui instances."""
+    def color(name: str, rgb: Tuple[int, int, int]) -> str:
+        r, g, b = rgb
+        return f'<Color3 name="{name}"><R>{r / 255:.4f}</R><G>{g / 255:.4f}</G><B>{b / 255:.4f}</B></Color3>'
+
+    def udim2(name: str, xs: float, xo: int, ys: float, yo: int) -> str:
+        return f'<UDim2 name="{name}"><XS>{xs}</XS><XO>{xo}</XO><YS>{ys}</YS><YO>{yo}</YO></UDim2>'
+
+    def item(cls: str, name: str, props: List[str], children: List[str] | None = None, indent: int = 3) -> str:
+        pad = "\t" * indent
+        inner = "\n" + "\n".join(children or []) + "\n" + pad if children else ""
+        return (
+            f'{pad}<Item class="{cls}" referent="{ref.next()}">\n'
+            f'{pad}\t<Properties><string name="Name">{xml_escape(name)}</string>'
+            + "".join(props) + f'</Properties>{inner}\n{pad}</Item>'
+        )
+
+    def label(name: str, text: str, size: str, pos: str, text_size: int, rgb: Tuple[int, int, int], indent: int = 5) -> str:
+        return item("TextLabel", name, [
+            size, pos, '<bool name="BackgroundTransparency">true</bool>',
+            f'<string name="Text">{xml_escape(text)}</string>',
+            f'<int name="TextSize">{text_size}</int>', color("TextColor3", rgb),
+            '<bool name="TextXAlignment">0</bool>', '<bool name="TextYAlignment">1</bool>',
+            '<bool name="TextWrapped">true</bool>'
+        ], indent=indent)
+
+    def button(name: str, text: str, size: str, pos: str, rgb: Tuple[int, int, int]) -> str:
+        return item("TextButton", name, [
+            size, pos, color("BackgroundColor3", rgb), '<int name="BorderSizePixel">0</int>',
+            f'<string name="Text">{xml_escape(text)}</string>', '<int name="TextSize">14</int>',
+            color("TextColor3", (255, 255, 255)), '<bool name="AutoButtonColor">true</bool>'
+        ])
+
+    player_info = item("Frame", "PlayerInfo", [
+        udim2("Size", 0, 210, 0, 58), udim2("Position", 0, 14, 0, 46),
+        color("BackgroundColor3", (14, 22, 34)), '<float name="BackgroundTransparency">0.12</float>',
+        '<int name="BorderSizePixel">0</int>'
+    ], [
+        label("Cash", "$500", udim2("Size", 1, -18, 0, 28), udim2("Position", 0, 10, 0, 4), 23, (112, 245, 160)),
+        label("Role", "CITIZEN", udim2("Size", 1, -18, 0, 18), udim2("Position", 0, 11, 0, 34), 11, (190, 207, 228))
+    ], indent=4)
+
+    speed_panel = item("Frame", "SpeedDisplay", [
+        udim2("Size", 0, 108, 0, 58), udim2("Position", 1, -14, 1, -116),
+        '<Vector2 name="AnchorPoint"><X>1</X><Y>1</Y></Vector2>',
+        color("BackgroundColor3", (14, 22, 34)), '<float name="BackgroundTransparency">0.12</float>',
+        '<int name="BorderSizePixel">0</int>', '<bool name="Visible">false</bool>'
+    ], [
+        label("Speed", "0", udim2("Size", 1, -12, 0, 34), udim2("Position", 0, 8, 0, 2), 27, (240, 245, 252)),
+        label("Unit", "KM/H", udim2("Size", 1, -12, 0, 15), udim2("Position", 0, 6, 0, 37), 10, (165, 188, 215))
+    ], indent=4)
+
+    children = [
+        item("UIScale", "ResponsiveScale", ['<float name="Scale">1</float>'], indent=3),
+        player_info,
+        button("JobsButton", "JOBS", udim2("Size", 0, 92, 0, 40), udim2("Position", 0, 14, 1, -62), (30, 116, 91)),
+        button("VehicleButton", "MY CAR", udim2("Size", 0, 92, 0, 40), udim2("Position", 0, 114, 1, -62), (42, 88, 145)),
+        button("RepairButton", "REPAIR", udim2("Size", 0, 82, 0, 36), udim2("Position", 1, -96, 1, -58), (145, 83, 47)),
+        speed_panel
+    ]
+    return item("ScreenGui", "RancakaraCityRPHUD", [
+        '<bool name="IgnoreGuiInset">true</bool>', '<bool name="ResetOnSpawn">false</bool>',
+        '<int name="DisplayOrder">10</int>', '<token name="ZIndexBehavior">1</token>'
+    ], children, indent=2)
+
+
 def build_place_xml() -> Tuple[str, List[Tuple[str, str, Path]]]:
     ref = RefGen()
     manifest: List[Tuple[str, str, Path]] = []
@@ -1335,8 +1404,8 @@ def build_place_xml() -> Tuple[str, List[Tuple[str, str, Path]]]:
         f"\t</Item>"
     )
 
-    # 3. StarterGui -> LocalScripts
-    gui_items: List[str] = []
+    # 3. StarterGui -> Permanent GUI instances + LocalScripts
+    gui_items: List[str] = [make_hud_gui_xml(ref)]
     for cls, name, path in discover_scripts(SRC_DIR / "StarterGui", "LocalScript"):
         code = path.read_text(encoding="utf-8")
         gui_items.append(make_script_item(ref, cls, name, code, indent=2))
