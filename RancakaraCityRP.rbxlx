@@ -106896,7 +106896,9 @@ local function summonPersonalVehicle()
 		or "Compact"
 	local spawnRemote = getRemoteEvent("SpawnVehicle") or getRemoteEvent("SummonVehicle")
 	if spawnRemote then
-		spawnRemote:FireServer(equipped, true)
+		-- Deliver the selected vehicle nearby, but keep the player on foot.
+		-- Entering it always requires a separate ENTER CAR interaction.
+		spawnRemote:FireServer(equipped, false)
 	end
 end
 
