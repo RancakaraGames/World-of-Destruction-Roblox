@@ -1041,6 +1041,14 @@ local exitCarBtn, exitCarLabel = createPedalButton({
 local lastSeatedState: boolean? = nil
 local function updateContextCarButtonVisual()
 	local seated = isPlayerSeated()
+	local activePlatform = tostring(localPlayer:GetAttribute("ActiveInputPlatform") or "PC")
+
+	-- Keep Roblox's standard mobile movement stick for walking, but hide it
+	-- while seated so it cannot overlap the custom steering wheel and pedals.
+	local defaultTouchGui = playerGui:FindFirstChild("TouchGui")
+	if defaultTouchGui and defaultTouchGui:IsA("ScreenGui") then
+		defaultTouchGui.Enabled = (activePlatform == "Touch") and (not seated)
+	end
 
 	-- Driving-only controls never overlap the on-foot movement controls.
 	steeringWheelBase.Visible = seated
