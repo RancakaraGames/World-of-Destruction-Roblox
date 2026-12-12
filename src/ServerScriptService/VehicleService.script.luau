@@ -853,7 +853,8 @@ SpawnVehicleRemote.OnServerEvent:Connect(function(player: Player, vehicleType: a
 	lastSummonAt[player.UserId] = now
 
 	local reqType = if type(vehicleType) == "string" then vehicleType else nil
-	local shouldSit = if type(autoSit) == "boolean" then autoSit else false
+	-- Player summon requests never auto-seat. Manual entry is handled by EnterNearestVehicle.
+	local shouldSit = false
 	SpawnPlayerVehicle(player, reqType, nil, shouldSit)
 end)
 
@@ -865,7 +866,8 @@ SummonVehicleRemote.OnServerEvent:Connect(function(player: Player, vehicleType: 
 	lastSummonAt[player.UserId] = now
 
 	local reqType = if type(vehicleType) == "string" then vehicleType else nil
-	local shouldSit = if type(autoSit) == "boolean" then autoSit else false
+	-- Player summon requests never auto-seat. Manual entry is handled by EnterNearestVehicle.
+	local shouldSit = false
 	local model = SpawnPlayerVehicle(player, reqType, nil, shouldSit)
 	if model then
 		NotificationRemote:FireClient(player, {
