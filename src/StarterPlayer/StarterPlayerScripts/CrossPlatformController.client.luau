@@ -168,7 +168,7 @@ local function enterOrExitVehicleAction()
 			exitRemote:FireServer()
 		end
 	else
-		-- Enter / Hijack nearest vehicle when on foot (or summon if none nearby on touch button)
+		-- Enter the nearest available vehicle only; vehicle delivery uses its own separate action.
 		local nearest = findNearestVehicle(hrp.Position, 26)
 		if nearest then
 			local enterRemote = getRemoteEvent("EnterNearestVehicle")
