@@ -104781,7 +104781,7 @@ local function label(name: string, text: string, position: UDim2, size: UDim2, f
 	return item
 end
 
-local title = label("Title", "CITY JOBS", UDim2.fromOffset(16, 12), UDim2.new(1, -70, 0, 28), 20)
+local title = label("Title", "CITY ROLEPLAY", UDim2.fromOffset(16, 12), UDim2.new(1, -70, 0, 28), 20)
 title.Font = Enum.Font.GothamBlack
 title.TextColor3 = Color3.fromRGB(255, 215, 115)
 local close = Instance.new("TextButton")
@@ -104797,8 +104797,8 @@ close.Parent = panel
 Instance.new("UICorner", close).CornerRadius = UDim.new(0, 7)
 close.MouseButton1Click:Connect(function() player:SetAttribute("ToggleJobsUI", false) end)
 
-label("RoleCaption", "SELECT YOUR ROLE", UDim2.fromOffset(16, 48), UDim2.new(1, -32, 0, 18), 11).TextColor3 = Color3.fromRGB(155, 175, 205)
-local roles = { "Citizen", "Taxi Driver", "Police Officer", "Paramedic", "Delivery Driver" }
+label("RoleCaption", "PILIH PERAN KOTA", UDim2.fromOffset(16, 48), UDim2.new(1, -32, 0, 18), 11).TextColor3 = Color3.fromRGB(155, 175, 205)
+local roles = { "Citizen", "Police Officer", "Paramedic", "Delivery Driver", "Mechanic" }
 local roleButtons: { TextButton } = {}
 for index, role in ipairs(roles) do
 	local button = Instance.new("TextButton")
@@ -104823,7 +104823,7 @@ end
 local currentRole = label("CurrentRole", "ROLE: CITIZEN", UDim2.fromOffset(16, 164), UDim2.new(1, -32, 0, 20), 12)
 local targetLabel = label("Target", "DESTINATION: NONE", UDim2.fromOffset(16, 188), UDim2.new(1, -32, 0, 34), 11)
 targetLabel.TextWrapped = true
-local status = label("Status", "Choose a role to get started.", UDim2.fromOffset(16, 224), UDim2.new(1, -32, 0, 30), 10)
+local status = label("Status", "Pilih peran dan mulai aktivitas kota.", UDim2.fromOffset(16, 224), UDim2.new(1, -32, 0, 30), 10)
 status.TextWrapped = true
 status.TextColor3 = Color3.fromRGB(175, 195, 220)
 
