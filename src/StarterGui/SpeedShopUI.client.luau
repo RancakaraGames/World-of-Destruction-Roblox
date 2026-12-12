@@ -1,10 +1,10 @@
 --!strict
 -- SpeedShopUI.client.luau
--- Visual 3D Speed Shop & Garage Modal with Clear Smash Tier Purpose & Minimal Text:
--- - Left Side: 8 Vehicle Cards with bold SMASH POWER TIER BADGES (TIER 1 -> TIER 5) or 5 Ultra-Simple Upgrade Rows
+-- City Garage UI with vehicle purchasing and practical performance upgrades:
+-- - Left Side: vehicle cards and simple upgrade rows
 -- - Right Side: Large rotating 3D ViewportFrame Showroom (`Vehicle3DViewport`) that renders
 --   `VehicleCatalog.BuildVehicle(selectedVehicleId, currentUpgrades)` and highlights the 3D upgrade parts
---   (`Plow`, `Engine`, `Armor`, `Nitro`, `Magnet`) directly on the 3D car as you click, hover, or upgrade them!
+--   upgrade components directly on the 3D car preview.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -30,7 +30,7 @@ type VehicleClassInfo = {
 	speed: number,
 	handling: number,
 	armor: number,
-	ram: number,
+	utility: number,
 	tierBadge: string,
 	tierColor: Color3,
 }
@@ -52,7 +52,7 @@ local VEHICLE_CLASSES: { VehicleClassInfo } = {
 		speed = 0.55,
 		handling = 0.88,
 		armor = 0.40,
-		ram = 0.35,
+		utility = 0.35,
 		tierBadge = "CITY COMPACT • EVERYDAY DRIVE",
 		tierColor = Color3.fromRGB(65, 205, 255),
 	},
@@ -63,7 +63,7 @@ local VEHICLE_CLASSES: { VehicleClassInfo } = {
 		speed = 0.65,
 		handling = 0.78,
 		armor = 0.55,
-		ram = 0.50,
+		utility = 0.50,
 		tierBadge = "CITY SEDAN • DAILY DRIVER",
 		tierColor = Color3.fromRGB(75, 235, 130),
 	},
@@ -74,7 +74,7 @@ local VEHICLE_CLASSES: { VehicleClassInfo } = {
 		speed = 0.82,
 		handling = 0.68,
 		armor = 0.65,
-		ram = 0.72,
+		utility = 0.72,
 		tierBadge = "SPORT MUSCLE • PERFORMANCE",
 		tierColor = Color3.fromRGB(110, 245, 150),
 	},
@@ -85,18 +85,18 @@ local VEHICLE_CLASSES: { VehicleClassInfo } = {
 		speed = 0.70,
 		handling = 0.65,
 		armor = 0.82,
-		ram = 0.80,
+		utility = 0.80,
 		tierBadge = "UTILITY SUV • HEAVY DUTY",
 		tierColor = Color3.fromRGB(255, 200, 50),
 	},
 	{
 		id = "Pickup",
-		name = "RANCH RAMMER 4X4",
+		name = "RANCH UTILITY PICKUP",
 		price = 15000,
 		speed = 0.74,
 		handling = 0.64,
 		armor = 0.85,
-		ram = 0.86,
+		utility = 0.86,
 		tierBadge = "UTILITY PICKUP • WORK READY",
 		tierColor = Color3.fromRGB(255, 175, 45),
 	},
@@ -107,40 +107,40 @@ local VEHICLE_CLASSES: { VehicleClassInfo } = {
 		speed = 0.98,
 		handling = 0.94,
 		armor = 0.58,
-		ram = 0.65,
+		utility = 0.65,
 		tierBadge = "SPORTS CLASS • HIGH PERFORMANCE",
 		tierColor = Color3.fromRGB(255, 150, 40),
 	},
 	{
 		id = "MonsterTruck",
-		name = "CRUSHER XL 6X6",
+		name = "TITAN XL 6X6",
 		price = 50000,
 		speed = 0.78,
 		handling = 0.60,
 		armor = 0.94,
-		ram = 0.96,
+		utility = 0.96,
 		tierBadge = "HEAVY 4X4 • OFF ROAD",
 		tierColor = Color3.fromRGB(255, 105, 45),
 	},
 	{
 		id = "Bulldozer",
-		name = "GOLIATH BULLDOZER",
+		name = "GOLIATH WORK VEHICLE",
 		price = 95000,
 		speed = 0.58,
 		handling = 0.52,
 		armor = 1.00,
-		ram = 1.00,
+		utility = 1.00,
 		tierBadge = "SPECIAL VEHICLE • HEAVY DUTY",
 		tierColor = Color3.fromRGB(255, 65, 85),
 	},
 }
 
 local UPGRADE_TRACKS: { UpgradeTrackInfo } = {
-	{ id = "Plow", shortName = "PLOW", iconTag = "3D PLOW", benefitTag = "+HANDLING", baseCost = 400, color = Color3.fromRGB(255, 75, 85) },
+	{ id = "Plow", shortName = "SUSPENSION", iconTag = "3D SUSPENSION", benefitTag = "+HANDLING", baseCost = 400, color = Color3.fromRGB(255, 75, 85) },
 	{ id = "Engine", shortName = "ENGINE", iconTag = "3D TURBO", benefitTag = "+TOP SPEED", baseCost = 400, color = Color3.fromRGB(255, 130, 50) },
-	{ id = "Armor", shortName = "ARMOR", iconTag = "3D CAGE", benefitTag = "+MAX ARMOR", baseCost = 400, color = Color3.fromRGB(75, 225, 125) },
-	{ id = "Nitro", shortName = "NITRO", iconTag = "3D NOS", benefitTag = "+NITRO BOOST", baseCost = 400, color = Color3.fromRGB(55, 185, 255) },
-	{ id = "Magnet", shortName = "MAGNET", iconTag = "3D COIL", benefitTag = "+ECONOMY", baseCost = 400, color = Color3.fromRGB(255, 215, 65) },
+	{ id = "Armor", shortName = "DURABILITY", iconTag = "3D REINFORCEMENT", benefitTag = "+VEHICLE DURABILITY", baseCost = 400, color = Color3.fromRGB(75, 225, 125) },
+	{ id = "Nitro", shortName = "BOOST", iconTag = "3D BOOST", benefitTag = "+ACCELERATION", baseCost = 400, color = Color3.fromRGB(55, 185, 255) },
+	{ id = "Magnet", shortName = "UTILITY", iconTag = "3D UTILITY MODULE", benefitTag = "+UTILITY", baseCost = 400, color = Color3.fromRGB(255, 215, 65) },
 }
 
 local UPGRADE_COSTS = { 400, 900, 1800, 3200, 5500 }
@@ -359,9 +359,9 @@ previewCarTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
 previewCarTitle.TextXAlignment = Enum.TextXAlignment.Left
 previewCarTitle.Parent = showroomCard
 
--- Bold SMASH POWER TIER BADGE on 3D Showroom
+-- Vehicle class badge on 3D showroom
 local showroomTierPill = Instance.new("Frame")
-showroomTierPill.Name = "SmashTierShowroomBadge"
+showroomTierPill.Name = "VehicleClassBadge"
 showroomTierPill.Size = UDim2.new(1, -20, 0, 24)
 showroomTierPill.Position = UDim2.fromOffset(10, 230)
 showroomTierPill.BackgroundColor3 = Color3.fromRGB(30, 42, 68)
@@ -399,7 +399,7 @@ local statDefs = {
 	{ key = "speed", label = "TOP SPEED", color = Color3.fromRGB(65, 190, 255) },
 	{ key = "handling", label = "HANDLING", color = Color3.fromRGB(120, 245, 140) },
 	{ key = "armor", label = "ARMOR", color = Color3.fromRGB(255, 195, 60) },
-	{ key = "ram", label = "SMASH POWER", color = Color3.fromRGB(255, 85, 75) },
+	{ key = "utility", label = "UTILITY", color = Color3.fromRGB(255, 185, 85) },
 }
 
 for idx, st in ipairs(statDefs) do
@@ -622,7 +622,7 @@ local function rebuild3DShowroomCar()
 	else
 		local activePartsList = {}
 		if plwSteps > 0 or currentFocusedClass.id == "Bulldozer" then
-			table.insert(activePartsList, "PLOW")
+			table.insert(activePartsList, "SUSPENSION")
 		end
 		if engSteps > 0 then
 			table.insert(activePartsList, "ENGINE")
@@ -647,7 +647,7 @@ local function rebuild3DShowroomCar()
 end
 
 -- ==========================================
--- 1. VEHICLES TAB UI (Bold Smash Tier Badges, Zero Long Sentences)
+-- 1. VEHICLES TAB UI
 -- ==========================================
 local vehicleList = Instance.new("ScrollingFrame")
 vehicleList.Name = "VehicleList"
@@ -691,7 +691,7 @@ local function refreshVehicleView()
 	statBars.speed.Size = UDim2.fromScale(math.clamp(currentFocusedClass.speed + engBonus, 0, 1), 1)
 	statBars.handling.Size = UDim2.fromScale(math.clamp(currentFocusedClass.handling, 0, 1), 1)
 	statBars.armor.Size = UDim2.fromScale(math.clamp(currentFocusedClass.armor + armBonus, 0, 1), 1)
-	statBars.ram.Size = UDim2.fromScale(math.clamp(currentFocusedClass.ram + plwBonus, 0, 1), 1)
+	statBars.utility.Size = UDim2.fromScale(math.clamp(currentFocusedClass.utility, 0, 1), 1)
 
 	local unlocked = isVehicleUnlocked(currentFocusedClass.id)
 	local equipped = (selectedVehicleId == currentFocusedClass.id)
@@ -768,7 +768,7 @@ for _, vInfo in ipairs(VEHICLE_CLASSES) do
 	priceLbl.Parent = row
 
 	local tierLbl = Instance.new("TextLabel")
-	tierLbl.Name = "SmashTierBadge"
+	tierLbl.Name = "VehicleClassBadge"
 	tierLbl.Size = UDim2.new(1, -20, 0, 18)
 	tierLbl.Position = UDim2.fromOffset(10, 24)
 	tierLbl.BackgroundTransparency = 1
@@ -817,7 +817,7 @@ end)
 
 -- ==========================================
 -- 2. UPGRADES TAB UI
--- Ultra-Simple Row Layout: [3D Part Icon] | PLOW (LV. 2/5) | +HANDLING | [UPGRADE $1,250]
+-- Simple row layout: upgrade icon, level, benefit and price.
 -- ==========================================
 local upgradeRows: { [string]: { lvlLabel: TextLabel, btn: TextButton, pips: { Frame }, cardStroke: UIStroke } } = {}
 
@@ -877,7 +877,7 @@ for idx, track in ipairs(UPGRADE_TRACKS) do
 	iconLbl.TextSize = 11
 	iconLbl.Parent = iconBox
 
-	-- PLOW (LV. 2/5) + 5 Pips
+	-- Suspension level and upgrade pips
 	local nameLbl = Instance.new("TextLabel")
 	nameLbl.Name = "TrackLevelLabel"
 	nameLbl.Size = UDim2.fromOffset(140, 24)
