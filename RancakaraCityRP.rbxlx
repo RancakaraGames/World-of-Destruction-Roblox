@@ -107852,9 +107852,9 @@ createPedalButton({
 	end,
 })
 
--- 5. Context Button: ENTER CAR / EXIT CAR (EnterNearestVehicle / jump out)
-local contextCarBtn, contextCarLabel = createPedalButton({
-	name = "EnterExitCarButton",
+-- 5. Mutually exclusive context buttons: only ENTER or EXIT is visible at a time.
+local enterCarBtn, enterCarLabel = createPedalButton({
+	name = "EnterCarButton",
 	title = "🚗 ENTER CAR",
 	subtitle = nil,
 	size = UDim2.fromOffset(166, 32),
@@ -107863,29 +107863,39 @@ local contextCarBtn, contextCarLabel = createPedalButton({
 	strokeColor = Color3.fromRGB(195, 155, 255),
 	cornerRadius = 10,
 	onPressed = function()
-		if isPlayerSeated() then
+		local char = localPlayer.Character
+		local hrp = if char then char:FindFirstChild("HumanoidRootPart") :: BasePart? else nil
+		local nearest = if hrp then findNearestVehicle(hrp.Position, 26) else nil
+		if nearest then
 			enterOrExitVehicleAction()
 		else
-			local char = localPlayer.Character
-			local hrp = if char then char:FindFirstChild("HumanoidRootPart") :: BasePart? else nil
-			local nearest = if hrp then findNearestVehicle(hrp.Position, 26) else nil
-			if nearest then
-				enterOrExitVehicleAction()
-			else
-				summonPersonalVehicle()
-			end
+			summonPersonalVehicle()
+		end
+	end,
+})
+
+local exitCarBtn, exitCarLabel = createPedalButton({
+	name = "ExitCarButton",
+	title = "🚪 EXIT CAR",
+	subtitle = nil,
+	size = UDim2.fromOffset(166, 32),
+	position = UDim2.new(1, -166, 0, -28),
+	baseColor = Color3.fromRGB(215, 95, 45),
+	strokeColor = Color3.fromRGB(255, 175, 125),
+	cornerRadius = 10,
+	onPressed = function()
+		if isPlayerSeated() then
+			enterOrExitVehicleAction()
 		end
 	end,
 })
 
 local function updateContextCarButtonVisual()
-	if isPlayerSeated() then
-		contextCarLabel.Text = "🚪 EXIT CAR"
-		contextCarBtn.BackgroundColor3 = Color3.fromRGB(215, 95, 45)
-	else
-		contextCarLabel.Text = "🚗 ENTER CAR"
-		contextCarBtn.BackgroundColor3 = Color3.fromRGB(128, 72, 225)
-	end
+	local seated = isPlayerSeated()
+	enterCarBtn.Visible = not seated
+	exitCarBtn.Visible = seated
+	enterCarLabel.Text = "🚗 ENTER CAR"
+	exitCarLabel.Text = "🚪 EXIT CAR"
 end
 
 --------------------------------------------------------------------------------
