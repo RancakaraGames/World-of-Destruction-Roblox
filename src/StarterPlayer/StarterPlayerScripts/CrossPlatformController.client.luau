@@ -467,6 +467,10 @@ local function resolveActiveInputPlatform(lastInputType: Enum.UserInputType?): (
 	local rawDevice = detectRawInputDevice(lastInputType)
 	if rawDevice == "Gamepad" then
 		return "Console", "Gamepad"
+	elseif UserInputService.TouchEnabled then
+		-- Phones/tablets can report KeyboardEnabled=true as well. Prefer the
+		-- touch HUD on touch-first devices so the custom gas/brake pedals appear.
+		return "Touch", "Touch"
 	elseif rawDevice == "Touch" then
 		return "Touch", "Touch"
 	else
@@ -766,7 +770,7 @@ end)
 -- 3B. Bottom-Right Arcade Pedal Cluster
 local pedalCluster = Instance.new("Frame")
 pedalCluster.Name = "ArcadePedalCluster"
-pedalCluster.Size = UDim2.fromOffset(190, 110)
+pedalCluster.Size = UDim2.fromOffset(204, 104)
 pedalCluster.Position = UDim2.new(1, -24, 1, -24)
 pedalCluster.AnchorPoint = Vector2.new(1, 1)
 pedalCluster.BackgroundTransparency = 1
@@ -888,10 +892,10 @@ end
 -- 1. Tall Green GAS PEDAL (TouchThrottle = true)
 createPedalButton({
 	name = "GasPedal",
-	title = "▲",
-	subtitle = nil,
-	size = UDim2.fromOffset(82, 82),
-	position = UDim2.new(1, -82, 1, -82),
+	title = "GAS",
+	subtitle = "▲",
+	size = UDim2.fromOffset(90, 90),
+	position = UDim2.new(1, -90, 1, -90),
 	baseColor = Color3.fromRGB(34, 188, 92),
 	strokeColor = Color3.fromRGB(115, 255, 165),
 	cornerRadius = 41,
@@ -903,10 +907,10 @@ createPedalButton({
 -- 2. Red BRAKE / REV PEDAL (TouchBrake = true)
 createPedalButton({
 	name = "BrakePedal",
-	title = "■",
-	subtitle = nil,
-	size = UDim2.fromOffset(82, 82),
-	position = UDim2.new(1, -180, 1, -82),
+	title = "REM",
+	subtitle = "■",
+	size = UDim2.fromOffset(90, 90),
+	position = UDim2.new(1, -194, 1, -90),
 	baseColor = Color3.fromRGB(218, 56, 64),
 	strokeColor = Color3.fromRGB(255, 130, 135),
 	cornerRadius = 41,
