@@ -137,10 +137,10 @@ end
 -- Static, low-part-count character; no Humanoid, pathfinding, or background AI.
 local function spawnJobCharacter(player: Player, role: string, point: JobPoint): Model
 	local model = Instance.new("Model")
-	model.Name = (role == "Taxi Driver" and "ActivePassenger_" or "ActivePatient_") .. tostring(player.UserId)
+	model.Name = "ActivePatient_" .. tostring(player.UserId)
 	local base = point.position
 	local skin = Color3.fromRGB(202, 158, 122)
-	local clothing = if role == "Taxi Driver" then Color3.fromRGB(45, 93, 145) else Color3.fromRGB(224, 230, 238)
+	local clothing = Color3.fromRGB(224, 230, 238)
 
 	local function part(name: string, size: Vector3, offset: Vector3, color: Color3, shape: Enum.PartType?)
 		local p = Instance.new("Part")
@@ -202,49 +202,11 @@ local function spawnJobCharacter(player: Player, role: string, point: JobPoint):
 	label.TextColor3 = Color3.fromRGB(255, 255, 255)
 	label.TextScaled = true
 	label.Font = Enum.Font.GothamBold
-	label.Text = if role == "Taxi Driver" then "PASSENGER" else "PATIENT"
+	label.Text = "PATIENT"
 	label.Parent = billboard
 
 	model.Parent = markerRoot
 	return model
-end
-
-local function attachPassengerToVehicle(player: Player, actor: Instance): (boolean, string)
-	local character = player.Character
-	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	local seatPart = humanoid and humanoid.SeatPart
-	if not seatPart or seatPart.Name ~= "DriveSeat" then
-		return false, "Enter your vehicle and sit in the driver seat before picking up the passenger."
-	end
-
-	local vehicle = seatPart:FindFirstAncestorOfClass("Model")
-	local chassis = vehicle and (vehicle.PrimaryPart or vehicle:FindFirstChild("Chassis"))
-	if not vehicle or not chassis or not chassis:IsA("BasePart") then
-		return false, "Your vehicle could not be found. Get into your vehicle and try again."
-	end
-	if tonumber(vehicle:GetAttribute("OwnerUserId")) ~= player.UserId then
-		return false, "Use your own vehicle for this taxi shift."
-	end
-
-	local actorModel = actor :: Model
-	local root = actorModel.PrimaryPart
-	if not root then return false, "Passenger model is unavailable. Restart the shift." end
-
-	-- Place the passenger beside the driver, then weld the visual rig to the chassis.
-	local passengerCFrame = seatPart.CFrame * CFrame.new(-1.05, 1.55, 0)
-	actorModel:PivotTo(passengerCFrame)
-	for _, descendant in ipairs(actorModel:GetDescendants()) do
-		if descendant:IsA("BasePart") then
-			descendant.Anchored = false
-			descendant.Massless = true
-		end
-	end
-	local vehicleWeld = Instance.new("WeldConstraint")
-	vehicleWeld.Name = "TaxiPassengerVehicleWeld"
-	vehicleWeld.Part0 = chassis
-	vehicleWeld.Part1 = root
-	vehicleWeld.Parent = root
-	return true, "Passenger picked up. Drive to the Bank District drop-off."
 end
 
 local function attachPatientToAmbulance(player: Player, actor: Instance): (boolean, string)
@@ -351,7 +313,7 @@ local function setTarget(player: Player, state: JobState, role: string, point: J
 	prompt.Parent = marker
 	state.marker = marker
 
-	if state.stage == 1 and (role == "Taxi Driver" or role == "Paramedic") then
+	if state.stage == 1 and role == "Paramedic" then
 		state.actor = spawnJobCharacter(player, role, point)
 	end
 
@@ -361,22 +323,6 @@ local function setTarget(player: Player, state: JobState, role: string, point: J
 		local root = character and character:FindFirstChild("HumanoidRootPart")
 		if not (root and root:IsA("BasePart")) then return end
 		if (root.Position - marker.Position).Magnitude > 16 then return end
-
-		if role == "Taxi Driver" and state.stage == 1 then
-			if not state.actor then
-				sendMessage(player, "Passenger is missing. Cancel and restart the taxi shift.")
-				return
-			end
-			local attached, message = attachPassengerToVehicle(player, state.actor)
-			if not attached then
-				sendMessage(player, message)
-				return
-			end
-			state.stage = 2
-			sendMessage(player, message)
-			setTarget(player, state, role, routes[role][2])
-			return
-		end
 
 		if role == "Paramedic" and state.stage == 1 then
 			if not state.actor then
