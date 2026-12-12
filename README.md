@@ -11,7 +11,8 @@ Direct city entry with no home lobby or lobby camera. Players spawn in the city,
 - Direct city spawn; no home lobby, play card, event lobby, or rotating live-event content.
 - RP roles: Citizen, Police Officer, Paramedic, Delivery Driver, and Mechanic. Taxi is not a core role or gameplay loop.
 - Compact HUD for cash, role, speed, jobs, and vehicle actions.
-- Player-owned vehicles, garage/shop, avatar customization, mobile steering and pedals, on-foot controls, and camera.
+- Player-owned vehicles, garage/shop, avatar customization, mobile steering and pedals, natural on-foot walking and sprinting, and camera.
+- On-foot movement avoids arcade dodge-roll and double-jump abilities for a more grounded roleplay feel.
 - Paramedic patient characters are created only during an active shift. Mechanic work uses lightweight city checkpoints.
 - Server-owned cash payouts and player-data persistence.
 
@@ -24,8 +25,8 @@ Direct city entry with no home lobby or lobby camera. Players spawn in the city,
 
 ## Mobile performance changes
 
-- Ambient AI capped at 3 traffic vehicles and 2 pedestrians; no AI boats or event crowds.
-- AI movement is throttled to 4 Hz and distance-gated around nearby players.
+- Ambient AI capped at 2 traffic vehicles and 1 pedestrian; no AI boats or event crowds.
+- AI movement is throttled to 2 Hz and distance-gated around nearby players.
 - City decoration density reduced: two streetlights per block, alternating hydrants, one clutter row on selected blocks, fewer skyline towers, and no decorative steam emitters.
 - StreamingEnabled remains on (64-stud minimum, 192-stud target radius).
 - Generated city parts disable cast shadows to reduce mobile rendering cost.
