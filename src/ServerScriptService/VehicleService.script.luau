@@ -852,7 +852,13 @@ SpawnVehicleRemote.OnServerEvent:Connect(function(player: Player, vehicleType: a
 	end
 	lastSummonAt[player.UserId] = now
 
-	local reqType = if type(vehicleType) == "string" then vehicleType else nil
+	-- Clients may only summon the vehicle already selected in their server-owned profile.
+	-- Never trust a client-supplied archetype: otherwise an exploiter could spawn locked cars.
+	local equippedType = getPlayerEquippedArchetype(player)
+	local requestedType = if type(vehicleType) == "string"
+		then VehicleCatalog.ResolveArchetypeId(vehicleType)
+		else nil
+	local reqType = if requestedType == equippedType then equippedType else nil
 	-- Player summon requests never auto-seat. Manual entry is handled by EnterNearestVehicle.
 	local shouldSit = false
 	SpawnPlayerVehicle(player, reqType, nil, shouldSit)
@@ -865,7 +871,12 @@ SummonVehicleRemote.OnServerEvent:Connect(function(player: Player, vehicleType: 
 	end
 	lastSummonAt[player.UserId] = now
 
-	local reqType = if type(vehicleType) == "string" then vehicleType else nil
+	-- Match the equipped profile vehicle only; a remote argument cannot unlock vehicles.
+	local equippedType = getPlayerEquippedArchetype(player)
+	local requestedType = if type(vehicleType) == "string"
+		then VehicleCatalog.ResolveArchetypeId(vehicleType)
+		else nil
+	local reqType = if requestedType == equippedType then equippedType else nil
 	-- Player summon requests never auto-seat. Manual entry is handled by EnterNearestVehicle.
 	local shouldSit = false
 	local model = SpawnPlayerVehicle(player, reqType, nil, shouldSit)
