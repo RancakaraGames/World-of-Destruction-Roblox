@@ -73,7 +73,7 @@ type JobState = {
 
 local allowedRoles = {
 	Citizen = true,
-	["Taxi Driver"] = true,
+	Mechanic = true,
 	["Police Officer"] = true,
 	Paramedic = true,
 	["Delivery Driver"] = true,
@@ -87,13 +87,13 @@ local harbor = landmark("HarborPortPos", Vector3.new(720, 0, 0))
 local centralPark = landmark("CentralParkMonumentPos", Vector3.new(-180, 0, 180))
 
 local routes: { [string]: { JobPoint } } = {
-	["Taxi Driver"] = {
-		{ name = "Passenger pickup • City Plaza", position = cityPlaza, action = "Pick up passenger", object = "Taxi passenger" },
-		{ name = "Passenger drop-off • Bank District", position = bankDistrict, action = "Drop off passenger", object = "Taxi destination" },
-	},
 	Paramedic = {
 		{ name = "Emergency call • City Plaza", position = cityPlaza, action = "Load patient", object = "Emergency patient" },
 		{ name = "Return to medical center • Hospital", position = hospital, action = "Check in patient", object = "Medical center" },
+	},
+	Mechanic = {
+		{ name = "Workshop inspection • Downtown", position = cityPlaza, action = "Inspect workshop", object = "Mechanic job" },
+		{ name = "Parts collection • Bank District", position = bankDistrict, action = "Collect repair parts", object = "Auto parts" },
 	},
 	["Delivery Driver"] = {
 		{ name = "Collect cargo • Harbor", position = harbor, action = "Collect package", object = "Delivery cargo" },
@@ -106,7 +106,7 @@ local routes: { [string]: { JobPoint } } = {
 	},
 }
 
-local rewards = { ["Taxi Driver"] = 350, Paramedic = 450, ["Delivery Driver"] = 300, ["Police Officer"] = 250 }
+local rewards = { Mechanic = 350, Paramedic = 450, ["Delivery Driver"] = 300, ["Police Officer"] = 250 }
 local states: { [number]: JobState } = {}
 
 local function sendMessage(player: Player, value: string)
@@ -455,7 +455,7 @@ StartRoleJob.OnServerEvent:Connect(function(player: Player)
 	local role = tostring(player:GetAttribute("Role") or "Citizen")
 	local route = routes[role]
 	if not route then
-		sendMessage(player, "Choose Taxi, Police, Paramedic, or Delivery to start a shift.")
+		sendMessage(player, "Choose Police, Paramedic, Delivery, or Mechanic to start a shift.")
 		return
 	end
 	state.active = true
