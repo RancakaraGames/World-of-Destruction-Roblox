@@ -750,7 +750,8 @@ steerCaption.Position = UDim2.new(0.5, 0, 1, -18)
 steerCaption.AnchorPoint = Vector2.new(0.5, 1)
 steerCaption.BackgroundTransparency = 1
 steerCaption.Font = Enum.Font.GothamBold
-steerCaption.Text = "STEERING"
+steerCaption.Text = ""
+steerCaption.Visible = false
 steerCaption.TextColor3 = Color3.fromRGB(180, 210, 238)
 steerCaption.TextSize = 9
 steerCaption.Parent = steeringWheelBase
@@ -934,8 +935,8 @@ end
 -- 1. Tall Green GAS PEDAL (TouchThrottle = true)
 createPedalButton({
 	name = "GasPedal",
-	title = "GAS",
-	subtitle = "▲ THROTTLE",
+	title = "▲",
+	subtitle = nil,
 	size = UDim2.fromOffset(78, 128),
 	position = UDim2.new(1, -78, 1, -128),
 	baseColor = Color3.fromRGB(34, 188, 92),
@@ -949,8 +950,8 @@ createPedalButton({
 -- 2. Red BRAKE / REV PEDAL (TouchBrake = true)
 createPedalButton({
 	name = "BrakePedal",
-	title = "BRAKE",
-	subtitle = "▼ REV",
+	title = "■",
+	subtitle = nil,
 	size = UDim2.fromOffset(78, 92),
 	position = UDim2.new(1, -166, 1, -92),
 	baseColor = Color3.fromRGB(218, 56, 64),
@@ -964,8 +965,8 @@ createPedalButton({
 -- 3. Blue NITRO BOOST Button (TouchNitro = true)
 createPedalButton({
 	name = "NitroBoostButton",
-	title = "🔥 NITRO",
-	subtitle = "BOOST",
+	title = "⚡",
+	subtitle = nil,
 	size = UDim2.fromOffset(78, 66),
 	position = UDim2.new(1, -78, 0, 8),
 	baseColor = Color3.fromRGB(32, 152, 245),
@@ -981,8 +982,8 @@ createPedalButton({
 -- 4. Orange DRIFT Button (TouchDrift = true)
 createPedalButton({
 	name = "DriftButton",
-	title = "💨 DRIFT",
-	subtitle = "SLIDE / ROLL",
+	title = "↻",
+	subtitle = nil,
 	size = UDim2.fromOffset(78, 66),
 	position = UDim2.new(1, -166, 0, 44),
 	baseColor = Color3.fromRGB(235, 132, 32),
@@ -1001,7 +1002,7 @@ createPedalButton({
 -- 5. Contextual RP vehicle interaction: KENDARAI near a car, KELUAR while seated.
 local enterCarBtn, enterCarLabel = createPedalButton({
 	name = "EnterCarButton",
-	title = "🚗 KENDARAI",
+	title = "🚗",
 	parent = interactionCluster,
 	subtitle = nil,
 	size = UDim2.fromOffset(166, 32),
@@ -1023,7 +1024,7 @@ local enterCarBtn, enterCarLabel = createPedalButton({
 
 local exitCarBtn, exitCarLabel = createPedalButton({
 	name = "ExitCarButton",
-	title = "🚪 KELUAR",
+	title = "↗",
 	parent = interactionCluster,
 	subtitle = nil,
 	size = UDim2.fromOffset(166, 32),
@@ -1081,8 +1082,8 @@ local function updateContextCarButtonVisual()
 		end
 	end
 
-	enterCarLabel.Text = "🚗 KENDARAI"
-	exitCarLabel.Text = "🚪 KELUAR"
+	enterCarLabel.Text = "🚗"
+	exitCarLabel.Text = "↗"
 end
 
 -- Set the correct initial state immediately so both controls never flash together.
