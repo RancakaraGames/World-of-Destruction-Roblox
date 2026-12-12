@@ -28,6 +28,7 @@ local SPRINT_SPEED = 30
 local ACCEL_RATE = 48
 local DECEL_RATE = 64
 
+-- Vehicle requests deliver a car beside the player; entering always requires a separate interaction.
 local SUMMON_COOLDOWN = 1.5
 local ENTER_VEHICLE_RANGE = 22
 
