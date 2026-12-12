@@ -2,6 +2,7 @@
 -- WeatherTimeService.script.luau
 -- Clean, static daytime environment for the lightweight city RP build.
 -- No seasonal presets, live weather events, snow emitters, or weather cycling.
+-- This service is intentionally static to keep the RP map clean and predictable.
 
 local Lighting = game:GetService("Lighting")
 local Workspace = game:GetService("Workspace")
