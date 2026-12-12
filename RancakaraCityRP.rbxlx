@@ -98514,11 +98514,11 @@ print("[RoleplayPoliceService] Legacy pursuit and event systems disabled; police
 	ProgressionAndLevelsService.script.luau
 	Rancakara City RP (Roblox) — Version 1.0
 	
-	Full 50-Level Player Progression System:
+	50-level City RP progression system:
 	- Configures `Level` on `leaderstats` and Player Attributes (`Level`, `XP`,
 	  `XPRequired`, `TotalXP`, `RankTitle`, `NextRankTitle`, `XPProgressRatio`).
-	- Rank Titles from Lv.1 Street Rookie, Lv.5 Curb Crusher, Lv.10 Asphalt Outlaw,
-	  Lv.20 Demolition Expert, Lv.35 Apex Wrecker, up to Lv.50 Lord of Destruction.
+	- Rank Titles from Lv.1 Street Rookie, Lv.5 City Resident, Lv.10 Neighborhood Regular,
+	  Lv.20 Senior Resident, Lv.35 Public Servant, up to Lv.50 City Legend.
 	- Awards XP for every prop destroyed, combo banked, stunt landed, mission
 	  completed, and police cruiser wrecked.
 	- Grants scaling Cash bonuses + unlocks milestone rewards on every Level Up,
@@ -98545,69 +98545,69 @@ export type RankTier = {
 local RANK_TIERS: { RankTier } = {
 	{
 		MinLevel = 50,
-		Title = "Lord of Destruction",
+		Title = "City Legend",
 		BadgeColor = Color3.fromRGB(255, 215, 0),
-		MilestoneRewardNote = "MAX LEVEL 50! +$50,000 Apex Sovereign Bonus & Golden Aura!",
+		MilestoneRewardNote = "MAX LEVEL 50! City Legend status achieved.",
 	},
 	{
 		MinLevel = 45,
-		Title = "Cataclysm King",
+		Title = "Community Leader",
 		BadgeColor = Color3.fromRGB(255, 95, 45),
-		MilestoneRewardNote = "Unlocked Cataclysm King Title & +$20,000 Bonus!",
+		MilestoneRewardNote = "Unlocked Community Leader Title & +$20,000 Bonus!",
 	},
 	{
 		MinLevel = 40,
-		Title = "Titan of Chaos",
+		Title = "City Veteran",
 		BadgeColor = Color3.fromRGB(255, 65, 110),
-		MilestoneRewardNote = "Unlocked Titan of Chaos Title & +$15,000 Bonus!",
+		MilestoneRewardNote = "Unlocked City Veteran Title & +$15,000 Bonus!",
 	},
 	{
 		MinLevel = 35,
-		Title = "Apex Wrecker",
+		Title = "Public Servant",
 		BadgeColor = Color3.fromRGB(215, 70, 255),
-		MilestoneRewardNote = "Unlocked Apex Wrecker Rank & +$12,000 Bonus!",
+		MilestoneRewardNote = "Unlocked Public Servant Rank & +$12,000 Bonus!",
 	},
 	{
 		MinLevel = 30,
-		Title = "Heat Bringer",
+		Title = "City Specialist",
 		BadgeColor = Color3.fromRGB(165, 90, 255),
-		MilestoneRewardNote = "Unlocked Heat Bringer Rank & +$9,000 Bonus!",
+		MilestoneRewardNote = "Unlocked City Specialist Rank & +$9,000 Bonus!",
 	},
 	{
 		MinLevel = 25,
-		Title = "City Flattener",
+		Title = "Community Helper",
 		BadgeColor = Color3.fromRGB(80, 175, 255),
-		MilestoneRewardNote = "Unlocked City Flattener Rank & +$7,500 Bonus!",
+		MilestoneRewardNote = "Unlocked Community Helper Rank & +$7,500 Bonus!",
 	},
 	{
 		MinLevel = 20,
-		Title = "Demolition Expert",
+		Title = "Senior Resident",
 		BadgeColor = Color3.fromRGB(0, 225, 255),
-		MilestoneRewardNote = "Unlocked Demolition Expert Rank & +$5,000 Bonus!",
+		MilestoneRewardNote = "Unlocked Senior Resident Rank & +$5,000 Bonus!",
 	},
 	{
 		MinLevel = 15,
-		Title = "Neon Menace",
+		Title = "Trusted Resident",
 		BadgeColor = Color3.fromRGB(50, 240, 150),
-		MilestoneRewardNote = "Unlocked Neon Menace Rank & +$3,500 Bonus!",
+		MilestoneRewardNote = "Unlocked Trusted Resident Rank & +$3,500 Bonus!",
 	},
 	{
 		MinLevel = 10,
-		Title = "Asphalt Outlaw",
+		Title = "Neighborhood Regular",
 		BadgeColor = Color3.fromRGB(120, 255, 90),
-		MilestoneRewardNote = "Unlocked Asphalt Outlaw Rank & +$2,500 Bonus!",
+		MilestoneRewardNote = "Unlocked Neighborhood Regular Rank & +$2,500 Bonus!",
 	},
 	{
 		MinLevel = 5,
-		Title = "Curb Crusher",
+		Title = "City Resident",
 		BadgeColor = Color3.fromRGB(255, 200, 65),
-		MilestoneRewardNote = "Unlocked Curb Crusher Rank & +$1,250 Bonus!",
+		MilestoneRewardNote = "Unlocked City Resident Rank & +$1,250 Bonus!",
 	},
 	{
 		MinLevel = 1,
 		Title = "Street Rookie",
 		BadgeColor = Color3.fromRGB(210, 220, 235),
-		MilestoneRewardNote = "Welcome to Rancakara City!",
+		MilestoneRewardNote = "Welcome to Rancakara City RP!",
 	},
 }
 
