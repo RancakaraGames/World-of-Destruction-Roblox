@@ -254,13 +254,11 @@ local function readCombinedDrivingInput(seat: VehicleSeat): (number, number)
 		end
 	end
 
-	-- Roblox's default mobile VehicleSeat controls inject their own analog
-	-- throttle/steer values. On touch devices that creates the unwanted
-	-- virtual driving joystick. Use only our GTA-style on-screen pedals and
-	-- left/right buttons instead. PC keyboard and console seat input stay intact.
-	local isTouchPlatform = localPlayer:GetAttribute("ActiveInputPlatform") == "Touch"
-	local seatThrottle = if isTouchPlatform then 0 else seat.ThrottleFloat
-	local seatSteer = if isTouchPlatform then 0 else seat.SteerFloat
+	-- Always accept VehicleSeat input, including Roblox's native mobile
+	-- touch controls. These are the reliable fallback while the custom GTA HUD
+	-- is being refined; suppressing them makes touch vehicles impossible to drive.
+	local seatThrottle = seat.ThrottleFloat
+	local seatSteer = seat.SteerFloat
 
 	local finalThrottle = kbThrottle
 	if math.abs(gamepadThrottle) > math.abs(finalThrottle) then
