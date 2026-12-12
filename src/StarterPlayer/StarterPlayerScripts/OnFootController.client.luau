@@ -7,7 +7,7 @@
 	Features (inspired by OnFootController.swift & HeroCharacter.swift):
 	  - Smooth Sprint (LeftShift / L3 / Touch) with speed ramp & subtle FOV boost
 	  - Quick Enter / Hijack nearby vehicle (E / ButtonX)
-	  - Quick-Summon personal vehicle (V / DPadUp / Touch)
+	  - Request personal vehicle delivery (V / DPadUp); remain on foot until entering manually
 ]]
 
 local CollectionService = game:GetService("CollectionService")
@@ -154,7 +154,8 @@ local function trySummonPersonalVehicle()
 
 	local summonRemote = getRemoteEvent("SummonVehicle") or getRemoteEvent("SpawnVehicle")
 	if summonRemote then
-		summonRemote:FireServer(nil, true)
+		-- Deliver the vehicle nearby; the player must walk to it and enter manually.
+		summonRemote:FireServer(nil, false)
 	end
 end
 
