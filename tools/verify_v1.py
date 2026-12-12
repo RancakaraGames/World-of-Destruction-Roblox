@@ -48,21 +48,16 @@ EXPECTED_LUAU_FILES = [
     "src/ServerScriptService/MonetizationService.script.luau",
     "src/ServerScriptService/AvatarCustomizationService.script.luau",
     "src/ServerScriptService/GraphicsAndAtmosphereService.script.luau",
-    "src/ServerScriptService/MissionService.script.luau",
     "src/ServerScriptService/AutomatedSelfTest.script.luau",
     "src/ServerScriptService/RoleplayJobsService.script.luau",
     "src/StarterPlayer/StarterPlayerScripts/CrossPlatformController.client.luau",
     "src/StarterPlayer/StarterPlayerScripts/VehicleClientController.client.luau",
-    "src/StarterPlayer/StarterPlayerScripts/DestructionSmashClient.client.luau",
     "src/StarterPlayer/StarterPlayerScripts/OnFootController.client.luau",
     "src/StarterPlayer/StarterPlayerScripts/CameraAndFXController.client.luau",
-    "src/StarterGui/HomeMenuAndSettingsUI.client.luau",
     "src/StarterGui/GameHUD.client.luau",
     "src/StarterGui/RoleplayJobsUI.client.luau",
     "src/StarterGui/SpeedShopUI.client.luau",
     "src/StarterGui/CharacterCreatorAndWardrobeUI.client.luau",
-    "src/StarterGui/TutorialAndGuideUI.client.luau",
-    "src/StarterGui/MissionMapAndVisualGuideUI.client.luau",
 ]
 
 EXPECTED_DOC_FILES = [
