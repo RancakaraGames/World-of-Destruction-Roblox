@@ -27,7 +27,7 @@ Direct city entry with no home lobby or lobby camera. Players spawn in the city,
 - Ambient AI capped at 3 traffic vehicles and 2 pedestrians; no AI boats or event crowds.
 - AI movement is throttled to 4 Hz and distance-gated around nearby players.
 - City decoration density reduced: two streetlights per block, alternating hydrants, one clutter row on selected blocks, fewer skyline towers, and no decorative steam emitters.
-- StreamingEnabled remains on (64-stud minimum, 256-stud target radius).
+- StreamingEnabled remains on (64-stud minimum, 192-stud target radius).
 - Generated city parts disable cast shadows to reduce mobile rendering cost.
 
 ## Open the place
