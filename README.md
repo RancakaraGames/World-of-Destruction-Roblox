@@ -9,10 +9,10 @@ Direct city entry with no home lobby or lobby camera. Players spawn in the city,
 ## Active gameplay
 
 - Direct city spawn; no home lobby, play card, event lobby, or rotating live-event content.
-- RP roles: Citizen, Taxi Driver, Police Officer, Paramedic, and Delivery Driver.
+- RP roles: Citizen, Police Officer, Paramedic, Delivery Driver, and Mechanic. Taxi is not a core role or gameplay loop.
 - Compact HUD for cash, role, speed, jobs, and vehicle actions.
 - Player-owned vehicles, garage/shop, avatar customization, mobile steering and pedals, on-foot controls, and camera.
-- Taxi passenger and paramedic patient characters are created only during an active shift.
+- Paramedic patient characters are created only during an active shift. Mechanic work uses lightweight city checkpoints.
 - Server-owned cash payouts and player-data persistence.
 
 ## Removed legacy systems
