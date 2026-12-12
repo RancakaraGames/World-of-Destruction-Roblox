@@ -81,7 +81,10 @@ end
 
 local function isPlayerSeated(): boolean
 	local hum = getHumanoid()
-	return (hum ~= nil and (hum.SeatPart ~= nil or hum.Sit == true))
+	-- VehicleService owns this replicated state. Some custom vehicle seats do not
+	-- consistently update Humanoid.SeatPart on touch clients, so accept either signal.
+	return localPlayer:GetAttribute("InVehicle") == true
+		or (hum ~= nil and (hum.SeatPart ~= nil or hum.Sit == true))
 end
 
 local function findNearestVehicle(origin: Vector3, maxDist: number): Model?
