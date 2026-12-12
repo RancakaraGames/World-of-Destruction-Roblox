@@ -1,3 +1,0 @@
---!strict
--- Retired arcade landmark missions and rotating mission beacons are disabled.
--- Roleplay activities are provided by RoleplayJobsService.
