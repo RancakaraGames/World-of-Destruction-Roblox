@@ -994,7 +994,11 @@ local function updateContextCarButtonVisual()
 			localPlayer:SetAttribute("TouchBoost", false)
 			localPlayer:SetAttribute("TouchDrift", false)
 			localPlayer:SetAttribute("TouchDodge", false)
-			leftSteerHeld = false\n\t\t\trightSteerHeld = false\n\t\t\tleftSteerInput = nil\n\t\t\trightSteerInput = nil\n\t\t\trefreshSteeringInput()
+			leftSteerHeld = false
+			rightSteerHeld = false
+			leftSteerInput = nil
+			rightSteerInput = nil
+			refreshSteeringInput()
 		end
 	end
 
