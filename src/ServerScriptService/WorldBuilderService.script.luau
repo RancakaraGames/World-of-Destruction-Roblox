@@ -1611,19 +1611,35 @@ end
 
 buildRancakaraCity()
 
--- RP world rule: generated city contains no seasonal/live-event content.
--- Remove seasonal/event-only content from the generated city.
+-- RP world rule: generated city contains no seasonal, festival, or live-event content.
+-- Remove seasonal/event-only content from the generated city before players spawn.
 -- Core gameplay BindableEvents/RemoteEvents are intentionally kept; other services depend on them.
 local EVENT_CONTENT_NAME = {
  Christmas = true,
  Holiday = true,
+ Winter = true,
+ Snow = true,
  Snowman = true,
+ Santa = true,
+ Reindeer = true,
+ Gift = true,
  Concert = true,
  Party = true,
+ Festival = true,
+ Seasonal = true,
+ Halloween = true,
+ Easter = true,
+ Valentine = true,
+ Anniversary = true,
+ Countdown = true,
  NewYear = true,
  Firework = true,
+ Fireworks = true,
  LiveEvent = true,
  EventStage = true,
+ EventBooth = true,
+ EventPortal = true,
+ EventNPC = true,
 }
 local function isEventOnlyInstance(instance: Instance): boolean
  local lowerName = string.lower(instance.Name)
@@ -1648,4 +1664,4 @@ for _, descendant in ipairs(CityRoot:GetDescendants()) do
 end
 
 Workspace:SetAttribute("RancakaraCityReady", true)
-print("[WorldBuilderService] Compact Rancakara City RP built; static scenery only.")
+print("[WorldBuilderService] Compact city RP built; seasonal/event content removed.")
