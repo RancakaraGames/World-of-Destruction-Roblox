@@ -99961,13 +99961,6 @@ local function buildTrafficVehicleByType(vehicleType: string, idx: number, initi
 		cashVal = 300
 		chaosPts = 180
 		reqTier = 2
-	elseif vehicleType == "HolidayTruck" then
-		color = Color3.fromRGB(198, 28, 38)
-		chassisLen = 16.5
-		chassisWidth = 6.5
-		cashVal = 360
-		chaosPts = 210
-		reqTier = 2
 	elseif vehicleType == "CityTransitBus" then
 		color = Color3.fromRGB(42, 118, 215)
 		chassisLen = 18.5
@@ -100031,13 +100024,6 @@ local function buildTrafficVehicleByType(vehicleType: string, idx: number, initi
 		addWeldedCarPart(m, chassis, "Part", "SirenLightBarWhite", Vector3.new(2.2, 0.5, 0.9), CFrame.new(1.3, 5.25, -1.5), Color3.fromRGB(255, 250, 245), Enum.Material.Neon)
 		addSurfaceLabel(medBox, "+ NYC EMS AMBULANCE +", Color3.fromRGB(225, 32, 38), Enum.NormalId.Left)
 		addSurfaceLabel(medBox, "+ NYC EMS AMBULANCE +", Color3.fromRGB(225, 32, 38), Enum.NormalId.Right)
-	elseif vehicleType == "HolidayTruck" then
-		addWeldedCarPart(m, chassis, "Part", "HolidayCab", Vector3.new(chassisWidth - 0.2, 3.2, 4.6), CFrame.new(0, 2.0, -halfZ + 2.4), color, Enum.Material.SmoothPlastic)
-		local giftBox = addWeldedCarPart(m, chassis, "Part", "FestiveCargoBox", Vector3.new(chassisWidth + 0.3, 4.8, chassisLen - 5.0), CFrame.new(0, 2.9, 2.2), Color3.fromRGB(185, 24, 34), Enum.Material.SmoothPlastic)
-		addWeldedCarPart(m, chassis, "Part", "GoldRibbonH", Vector3.new(chassisWidth + 0.42, 0.75, chassisLen - 5.2), CFrame.new(0, 2.8, 2.2), Color3.fromRGB(255, 210, 45), Enum.Material.Neon)
-		addWeldedCarPart(m, chassis, "Part", "GreenGarlandRoof", Vector3.new(chassisWidth + 0.45, 0.45, chassisLen - 5.2), CFrame.new(0, 5.15, 2.2), Color3.fromRGB(45, 225, 95), Enum.Material.Neon)
-		addSurfaceLabel(giftBox, "NYC HOLIDAY EXPRESS", Color3.fromRGB(255, 235, 95), Enum.NormalId.Left)
-		addSurfaceLabel(giftBox, "NYC HOLIDAY EXPRESS", Color3.fromRGB(255, 235, 95), Enum.NormalId.Right)
 	elseif vehicleType == "CityTransitBus" then
 		local busBody = addWeldedCarPart(m, chassis, "Part", "BusCoachBody", Vector3.new(chassisWidth, 5.2, chassisLen - 0.4), CFrame.new(0, 3.0, 0), color, Enum.Material.SmoothPlastic)
 		addWeldedCarPart(m, chassis, "Part", "BusRoofStripe", Vector3.new(chassisWidth + 0.1, 0.8, chassisLen - 0.6), CFrame.new(0, 5.2, 0), Color3.fromRGB(242, 246, 252), Enum.Material.SmoothPlastic)
