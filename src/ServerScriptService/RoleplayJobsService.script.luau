@@ -214,7 +214,7 @@ local function attachPatientToAmbulance(player: Player, actor: Instance): (boole
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local seatPart = humanoid and humanoid.SeatPart
 	if not seatPart or seatPart.Name ~= "DriveSeat" then
-		return false, "Enter your SUV and sit in the driver seat before loading the patient."
+		return false, "Enter your personal vehicle and sit in the driver seat before loading the patient."
 	end
 
 	local vehicle = seatPart:FindFirstAncestorOfClass("Model")
@@ -232,7 +232,7 @@ local function attachPatientToAmbulance(player: Player, actor: Instance): (boole
 	local root = patientModel.PrimaryPart
 	if not root then return false, "Patient model is unavailable. Restart the shift." end
 
-	-- Temporary medical transport uses the SUV's rear cargo area until a dedicated ambulance model is added.
+	-- Temporary medical transport uses the rear cargo area of your personal vehicle until a dedicated ambulance model is added.
 	patientModel:PivotTo(chassis.CFrame * CFrame.new(0, 2.0, 4.1))
 	for _, descendant in ipairs(patientModel:GetDescendants()) do
 		if descendant:IsA("BasePart") then
