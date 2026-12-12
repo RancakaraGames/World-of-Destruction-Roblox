@@ -1,3 +1,0 @@
---!strict
--- Retired client-side bumper smash sweeps, debris, and impact VFX removed.
--- Vehicle handling and mobile controls remain in VehicleClientController.
