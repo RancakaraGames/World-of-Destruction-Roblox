@@ -998,10 +998,10 @@ createPedalButton({
 	end,
 })
 
--- 5. Mutually exclusive context buttons: only ENTER or EXIT is visible at a time.
+-- 5. Contextual RP vehicle interaction: KENDARAI near a car, KELUAR while seated.
 local enterCarBtn, enterCarLabel = createPedalButton({
 	name = "EnterCarButton",
-	title = "🚗 ENTER CAR",
+	title = "🚗 KENDARAI",
 	parent = interactionCluster,
 	subtitle = nil,
 	size = UDim2.fromOffset(166, 32),
@@ -1023,7 +1023,7 @@ local enterCarBtn, enterCarLabel = createPedalButton({
 
 local exitCarBtn, exitCarLabel = createPedalButton({
 	name = "ExitCarButton",
-	title = "🚪 EXIT CAR",
+	title = "🚪 KELUAR",
 	parent = interactionCluster,
 	subtitle = nil,
 	size = UDim2.fromOffset(166, 32),
@@ -1053,8 +1053,14 @@ local function updateContextCarButtonVisual()
 	-- Driving-only controls never overlap the on-foot movement controls.
 	steeringWheelBase.Visible = seated
 	pedalCluster.Visible = seated
-	interactionCluster.Visible = true
-	enterCarBtn.Visible = not seated
+	local char = localPlayer.Character
+	local hrp = if char then char:FindFirstChild("HumanoidRootPart") :: BasePart? else nil
+	local nearbyVehicle = if hrp then findNearestVehicle(hrp.Position, 26) else nil
+	local canEnterVehicle = (not seated) and (nearbyVehicle ~= nil)
+
+	-- Show one contextual RP interaction button only when useful.
+	interactionCluster.Visible = seated or canEnterVehicle
+	enterCarBtn.Visible = canEnterVehicle
 	exitCarBtn.Visible = seated
 
 	-- Release all virtual driving inputs when leaving a vehicle so no pedal
@@ -1075,8 +1081,8 @@ local function updateContextCarButtonVisual()
 		end
 	end
 
-	enterCarLabel.Text = "🚗 ENTER CAR"
-	exitCarLabel.Text = "🚪 EXIT CAR"
+	enterCarLabel.Text = "🚗 KENDARAI"
+	exitCarLabel.Text = "🚪 KELUAR"
 end
 
 -- Set the correct initial state immediately so both controls never flash together.
