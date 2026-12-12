@@ -836,6 +836,7 @@ local function createPedalButton(params: {
 	baseColor: Color3,
 	strokeColor: Color3,
 	cornerRadius: number,
+	parent?: Instance,
 	onHoldChanged: ((boolean) -> ())?,
 	onPressed: (() -> ())?,
 }): (TextButton, TextLabel)
