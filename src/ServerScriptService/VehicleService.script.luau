@@ -1006,9 +1006,10 @@ DamageVehicleBindable.Event:Connect(function(vehicle: Model, amount: number, att
 	end
 end)
 
-SpawnPlayerVehicleBindable.Event:Connect(function(player: Player, vehicleType: string?, spawnCF: CFrame?, autoSit: boolean?)
+SpawnPlayerVehicleBindable.Event:Connect(function(player: Player, vehicleType: string?, spawnCF: CFrame?, _autoSit: boolean?)
 	if typeof(player) == "Instance" and player:IsA("Player") then
-		SpawnPlayerVehicle(player, vehicleType, spawnCF, autoSit)
+		-- Keep the RP rule consistent for every service: spawning a vehicle never seats its owner.
+		SpawnPlayerVehicle(player, vehicleType, spawnCF, false)
 	end
 end)
 
