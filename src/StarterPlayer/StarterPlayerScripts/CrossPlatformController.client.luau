@@ -1000,10 +1000,10 @@ local enterCarBtn, enterCarLabel = createPedalButton({
 		local char = localPlayer.Character
 		local hrp = if char then char:FindFirstChild("HumanoidRootPart") :: BasePart? else nil
 		local nearest = if hrp then findNearestVehicle(hrp.Position, 26) else nil
+		-- GTA-style interaction: this button only enters a nearby vehicle.
+		-- Vehicle delivery is separate and never auto-seats the player.
 		if nearest then
 			enterOrExitVehicleAction()
-		else
-			summonPersonalVehicle()
 		end
 	end,
 })
