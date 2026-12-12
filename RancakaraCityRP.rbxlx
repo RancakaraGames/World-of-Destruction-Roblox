@@ -101854,34 +101854,9 @@ end)
 -- Player Lifecycle & Garage Attribute Sync
 --------------------------------------------------------------------------------
 local function onPlayerAdded(player: Player)
-	player.CharacterAdded:Connect(function(character: Model)
-		task.wait(0.25)
-		if not player.Parent or player.Character ~= character then
-			return
-		end
-		local hrp = character:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if hrp then
-			local spawnCF: CFrame
-			if math.abs(hrp.Position.X) < 32 and math.abs(hrp.Position.Z - 22) < 36 then
-				spawnCF = CFrame.new(0, 3.2, 22)
-			else
-				local look = hrp.CFrame.LookVector
-				local flatLook = Vector3.new(look.X, 0, look.Z)
-				if flatLook.Magnitude < 0.05 then
-					flatLook = Vector3.new(0, 0, -1)
-				else
-					flatLook = flatLook.Unit
-				end
-				local spawnPos = Vector3.new(hrp.Position.X, 3.2, hrp.Position.Z)
-				spawnCF = CFrame.lookAt(spawnPos, spawnPos + flatLook)
-			end
-			-- Auto-seat the player in their vehicle on spawn so pressing [W] immediately drives!
-			local veh = SpawnPlayerVehicle(player, nil, spawnCF, false)
-			if veh then
-				setModelNetworkOwner(veh, player)
-			end
-		end
-	end)
+	-- Players always enter the city on foot. Personal vehicles are created only
+	-- after an explicit summon action, never automatically on CharacterAdded.
+	player:SetAttribute("InVehicle", false)
 
 	-- Live-update vehicle stats/plow whenever player upgrades change
 	for _, attr in ipairs({ "Upgrade_Engine", "Upgrade_Armor", "Upgrade_Nitro", "Upgrade_Plow", "EngineLevel", "ArmorLevel", "NitroLevel", "PlowLevel" }) do
@@ -101893,7 +101868,8 @@ local function onPlayerAdded(player: Player)
 		end)
 	end
 
-	-- Respawn/swap vehicle when EquippedVehicle changes in Speed Shop and auto-sit the player!
+	-- Update an already-summoned personal vehicle when the equipped model changes.
+	-- Do not create or seat a vehicle merely because saved attributes load on join.
 	player:GetAttributeChangedSignal("EquippedVehicle"):Connect(function()
 		local newType = getPlayerEquippedArchetype(player)
 		local currentVeh = playerVehicles[player.UserId]
@@ -101902,10 +101878,8 @@ local function onPlayerAdded(player: Player)
 			if currentType ~= newType then
 				local chassis = currentVeh.PrimaryPart
 				local cf = if chassis then chassis.CFrame else nil
-				SpawnPlayerVehicle(player, newType, cf, true)
+				SpawnPlayerVehicle(player, newType, cf, false)
 			end
-		else
-			SpawnPlayerVehicle(player, newType, nil, true)
 		end
 	end)
 end
