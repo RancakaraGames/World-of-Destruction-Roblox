@@ -99755,9 +99755,6 @@ local TrafficFolder = Instance.new("Folder")
 TrafficFolder.Name = "AITraffic"
 TrafficFolder.Parent = AIFolder
 
-local HarborBoatsFolder = Instance.new("Folder")
-HarborBoatsFolder.Name = "AIHarborBoats"
-HarborBoatsFolder.Parent = AIFolder
 
 local PedestriansFolder = Instance.new("Folder")
 PedestriansFolder.Name = "AIPedestrians"
@@ -100245,78 +100242,6 @@ local function shouldStopForRedLight(car: AICar): boolean
 end
 
 --------------------------------------------------------------------------------
--- 2B. 8 MOVING HARBOR BOATS ON THE EAST & WEST RIVERS
---------------------------------------------------------------------------------
-type AIHarborBoat = {
-	model: Model,
-	primary: BasePart,
-	riverX: number,
-	dir: number,
-	posZ: number,
-	speed: number,
-	phase: number,
-}
-
-local aiHarborBoats: { AIHarborBoat } = {}
-
-local function buildHarborBoat(idx: number, riverX: number, posZ: number, dir: number): AIHarborBoat
-	local m = Instance.new("Model")
-	m.Name = "AIHarborBoat_" .. tostring(idx)
-
-	local isFerry = (idx % 2 == 0)
-	local hullColor = if isFerry then Color3.fromRGB(235, 115, 28) else Color3.fromRGB(240, 245, 252)
-	local hullLen = if isFerry then 42.0 else 36.0
-	local hullWidth = if isFerry then 13.0 else 11.0
-	local yaw = if dir > 0 then math.pi else 0
-
-	local hull = Instance.new("Part")
-	hull.Name = "BoatHull"
-	hull.Size = Vector3.new(hullWidth, 3.6, hullLen)
-	hull.CFrame = CFrame.new(riverX, 0.8, posZ) * CFrame.Angles(0, yaw, 0)
-	hull.Color = hullColor
-	hull.Material = Enum.Material.Metal
-	hull.Anchored = true
-	hull.CanCollide = true
-	hull.TopSurface = Enum.SurfaceType.Smooth
-	hull.BottomSurface = Enum.SurfaceType.Smooth
-	hull.Parent = m
-	m.PrimaryPart = hull
-
-	addWeldedCarPart(m, hull, "WedgePart", "BowProWedge", Vector3.new(hullWidth, 3.6, 8.5), CFrame.new(0, 0, -hullLen * 0.5 - 4.25), hullColor, Enum.Material.Metal)
-	local cabin = addWeldedCarPart(m, hull, "Part", "MainDeckCabin", Vector3.new(hullWidth - 2.0, 4.8, hullLen * 0.62), CFrame.new(0, 4.2, 1.5), Color3.fromRGB(244, 248, 255), Enum.Material.SmoothPlastic)
-	addWeldedCarPart(m, hull, "Part", "BridgeWindows", Vector3.new(hullWidth - 1.6, 1.8, hullLen * 0.56), CFrame.new(0, 4.6, 1.5), Color3.fromRGB(95, 215, 255), Enum.Material.Neon, 0.15)
-	addWeldedCarPart(m, hull, "Part", "Smokestack", Vector3.new(2.8, 5.2, 2.8), CFrame.new(0, 8.4, 4.0), Color3.fromRGB(215, 48, 38), Enum.Material.Metal)
-	addWeldedCarPart(m, hull, "Part", "FestiveDeckLights", Vector3.new(hullWidth - 1.4, 0.4, hullLen * 0.65), CFrame.new(0, 6.7, 1.5), Color3.fromRGB(255, 215, 65), Enum.Material.Neon)
-
-	local labelText = if isFerry then "MANHATTAN HARBOR FERRY" else "NYC HOLIDAY YACHT"
-	addSurfaceLabel(cabin, labelText, Color3.fromRGB(24, 38, 68), Enum.NormalId.Left)
-	addSurfaceLabel(cabin, labelText, Color3.fromRGB(24, 38, 68), Enum.NormalId.Right)
-
-	m.Parent = HarborBoatsFolder
-	return {
-		model = m,
-		primary = hull,
-		riverX = riverX,
-		dir = dir,
-		posZ = posZ,
-		speed = 22.0 + (idx % 3) * 4.0,
-		phase = idx * 0.85,
-	}
-end
-
-local function spawnHarborBoats(count: number)
-	local riverOffset = (GRID_RADIUS + 1.1) * BLOCK_SIZE
-	for i = 1, count do
-		local isEast = (i % 2 == 1)
-		local laneShift = if i <= 4 then -18.0 else 18.0
-		local riverX = (if isEast then riverOffset else -riverOffset) + laneShift
-		local dir = if (i % 4 < 2) then 1 else -1
-		local posZ = -CITY_LIMIT + ((i * 195) % (CITY_LIMIT * 2))
-		table.insert(aiHarborBoats, buildHarborBoat(i, riverX, posZ, dir))
-	end
-end
-
---------------------------------------------------------------------------------
 -- 3. DISTANCE-GATED CITY PEDESTRIANS
 --------------------------------------------------------------------------------
 type NPCRoleSpec = {
@@ -100346,7 +100271,7 @@ local NPC_ROLES: { NPCRoleSpec } = {
 		legsColor = Color3.fromRGB(36, 48, 78),
 		hatColor = Color3.fromRGB(255, 85, 120),
 		walkSpeed = 10.5,
-		chatterLines = { "SNOW DAY!!", "COOL CAR!!", "RACE YOU TO CENTRAL PARK!" },
+		chatterLines = { "Nice weather today!", "Cool car!", "See you downtown!" },
 		panicLines = { "WHOA SUPER FAST CAR!!", "AWESOME JUMP!!" },
 	},
 	{
@@ -100356,7 +100281,7 @@ local NPC_ROLES: { NPCRoleSpec } = {
 		legsColor = Color3.fromRGB(58, 52, 48),
 		hatColor = Color3.fromRGB(220, 224, 232),
 		walkSpeed = 4.8,
-		chatterLines = { "Back in my day cabs cost a nickel!", "Careful on the ice, dearie!", "Slow down young whippersnapper!" },
+		chatterLines = { "Back in my day cabs cost a nickel!", "Lovely day in the city!", "Slow down, young driver!" },
 		panicLines = { "OH MY STARS!!", "WATCH THE CANE, SONNY!" },
 	},
 	{
@@ -100380,14 +100305,14 @@ local NPC_ROLES: { NPCRoleSpec } = {
 		panicLines = { "CALL AN AMBULANCE!!", "WATCH THE MED KIT!" },
 	},
 	{
-		role = "HolidayShopper",
+		role = StoreClerk,
 		scale = 1.0,
 		torsoColor = Color3.fromRGB(38, 125, 78),
 		legsColor = Color3.fromRGB(38, 42, 54),
 		hatColor = Color3.fromRGB(215, 42, 48),
 		walkSpeed = 7.8,
-		chatterLines = { "5th Avenue Christmas sales!", "Got all the holiday gifts!" },
-		panicLines = { "MY CHRISTMAS PRESENTS!!", "WATCH THE GIFT BAGS!" },
+		chatterLines = { "Fresh stock just arrived!", "Welcome to the store!" },
+		panicLines = { "WATCH THE SHOPPING BAGS!", "COMING THROUGH!" },
 	},
 	{
 		role = "BusinessExecutive",
@@ -100529,8 +100454,8 @@ local function buildPedestrian(idx: number): AIPed
 	elseif roleSpec.role == "HospitalDoctor" then
 		makeWeldedPedLimb(m, root, "Stethoscope", Vector3.new(1.1, 0.65, 1.05), CFrame.new(0, 0.75, -0.05), Color3.fromRGB(55, 65, 80), Enum.Material.Metal, nil)
 	elseif roleSpec.role == "HolidayShopper" then
-		makeWeldedPedLimb(m, leftArm, "HolidayGiftBagRed", Vector3.new(0.45, 0.95, 0.85), CFrame.new(-0.15, -1.1, 0), Color3.fromRGB(225, 38, 48), Enum.Material.SmoothPlastic, nil)
-		makeWeldedPedLimb(m, rightArm, "HolidayGiftBagGold", Vector3.new(0.45, 0.95, 0.85), CFrame.new(0.15, -1.1, 0), Color3.fromRGB(245, 195, 45), Enum.Material.SmoothPlastic, nil)
+		makeWeldedPedLimb(m, leftArm, "ShoppingBagRed", Vector3.new(0.45, 0.95, 0.85), CFrame.new(-0.15, -1.1, 0), Color3.fromRGB(225, 38, 48), Enum.Material.SmoothPlastic, nil)
+		makeWeldedPedLimb(m, rightArm, "ShoppingBagGold", Vector3.new(0.45, 0.95, 0.85), CFrame.new(0.15, -1.1, 0), Color3.fromRGB(245, 195, 45), Enum.Material.SmoothPlastic, nil)
 	end
 
 	local bb = Instance.new("BillboardGui")
@@ -100633,7 +100558,7 @@ end
 -- Ultra-light mobile population: keep nearby streets alive while minimizing server simulation and replication.
 -- Source is packed into RancakaraCityRP.rbxlx by the repository build workflow. QA is checked before each rebuilt place commit.
 spawnTrafficCars(2)
--- Harbor boats and seasonal crowds are disabled for the mobile RP build.
+-- Keep the mobile RP population intentionally small; no harbor-boat simulation.
 spawnPedestrians(1)
 
 -- NPC and traffic transforms do not need to be recalculated every rendered frame.
@@ -100742,24 +100667,6 @@ RunService.Heartbeat:Connect(function(dt: number)
 		car.primary.CFrame = computeCarCFrame(car)
 	end
 
-	-- Harbor boats only animate while a player is close enough to see them.
-	for _, boat in ipairs(aiHarborBoats) do
-		if not isNearAnyPlayer(boat.primary.Position, 180) then
-			continue
-		end
-		boat.phase += clampedDt * 2.2
-		boat.posZ += boat.dir * boat.speed * clampedDt
-		if boat.posZ > CITY_LIMIT then
-			boat.posZ = -CITY_LIMIT
-		elseif boat.posZ < -CITY_LIMIT then
-			boat.posZ = CITY_LIMIT
-		end
-		local bobY = 0.8 + math.sin(boat.phase) * 0.35
-		local roll = math.sin(boat.phase * 0.8) * math.rad(2.2)
-		local yaw = if boat.dir > 0 then math.pi else 0
-		boat.primary.CFrame = CFrame.new(boat.riverX, bobY, boat.posZ) * CFrame.Angles(0, yaw, roll)
-	end
-
 	-- Pedestrians outside the active bubble stop walking, chatter and limb animation.
 	for _, ped in ipairs(aiPeds) do
 		if not isNearAnyPlayer(ped.root.Position, 100) then
@@ -100821,7 +100728,7 @@ RunService.Heartbeat:Connect(function(dt: number)
 
 end)
 
-print("[TrafficAndNPCAIService] Mobile RP profile active: 2 traffic vehicles, 1 pedestrian, no boats or event crowds; 2 Hz distance-gated AI.")
+print("[TrafficAndNPCAIService] Mobile RP profile active: 2 traffic vehicles, 1 pedestrian, no harbor boats or seasonal crowds; 2 Hz distance-gated AI.")
 ]]></ProtectedString>
 			</Properties>
 		</Item>
