@@ -107730,11 +107730,11 @@ local exitCarBtn, exitCarLabel = createPedalButton({
 	title = "↗",
 	parent = interactionCluster,
 	subtitle = nil,
-	size = UDim2.fromOffset(166, 32),
-	position = UDim2.new(1, -166, 0, -28),
+	size = UDim2.fromOffset(64, 64),
+	position = UDim2.fromOffset(6, 6),
 	baseColor = Color3.fromRGB(215, 95, 45),
 	strokeColor = Color3.fromRGB(255, 175, 125),
-	cornerRadius = 10,
+	cornerRadius = 32,
 	onPressed = function()
 		if isPlayerSeated() then
 			enterOrExitVehicleAction()
