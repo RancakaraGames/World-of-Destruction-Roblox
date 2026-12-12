@@ -818,6 +818,15 @@ pedalCluster.AnchorPoint = Vector2.new(1, 1)
 pedalCluster.BackgroundTransparency = 1
 pedalCluster.Parent = createdTouchGui
 
+-- Vehicle interaction buttons are kept separate from driving pedals.
+local interactionCluster = Instance.new("Frame")
+interactionCluster.Name = "VehicleInteractionCluster"
+interactionCluster.Size = UDim2.fromOffset(190, 50)
+interactionCluster.Position = UDim2.new(1, -24, 1, -330)
+interactionCluster.AnchorPoint = Vector2.new(1, 1)
+interactionCluster.BackgroundTransparency = 1
+interactionCluster.Parent = createdTouchGui
+
 local function createPedalButton(params: {
 	name: string,
 	title: string,
@@ -839,7 +848,7 @@ local function createPedalButton(params: {
 	btn.BorderSizePixel = 0
 	btn.AutoButtonColor = false
 	btn.Text = ""
-	btn.Parent = pedalCluster
+	btn.Parent = params.parent or pedalCluster
 	addCorner(btn, params.cornerRadius)
 	local stroke = addStroke(btn, params.strokeColor, 2.2, 0.15)
 
@@ -992,6 +1001,7 @@ createPedalButton({
 local enterCarBtn, enterCarLabel = createPedalButton({
 	name = "EnterCarButton",
 	title = "🚗 ENTER CAR",
+	parent = interactionCluster,
 	subtitle = nil,
 	size = UDim2.fromOffset(166, 32),
 	position = UDim2.new(1, -166, 0, -28),
@@ -1013,6 +1023,7 @@ local enterCarBtn, enterCarLabel = createPedalButton({
 local exitCarBtn, exitCarLabel = createPedalButton({
 	name = "ExitCarButton",
 	title = "🚪 EXIT CAR",
+	parent = interactionCluster,
 	subtitle = nil,
 	size = UDim2.fromOffset(166, 32),
 	position = UDim2.new(1, -166, 0, -28),
@@ -1026,10 +1037,35 @@ local exitCarBtn, exitCarLabel = createPedalButton({
 	end,
 })
 
+local lastSeatedState: boolean? = nil
 local function updateContextCarButtonVisual()
 	local seated = isPlayerSeated()
+
+	-- Driving-only controls never overlap the on-foot movement controls.
+	steeringWheelBase.Visible = seated
+	pedalCluster.Visible = seated
+	interactionCluster.Visible = true
 	enterCarBtn.Visible = not seated
 	exitCarBtn.Visible = seated
+
+	-- Release all virtual driving inputs when leaving a vehicle so no pedal
+	-- or steering input can remain stuck while the character is on foot.
+	if lastSeatedState ~= seated then
+		lastSeatedState = seated
+		if not seated then
+			localPlayer:SetAttribute("TouchSteer", 0)
+			localPlayer:SetAttribute("TouchSteerLeft", false)
+			localPlayer:SetAttribute("TouchSteerRight", false)
+			localPlayer:SetAttribute("TouchThrottle", false)
+			localPlayer:SetAttribute("TouchBrake", false)
+			localPlayer:SetAttribute("TouchNitro", false)
+			localPlayer:SetAttribute("TouchBoost", false)
+			localPlayer:SetAttribute("TouchDrift", false)
+			localPlayer:SetAttribute("TouchDodge", false)
+			wheelRotor.Rotation = 0
+		end
+	end
+
 	enterCarLabel.Text = "🚗 ENTER CAR"
 	exitCarLabel.Text = "🚪 EXIT CAR"
 end
