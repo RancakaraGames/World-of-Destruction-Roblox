@@ -225,9 +225,8 @@ local function attachPatientToAmbulance(player: Player, actor: Instance): (boole
 	if tonumber(vehicle:GetAttribute("OwnerUserId")) ~= player.UserId then
 		return false, "Use your own vehicle for this paramedic shift."
 	end
-	if tostring(vehicle:GetAttribute("VehicleType") or "") ~= "SUV" then
-		return false, "This version uses your own SUV as a temporary medical transport vehicle. A dedicated ambulance is not added yet."
-	end
+	-- Until a dedicated ambulance model is added, any personal vehicle can transport the patient.
+	-- Ownership is still checked server-side; public and other players' vehicles are rejected.
 
 	local patientModel = actor :: Model
 	local root = patientModel.PrimaryPart
@@ -262,7 +261,6 @@ local function isPatientSecuredForDelivery(player: Player, actor: Instance?): bo
 	local vehicle = chassis:FindFirstAncestorOfClass("Model")
 	if not vehicle or not vehicle:IsDescendantOf(Workspace) then return false end
 	if tonumber(vehicle:GetAttribute("OwnerUserId")) ~= player.UserId then return false end
-	if tostring(vehicle:GetAttribute("VehicleType") or "") ~= "SUV" then return false end
 	return patientWeld.Part1 == patientRoot
 end
 
