@@ -967,11 +967,12 @@ local function updateContextCarButtonVisual()
 	local seated = isPlayerSeated()
 	local activePlatform = tostring(localPlayer:GetAttribute("ActiveInputPlatform") or "PC")
 
-	-- Keep Roblox's standard mobile movement stick for walking, but hide it
-	-- while seated so it cannot overlap the custom steering wheel and pedals.
+	-- Keep Roblox's native touch controls enabled on mobile, including while
+	-- seated. They provide a working driving fallback if custom HUD elements
+	-- fail to render on a particular device/safe-area layout.
 	local defaultTouchGui = playerGui:FindFirstChild("TouchGui")
 	if defaultTouchGui and defaultTouchGui:IsA("ScreenGui") then
-		defaultTouchGui.Enabled = UserInputService.TouchEnabled and (not seated)
+		defaultTouchGui.Enabled = UserInputService.TouchEnabled
 	end
 
 	-- Driving-only controls never overlap the on-foot movement controls.
