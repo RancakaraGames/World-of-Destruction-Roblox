@@ -107286,7 +107286,7 @@ local function refreshInputPlatform(lastInputType: Enum.UserInputType?)
 
 	if touchGui then
 		local homeActive = localPlayer:GetAttribute("HomeMenuActive") == true
-		touchGui.Enabled = (platform == "Touch") and (not homeActive)
+		touchGui.Enabled = UserInputService.TouchEnabled and (not homeActive)
 	end
 
 	updateGamepadModalFocus()
@@ -107435,7 +107435,7 @@ local createdTouchGui = Instance.new("ScreenGui")
 createdTouchGui.Name = "WorldOfDestructionTouchGui"
 createdTouchGui.IgnoreGuiInset = true
 createdTouchGui.ResetOnSpawn = false
-createdTouchGui.DisplayOrder = 12
+createdTouchGui.DisplayOrder = 100
 createdTouchGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 createdTouchGui.Enabled = false
 createdTouchGui.Parent = playerGui
@@ -107755,12 +107755,15 @@ local function updateContextCarButtonVisual()
 	-- while seated so it cannot overlap the custom steering wheel and pedals.
 	local defaultTouchGui = playerGui:FindFirstChild("TouchGui")
 	if defaultTouchGui and defaultTouchGui:IsA("ScreenGui") then
-		defaultTouchGui.Enabled = (activePlatform == "Touch") and (not seated)
+		defaultTouchGui.Enabled = UserInputService.TouchEnabled and (not seated)
 	end
 
 	-- Driving-only controls never overlap the on-foot movement controls.
-	steeringControlGroup.Visible = seated
-	pedalCluster.Visible = seated
+	-- Mobile HUD visibility is based on actual touch capability, not a possibly stale platform attribute.
+	-- Keep pedals visible whenever the local humanoid is seated in a vehicle.
+	createdTouchGui.Enabled = UserInputService.TouchEnabled and (localPlayer:GetAttribute("HomeMenuActive") ~= true)
+	steeringControlGroup.Visible = UserInputService.TouchEnabled and seated
+	pedalCluster.Visible = UserInputService.TouchEnabled and seated
 	local char = localPlayer.Character
 	local hrp = if char then char:FindFirstChild("HumanoidRootPart") :: BasePart? else nil
 	local nearbyVehicle = if hrp then findNearestVehicle(hrp.Position, 26) else nil
