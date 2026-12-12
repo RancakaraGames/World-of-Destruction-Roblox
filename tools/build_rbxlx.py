@@ -1318,7 +1318,7 @@ def make_hud_gui_xml(ref: RefGen) -> str:
             size, pos, '<bool name="BackgroundTransparency">true</bool>',
             f'<string name="Text">{xml_escape(text)}</string>',
             f'<int name="TextSize">{text_size}</int>', color("TextColor3", rgb),
-            '<bool name="TextXAlignment">0</bool>', '<bool name="TextYAlignment">1</bool>',
+            '<token name="TextXAlignment">0</token>', '<token name="TextYAlignment">1</token>',
             '<bool name="TextWrapped">true</bool>'
         ], indent=indent)
 
