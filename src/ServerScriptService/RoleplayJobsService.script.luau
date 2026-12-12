@@ -339,12 +339,14 @@ local function setTarget(player: Player, state: JobState, role: string, point: J
 		end
 
 		if role == "Police Officer" then
-			state.checkpoint = (state.checkpoint % #routes[role]) + 1
 			state.stage += 1
-			if state.stage % #routes[role] == 0 then
+			if state.checkpoint >= #routes[role] then
+				-- Pay only after the player has visited all three distinct patrol points.
 				pay(player, rewards[role], "PolicePatrol")
-				sendMessage(player, "Patrol circuit complete. +$" .. tostring(rewards[role]) .. ". Keep patrolling.")
+				state.checkpoint = 1
+				sendMessage(player, "Full patrol circuit complete. +$" .. tostring(rewards[role]) .. ". Begin the next circuit.")
 			else
+				state.checkpoint += 1
 				sendMessage(player, "Checkpoint verified. Continue your patrol.")
 			end
 			setTarget(player, state, role, routes[role][state.checkpoint])
