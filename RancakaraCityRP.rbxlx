@@ -107478,130 +107478,83 @@ local function addStroke(parent: Instance, color: Color3, thickness: number, tra
 	return s
 end
 
--- 3A. Bottom-Left Virtual Steering Wheel (car-style rotating wheel)
-local steeringWheelBase = Instance.new("Frame")
-steeringWheelBase.Name = "VirtualSteeringWheel"
-steeringWheelBase.Size = UDim2.fromOffset(148, 148)
-steeringWheelBase.Position = UDim2.new(0, 24, 1, -26)
-steeringWheelBase.AnchorPoint = Vector2.new(0, 1)
-steeringWheelBase.BackgroundColor3 = Color3.fromRGB(12, 18, 30)
-steeringWheelBase.BackgroundTransparency = 0.28
-steeringWheelBase.BorderSizePixel = 0
-steeringWheelBase.Active = true
-steeringWheelBase.Parent = createdTouchGui
-addCorner(steeringWheelBase, 74)
-local steeringWheelStroke = addStroke(steeringWheelBase, Color3.fromRGB(95, 175, 235), 2.5, 0.16)
+-- 3A. GTA-style left/right steering buttons (hold to steer).
+local steeringControlGroup = Instance.new("Frame")
+steeringControlGroup.Name = "DrivingSteeringControls"
+steeringControlGroup.Size = UDim2.fromOffset(164, 76)
+steeringControlGroup.Position = UDim2.new(0, 24, 1, -24)
+steeringControlGroup.AnchorPoint = Vector2.new(0, 1)
+steeringControlGroup.BackgroundTransparency = 1
+steeringControlGroup.Parent = createdTouchGui
 
-local wheelRotor = Instance.new("Frame")
-wheelRotor.Name = "SteeringWheelRotor"
-wheelRotor.Size = UDim2.fromOffset(112, 112)
-wheelRotor.Position = UDim2.fromScale(0.5, 0.53)
-wheelRotor.AnchorPoint = Vector2.new(0.5, 0.5)
-wheelRotor.BackgroundTransparency = 1
-wheelRotor.BorderSizePixel = 0
-wheelRotor.Parent = steeringWheelBase
-addCorner(wheelRotor, 56)
-addStroke(wheelRotor, Color3.fromRGB(205, 220, 238), 8, 0.04)
-
-local wheelHub = Instance.new("Frame")
-wheelHub.Name = "WheelHub"
-wheelHub.Size = UDim2.fromOffset(30, 30)
-wheelHub.Position = UDim2.fromScale(0.5, 0.5)
-wheelHub.AnchorPoint = Vector2.new(0.5, 0.5)
-wheelHub.BackgroundColor3 = Color3.fromRGB(42, 62, 86)
-wheelHub.BorderSizePixel = 0
-wheelHub.Parent = wheelRotor
-addCorner(wheelHub, 15)
-addStroke(wheelHub, Color3.fromRGB(225, 235, 245), 2, 0.12)
-
-local function makeWheelSpoke(name: string, size: UDim2, position: UDim2, rotation: number)
- local spoke = Instance.new("Frame")
- spoke.Name = name
- spoke.Size = size
- spoke.Position = position
- spoke.AnchorPoint = Vector2.new(0.5, 0.5)
- spoke.Rotation = rotation
- spoke.BackgroundColor3 = Color3.fromRGB(175, 194, 214)
- spoke.BorderSizePixel = 0
- spoke.Parent = wheelRotor
- addCorner(spoke, 4)
-end
-makeWheelSpoke("WheelSpokeTop", UDim2.fromOffset(9, 38), UDim2.new(0.5, 0, 0.27, 0), 0)
-makeWheelSpoke("WheelSpokeLeft", UDim2.fromOffset(9, 35), UDim2.new(0.34, 0, 0.67, 0), -48)
-makeWheelSpoke("WheelSpokeRight", UDim2.fromOffset(9, 35), UDim2.new(0.66, 0, 0.67, 0), 48)
-
-local steerCaption = Instance.new("TextLabel")
-steerCaption.Name = "SteerCaption"
-steerCaption.Size = UDim2.new(1, 0, 0, 15)
-steerCaption.Position = UDim2.new(0.5, 0, 1, -18)
-steerCaption.AnchorPoint = Vector2.new(0.5, 1)
-steerCaption.BackgroundTransparency = 1
-steerCaption.Font = Enum.Font.GothamBold
-steerCaption.Text = ""
-steerCaption.Visible = false
-steerCaption.TextColor3 = Color3.fromRGB(180, 210, 238)
-steerCaption.TextSize = 9
-steerCaption.Parent = steeringWheelBase
-
-local activeSteerInput: InputObject? = nil
-local MAX_WHEEL_TURN = 135
-
-local function applySteeringWheelInput(screenPos: Vector2)
- local absPos = steeringWheelBase.AbsolutePosition
- local absSize = steeringWheelBase.AbsoluteSize
- local center = absPos + absSize * 0.5
- local scale = math.max(0.5, touchScale.Scale)
- local delta = (screenPos - center) / scale
- local normalizedX = math.clamp(delta.X / 48, -1, 1)
- if math.abs(normalizedX) < 0.045 then normalizedX = 0 end
- local steerVal = tonumber(string.format("%.3f", normalizedX)) or 0
- wheelRotor.Rotation = steerVal * MAX_WHEEL_TURN
- localPlayer:SetAttribute("TouchSteer", steerVal)
- localPlayer:SetAttribute("TouchSteerLeft", steerVal < -0.18)
- localPlayer:SetAttribute("TouchSteerRight", steerVal > 0.18)
- steeringWheelStroke.Color = if math.abs(steerVal) > 0.05
-  then Color3.fromRGB(115, 225, 255)
-  else Color3.fromRGB(95, 175, 235)
+local function makeSteeringButton(name: string, symbol: string, x: number)
+	local button = Instance.new("TextButton")
+	button.Name = name
+	button.Size = UDim2.fromOffset(72, 72)
+	button.Position = UDim2.fromOffset(x, 2)
+	button.BackgroundColor3 = Color3.fromRGB(18, 22, 30)
+	button.BackgroundTransparency = 0.28
+	button.BorderSizePixel = 0
+	button.AutoButtonColor = false
+	button.Text = symbol
+	button.TextColor3 = Color3.fromRGB(255, 255, 255)
+	button.TextSize = 34
+	button.Font = Enum.Font.GothamBold
+	button.Parent = steeringControlGroup
+	addCorner(button, 36)
+	local stroke = addStroke(button, Color3.fromRGB(225, 232, 242), 1.8, 0.48)
+	return button, stroke
 end
 
-local function resetSteeringWheel()
- activeSteerInput = nil
- localPlayer:SetAttribute("TouchSteer", 0)
- localPlayer:SetAttribute("TouchSteerLeft", false)
- localPlayer:SetAttribute("TouchSteerRight", false)
- steeringWheelStroke.Color = Color3.fromRGB(95, 175, 235)
- TweenService:Create(wheelRotor, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-  Rotation = 0,
- }):Play()
+local leftSteerButton, leftSteerStroke = makeSteeringButton("SteerLeftButton", "◀", 0)
+local rightSteerButton, rightSteerStroke = makeSteeringButton("SteerRightButton", "▶", 88)
+local leftSteerInput: InputObject? = nil
+local rightSteerInput: InputObject? = nil
+local leftSteerHeld = false
+local rightSteerHeld = false
+
+local function refreshSteeringInput()
+	local steer = if leftSteerHeld and not rightSteerHeld then -1
+		else if rightSteerHeld and not leftSteerHeld then 1 else 0
+	localPlayer:SetAttribute("TouchSteer", steer)
+	localPlayer:SetAttribute("TouchSteerLeft", steer < 0)
+	localPlayer:SetAttribute("TouchSteerRight", steer > 0)
+	leftSteerStroke.Transparency = if leftSteerHeld then 0.05 else 0.48
+	rightSteerStroke.Transparency = if rightSteerHeld then 0.05 else 0.48
 end
 
-steeringWheelBase.InputBegan:Connect(function(input: InputObject)
- if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-  activeSteerInput = input
-  applySteeringWheelInput(Vector2.new(input.Position.X, input.Position.Y))
- end
+leftSteerButton.InputBegan:Connect(function(input: InputObject)
+	if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+		leftSteerInput = input
+		leftSteerHeld = true
+		refreshSteeringInput()
+	end
 end)
-
-UserInputService.InputChanged:Connect(function(input: InputObject)
- if activeSteerInput ~= nil and (
-  input == activeSteerInput
-  or (activeSteerInput.UserInputType == Enum.UserInputType.MouseButton1 and input.UserInputType == Enum.UserInputType.MouseMovement)
- ) then
-  applySteeringWheelInput(Vector2.new(input.Position.X, input.Position.Y))
- end
+rightSteerButton.InputBegan:Connect(function(input: InputObject)
+	if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+		rightSteerInput = input
+		rightSteerHeld = true
+		refreshSteeringInput()
+	end
 end)
-
 UserInputService.InputEnded:Connect(function(input: InputObject)
- if activeSteerInput ~= nil and input == activeSteerInput then
-  resetSteeringWheel()
- end
+	if leftSteerInput == input then
+		leftSteerInput = nil
+		leftSteerHeld = false
+		refreshSteeringInput()
+	end
+	if rightSteerInput == input then
+		rightSteerInput = nil
+		rightSteerHeld = false
+		refreshSteeringInput()
+	end
 end)
 
 -- 3B. Bottom-Right Arcade Pedal Cluster
 local pedalCluster = Instance.new("Frame")
 pedalCluster.Name = "ArcadePedalCluster"
-pedalCluster.Size = UDim2.fromOffset(250, 210)
-pedalCluster.Position = UDim2.new(1, -24, 1, -110)
+pedalCluster.Size = UDim2.fromOffset(190, 110)
+pedalCluster.Position = UDim2.new(1, -24, 1, -24)
 pedalCluster.AnchorPoint = Vector2.new(1, 1)
 pedalCluster.BackgroundTransparency = 1
 pedalCluster.Parent = createdTouchGui
@@ -107609,8 +107562,8 @@ pedalCluster.Parent = createdTouchGui
 -- Vehicle interaction buttons are kept separate from driving pedals.
 local interactionCluster = Instance.new("Frame")
 interactionCluster.Name = "VehicleInteractionCluster"
-interactionCluster.Size = UDim2.fromOffset(190, 50)
-interactionCluster.Position = UDim2.new(1, -24, 1, -330)
+interactionCluster.Size = UDim2.fromOffset(76, 76)
+interactionCluster.Position = UDim2.new(1, -24, 1, -124)
 interactionCluster.AnchorPoint = Vector2.new(1, 1)
 interactionCluster.BackgroundTransparency = 1
 interactionCluster.Parent = createdTouchGui
@@ -107724,11 +107677,11 @@ createPedalButton({
 	name = "GasPedal",
 	title = "▲",
 	subtitle = nil,
-	size = UDim2.fromOffset(78, 128),
-	position = UDim2.new(1, -78, 1, -128),
+	size = UDim2.fromOffset(82, 82),
+	position = UDim2.new(1, -82, 1, -82),
 	baseColor = Color3.fromRGB(34, 188, 92),
 	strokeColor = Color3.fromRGB(115, 255, 165),
-	cornerRadius = 14,
+	cornerRadius = 41,
 	onHoldChanged = function(down: boolean)
 		localPlayer:SetAttribute("TouchThrottle", down)
 	end,
@@ -107739,64 +107692,27 @@ createPedalButton({
 	name = "BrakePedal",
 	title = "■",
 	subtitle = nil,
-	size = UDim2.fromOffset(78, 92),
-	position = UDim2.new(1, -166, 1, -92),
+	size = UDim2.fromOffset(82, 82),
+	position = UDim2.new(1, -180, 1, -82),
 	baseColor = Color3.fromRGB(218, 56, 64),
 	strokeColor = Color3.fromRGB(255, 130, 135),
-	cornerRadius = 14,
+	cornerRadius = 41,
 	onHoldChanged = function(down: boolean)
 		localPlayer:SetAttribute("TouchBrake", down)
 	end,
 })
 
--- 3. Blue NITRO BOOST Button (TouchNitro = true)
-createPedalButton({
-	name = "NitroBoostButton",
-	title = "⚡",
-	subtitle = nil,
-	size = UDim2.fromOffset(78, 66),
-	position = UDim2.new(1, -78, 0, 8),
-	baseColor = Color3.fromRGB(32, 152, 245),
-	strokeColor = Color3.fromRGB(125, 225, 255),
-	cornerRadius = 14,
-	onHoldChanged = function(down: boolean)
-		localPlayer:SetAttribute("TouchNitro", down)
-		localPlayer:SetAttribute("TouchBoost", down)
-		localPlayer:SetAttribute("TouchSprint", down)
-	end,
-})
-
--- 4. Orange DRIFT Button (TouchDrift = true)
-createPedalButton({
-	name = "DriftButton",
-	title = "↻",
-	subtitle = nil,
-	size = UDim2.fromOffset(78, 66),
-	position = UDim2.new(1, -166, 0, 44),
-	baseColor = Color3.fromRGB(235, 132, 32),
-	strokeColor = Color3.fromRGB(255, 205, 95),
-	cornerRadius = 14,
-	onHoldChanged = function(down: boolean)
-		localPlayer:SetAttribute("TouchDrift", down)
-		if down and not isPlayerSeated() then
-			localPlayer:SetAttribute("TouchDodge", true)
-		else
-			localPlayer:SetAttribute("TouchDodge", false)
-		end
-	end,
-})
-
--- 5. Contextual RP vehicle interaction: KENDARAI near a car, KELUAR while seated.
+-- Nitro and drift remain disabled in the roleplay touch HUD.\n\n-- 5. Contextual RP vehicle interaction: KENDARAI near a car, KELUAR while seated.
 local enterCarBtn, enterCarLabel = createPedalButton({
 	name = "EnterCarButton",
 	title = "🚗",
 	parent = interactionCluster,
 	subtitle = nil,
-	size = UDim2.fromOffset(166, 32),
-	position = UDim2.new(1, -166, 0, -28),
+	size = UDim2.fromOffset(64, 64),
+	position = UDim2.fromOffset(6, 6),
 	baseColor = Color3.fromRGB(128, 72, 225),
 	strokeColor = Color3.fromRGB(195, 155, 255),
-	cornerRadius = 10,
+	cornerRadius = 32,
 	onPressed = function()
 		local char = localPlayer.Character
 		local hrp = if char then char:FindFirstChild("HumanoidRootPart") :: BasePart? else nil
@@ -107839,7 +107755,7 @@ local function updateContextCarButtonVisual()
 	end
 
 	-- Driving-only controls never overlap the on-foot movement controls.
-	steeringWheelBase.Visible = seated
+	steeringControlGroup.Visible = seated
 	pedalCluster.Visible = seated
 	local char = localPlayer.Character
 	local hrp = if char then char:FindFirstChild("HumanoidRootPart") :: BasePart? else nil
@@ -107865,7 +107781,11 @@ local function updateContextCarButtonVisual()
 			localPlayer:SetAttribute("TouchBoost", false)
 			localPlayer:SetAttribute("TouchDrift", false)
 			localPlayer:SetAttribute("TouchDodge", false)
-			wheelRotor.Rotation = 0
+			leftSteerHeld = false
+			rightSteerHeld = false
+			leftSteerInput = nil
+			rightSteerInput = nil
+			refreshSteeringInput()
 		end
 	end
 
