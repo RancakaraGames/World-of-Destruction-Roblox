@@ -99908,7 +99908,7 @@ task.spawn(function()
 end)
 
 --------------------------------------------------------------------------------
--- 2. AUTONOMOUS AI TRAFFIC VEHICLES (36 NYC VEHICLES WITH RIGID WELDS)
+-- 2. AUTONOMOUS AI TRAFFIC VEHICLES (LOW-POPULATION MOBILE PROFILE)
 --------------------------------------------------------------------------------
 type AICar = {
 	model: Model,
@@ -100395,7 +100395,7 @@ local function spawnHarborBoats(count: number)
 end
 
 --------------------------------------------------------------------------------
--- 3. 90 MULTI-GENERATIONAL MANHATTAN PEDESTRIANS (KIDS, ELDERLY WITH CANES, STUDENTS, DOCTORS, SHOPPERS)
+-- 3. DISTANCE-GATED CITY PEDESTRIANS
 --------------------------------------------------------------------------------
 type NPCRoleSpec = {
 	role: string,
@@ -100708,15 +100708,15 @@ end
 --------------------------------------------------------------------------------
 -- MAIN HEARTBEAT AI UPDATE LOOP
 --------------------------------------------------------------------------------
--- Mobile-friendly population: keep the city active without overwhelming mid-range phones.
+-- Ultra-light mobile population: keep nearby streets alive while minimizing server simulation and replication.
 -- Source is packed into RancakaraCityRP.rbxlx by the repository build workflow. QA is checked before each rebuilt place commit.
-spawnTrafficCars(3)
-spawnHarborBoats(0)
-spawnPedestrians(2)
+spawnTrafficCars(2)
+-- Harbor boats and seasonal crowds are disabled for the mobile RP build.
+spawnPedestrians(1)
 
 -- NPC and traffic transforms do not need to be recalculated every rendered frame.
--- A conservative 5 Hz server update reduces script and replication pressure on mobile.
-local AI_UPDATE_INTERVAL = 1 / 4
+-- A conservative 2 Hz server update reduces script and replication pressure on mid-range phones.
+local AI_UPDATE_INTERVAL = 1 / 2
 local aiUpdateAccumulator = 0
 
 RunService.Heartbeat:Connect(function(dt: number)
@@ -100787,7 +100787,7 @@ RunService.Heartbeat:Connect(function(dt: number)
 		end
 
 		-- Cars outside the active bubble sleep in place and resume when a player approaches.
-		if not isNearAnyPlayer(car.primary.Position, 220) then
+		if not isNearAnyPlayer(car.primary.Position, 160) then
 			continue
 		end
 
@@ -100822,7 +100822,7 @@ RunService.Heartbeat:Connect(function(dt: number)
 
 	-- Harbor boats only animate while a player is close enough to see them.
 	for _, boat in ipairs(aiHarborBoats) do
-		if not isNearAnyPlayer(boat.primary.Position, 300) then
+		if not isNearAnyPlayer(boat.primary.Position, 180) then
 			continue
 		end
 		boat.phase += clampedDt * 2.2
@@ -100840,7 +100840,7 @@ RunService.Heartbeat:Connect(function(dt: number)
 
 	-- Pedestrians outside the active bubble stop walking, chatter and limb animation.
 	for _, ped in ipairs(aiPeds) do
-		if not isNearAnyPlayer(ped.root.Position, 140) then
+		if not isNearAnyPlayer(ped.root.Position, 100) then
 			continue
 		end
 		ped.phase += clampedDt * 8.5
@@ -100899,7 +100899,7 @@ RunService.Heartbeat:Connect(function(dt: number)
 
 end)
 
-print("[TrafficAndNPCAIService] Mobile RP profile active: 3 traffic vehicles, 2 pedestrians, no boats or event crowds; 4 Hz distance-gated AI.")
+print("[TrafficAndNPCAIService] Mobile RP profile active: 2 traffic vehicles, 1 pedestrian, no boats or event crowds; 2 Hz distance-gated AI.")
 ]]></ProtectedString>
 			</Properties>
 		</Item>
