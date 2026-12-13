@@ -406,6 +406,24 @@ def audit_cash_sanitization() -> List[str]:
     return errors
 
 
+def audit_garage_purchase_security() -> List[str]:
+    errors: List[str] = []
+    garage = (SRC_DIR / "ServerScriptService" / "GarageAndShopService.script.luau").read_text(encoding="utf-8")
+    for required in (
+        "local function allowGarageMutation(player: Player): boolean",
+        'player:GetAttribute("DataLoaded") ~= true',
+        "GARAGE_MUTATION_INTERVAL = 0.25",
+        "if not allowGarageMutation(player) then return false",
+        "garageMutationTimes[player.UserId] = nil",
+        "if player:GetAttribute(\"DataLoaded\") ~= true then return nil end",
+    ):
+        if required not in garage:
+            errors.append(f"Garage purchase security is missing: {required}")
+    if garage.count("if not allowGarageMutation(player) then return false") < 3:
+        errors.append("Upgrade, vehicle, and paint mutations must share the request throttle")
+    return errors
+
+
 def audit_repair_remote_security() -> List[str]:
     errors: List[str] = []
     garage = (ROOT_DIR / "src/ServerScriptService/GarageAndShopService.script.luau").read_text(encoding="utf-8")
@@ -507,6 +525,7 @@ def main() -> int:
     total_enum_refs, invalid_enums = audit_enum_values(all_luau_files)
     permanent_gui_count, gui_errors = audit_permanent_gui_bindings()
     repair_errors = audit_repair_remote_security()
+    purchase_errors = audit_garage_purchase_security()
     cash_errors = audit_cash_sanitization()
     job_errors = audit_roleplay_job_security()
 
@@ -538,6 +557,13 @@ def main() -> int:
         return 1
     else:
         print("  [PASS] Player cash is finite, non-negative, and capped consistently across persistence and payouts.")
+
+    if purchase_errors:
+        for error in purchase_errors:
+            print(f"  [FAIL] {error}")
+        return 1
+    else:
+        print("  [PASS] Garage mutations require loaded profiles and share anti-spam throttling.")
 
     if repair_errors:
         for error in repair_errors:

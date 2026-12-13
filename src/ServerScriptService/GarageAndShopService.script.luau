@@ -601,7 +601,24 @@ local function buildGarageSnapshot(player: Player)
 	}
 end
 
+local garageMutationTimes: { [number]: number } = {}
+local GARAGE_MUTATION_INTERVAL = 0.25
+
+local function allowGarageMutation(player: Player): boolean
+	if player.Parent ~= Players or player:GetAttribute("DataLoaded") ~= true then
+		return false
+	end
+	local now = os.clock()
+	local previous = garageMutationTimes[player.UserId] or 0
+	if now - previous < GARAGE_MUTATION_INTERVAL then
+		return false
+	end
+	garageMutationTimes[player.UserId] = now
+	return true
+end
+
 local function purchaseUpgrade(player: Player, rawTrack: any): (boolean, string)
+	if not allowGarageMutation(player) then return false, "Please wait before another garage action." end
 	local track = resolveTrackName(rawTrack)
 	if not track then
 		return false, "Invalid upgrade track."
@@ -646,6 +663,7 @@ local function purchaseUpgrade(player: Player, rawTrack: any): (boolean, string)
 end
 
 local function unlockOrSelectVehicle(player: Player, rawVehicleId: any, optionalPaintIndex: any): (boolean, string)
+	if not allowGarageMutation(player) then return false, "Please wait before another garage action." end
 	local vehicleId = resolveVehicleId(rawVehicleId)
 	if not vehicleId then
 		return false, "Unknown vehicle class."
@@ -694,6 +712,7 @@ local function unlockOrSelectVehicle(player: Player, rawVehicleId: any, optional
 end
 
 local function selectPaint(player: Player, rawPaintIndex: any): (boolean, string)
+	if not allowGarageMutation(player) then return false, "Please wait before another garage action." end
 	local paintIndex = math.clamp(math.floor(tonumber(rawPaintIndex) or 0), 0, 7)
 	local paintInfo = PAINT_PALETTE[paintIndex] or PAINT_PALETTE[0]
 
@@ -739,6 +758,7 @@ local function isPlayerAtMechanicBay(player: Player, vehicleModel: Model): boole
 end
 
 local function repairPlayerVehicle(player: Player, stationName: string?, respawnCFrame: CFrame?): (boolean, string)
+	if player.Parent ~= Players or player:GetAttribute("DataLoaded") ~= true then return false, "Player data is still loading." end
 	local vehicleModel = findPlayerVehicleModel(player)
 	if not vehicleModel then
 		local message = "Bring your personal vehicle to a mechanic repair bay first."
@@ -797,6 +817,7 @@ end
 -- RemoteEvent & RemoteFunction Wiring
 --------------------------------------------------------------------------------
 GetGarageDataFunction.OnServerInvoke = function(player: Player)
+	if player:GetAttribute("DataLoaded") ~= true then return nil end
 	return buildGarageSnapshot(player)
 end
 
@@ -1002,6 +1023,7 @@ Players.PlayerAdded:Connect(initPlayerGarage)
 Players.PlayerRemoving:Connect(function(player: Player)
 	repairCooldowns[player.UserId] = nil
 	speedShopPadDebounces[player.UserId] = nil
+	garageMutationTimes[player.UserId] = nil
 end)
 
 -- Periodically refresh vehicle model multipliers in case a new vehicle was spawned
