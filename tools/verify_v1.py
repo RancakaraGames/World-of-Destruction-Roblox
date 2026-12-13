@@ -367,6 +367,24 @@ def audit_enum_values(luau_files: List[Path]) -> Tuple[int, List[str]]:
 
 
 
+def audit_roleplay_job_security() -> List[str]:
+    errors: List[str] = []
+    jobs = (SRC_DIR / "ServerScriptService" / "RoleplayJobsService.script.luau").read_text(encoding="utf-8")
+    for required in (
+        'player:GetAttribute("DataLoaded") ~= true',
+        'roleRequestTimes[player.UserId] and now - roleRequestTimes[player.UserId] < 0.5',
+        'shiftRequestTimes[player.UserId] and now - shiftRequestTimes[player.UserId] < 0.75',
+        'triggeringPlayer ~= player or not state.active or state.marker ~= marker or state.completing',
+        'player:GetAttribute("Role") ~= role',
+        'state.completing = true',
+    ):
+        if required not in jobs:
+            errors.append(f"RoleplayJobsService is missing server-side job protection: {required}")
+    if 'CompleteRoleJob.OnServerEvent:Connect(function(_player: Player) end)' not in jobs:
+        errors.append("Legacy client completion remote must remain non-authoritative")
+    return errors
+
+
 def audit_cash_sanitization() -> List[str]:
     errors: List[str] = []
     data = (SRC_DIR / "ServerScriptService" / "PlayerDataService.script.luau").read_text(encoding="utf-8")
@@ -483,6 +501,7 @@ def main() -> int:
     permanent_gui_count, gui_errors = audit_permanent_gui_bindings()
     repair_errors = audit_repair_remote_security()
     cash_errors = audit_cash_sanitization()
+    job_errors = audit_roleplay_job_security()
 
     print("-" * 72)
     print(f"  Total Luau Scripts Verified : {len(all_luau_files)}")
@@ -498,6 +517,13 @@ def main() -> int:
         return 1
     else:
         print("  [PASS] All primary interfaces are permanent StarterGui objects; no runtime GUI construction found.")
+
+    if job_errors:
+        for error in job_errors:
+            print(f"  [FAIL] {error}")
+        return 1
+    else:
+        print("  [PASS] Roleplay jobs require loaded data, throttle requests, and guard completion against duplicates.")
 
     if cash_errors:
         for error in cash_errors:
