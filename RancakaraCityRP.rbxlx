@@ -95399,6 +95399,7 @@ type PlayerAvatarState = {
 }
 
 local playerStates: { [Player]: PlayerAvatarState } = {}
+local initializingPlayers: { [Player]: boolean } = {}
 
 local function getDefaultUnlocked(): { [string]: boolean }
 	local unlocked: { [string]: boolean } = {}
@@ -95471,11 +95472,23 @@ local function syncStateToPlayer(player: Player)
 end
 
 local function initPlayer(player: Player)
-	-- PlayerDataService owns persistence. Wait for it before publishing defaults,
-	-- otherwise the avatar defaults could overwrite a saved wardrobe on join.
-	local deadline = os.clock() + 20
-	while player.Parent and player:GetAttribute("DataLoaded") ~= true and os.clock() < deadline do
+	if playerStates[player] then return end
+	if initializingPlayers[player] then
+		while player.Parent and not playerStates[player] do
+			task.wait(0.05)
+		end
+		return
+	end
+	initializingPlayers[player] = true
+
+	-- PlayerDataService owns persistence. Never publish defaults before the
+	-- profile is loaded: doing so could overwrite a saved wardrobe on join.
+	while player.Parent and player:GetAttribute("DataLoaded") ~= true do
 		task.wait(0.1)
+	end
+	if not player.Parent then
+		initializingPlayers[player] = nil
+		return
 	end
 
 	local state: PlayerAvatarState = {
@@ -95522,6 +95535,7 @@ local function initPlayer(player: Player)
 			applyToCharacter(player)
 		end)
 	end
+	initializingPlayers[player] = nil
 end
 
 local function unlockMegaBundleForPlayer(player: Player)
@@ -95772,6 +95786,7 @@ end
 Players.PlayerAdded:Connect(initPlayer)
 Players.PlayerRemoving:Connect(function(player: Player)
 	playerStates[player] = nil
+	initializingPlayers[player] = nil
 end)
 ]]></ProtectedString>
 			</Properties>
