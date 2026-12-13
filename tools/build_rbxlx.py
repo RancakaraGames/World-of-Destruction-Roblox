@@ -1364,7 +1364,7 @@ def make_hud_gui_xml(ref: RefGen) -> str:
 
 
 def make_jobs_gui_xml(ref: RefGen) -> str:
-    """Bake the role selection/job panel as permanent StarterGui instances."""
+    """Bake the permanent role selection/job panel and its StarterGui instances."""
     def color(name: str, rgb: Tuple[int, int, int]) -> str:
         r, g, b = rgb
         return f'<Color3 name="{name}"><R>{r / 255:.4f}</R><G>{g / 255:.4f}</G><B>{b / 255:.4f}</B></Color3>'
