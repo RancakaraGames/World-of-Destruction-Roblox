@@ -1362,6 +1362,90 @@ def make_hud_gui_xml(ref: RefGen) -> str:
     ], children, indent=2)
 
 
+
+def make_jobs_gui_xml(ref: RefGen) -> str:
+    """Bake the role selection/job panel as permanent StarterGui instances."""
+    def color(name: str, rgb: Tuple[int, int, int]) -> str:
+        r, g, b = rgb
+        return f'<Color3 name="{name}"><R>{r / 255:.4f}</R><G>{g / 255:.4f}</G><B>{b / 255:.4f}</B></Color3>'
+
+    def udim2(name: str, xs: float, xo: int, ys: float, yo: int) -> str:
+        return f'<UDim2 name="{name}"><XS>{xs}</XS><XO>{xo}</XO><YS>{ys}</YS><YO>{yo}</YO></UDim2>'
+
+    def item(cls: str, name: str, props: List[str], children: List[str] | None = None, indent: int = 3) -> str:
+        pad = "\t" * indent
+        inner = "\n" + "\n".join(children or []) + "\n" + pad if children else ""
+        return (
+            f'{pad}<Item class="{cls}" referent="{ref.next()}">\n'
+            f'{pad}\t<Properties><string name="Name">{xml_escape(name)}</string>'
+            + "".join(props) + f'</Properties>{inner}\n{pad}</Item>'
+        )
+
+    def label(name: str, text: str, x: int, y: int, w: int, h: int, size: int,
+              rgb: Tuple[int, int, int], bold: bool = True) -> str:
+        return item("TextLabel", name, [
+            udim2("Size", 0, w, 0, h), udim2("Position", 0, x, 0, y),
+            '<float name="BackgroundTransparency">1</float>',
+            f'<string name="Text">{xml_escape(text)}</string>',
+            f'<int name="TextSize">{size}</int>', color("TextColor3", rgb),
+            '<token name="TextXAlignment">0</token>', '<token name="TextYAlignment">1</token>',
+            '<bool name="TextWrapped">true</bool>',
+            f'<token name="Font">{EnumFont.GOTHAM_BOLD if bold else EnumFont.GOTHAM}</token>'
+        ], indent=5)
+
+    def button(name: str, text: str, x: int, y: int, w: int, h: int,
+               rgb: Tuple[int, int, int], size: int = 11) -> str:
+        return item("TextButton", name, [
+            udim2("Size", 0, w, 0, h), udim2("Position", 0, x, 0, y),
+            color("BackgroundColor3", rgb), '<int name="BorderSizePixel">0</int>',
+            f'<string name="Text">{xml_escape(text)}</string>', f'<int name="TextSize">{size}</int>',
+            color("TextColor3", (245, 248, 252)), '<bool name="AutoButtonColor">true</bool>',
+            '<bool name="TextWrapped">true</bool>', '<token name="Font">1</token>'
+        ], indent=5)
+
+    role_specs = [
+        ("Role_Citizen", "CITIZEN", 16, 72),
+        ("Role_PoliceOfficer", "POLICE", 122, 72),
+        ("Role_Paramedic", "PARAMEDIC", 228, 72),
+        ("Role_DeliveryDriver", "DELIVERY", 16, 116),
+        ("Role_Mechanic", "MECHANIC", 122, 116),
+    ]
+    panel_children = [
+        item("UIStroke", "PanelStroke", [color("Color", (210, 175, 75)), '<float name="Thickness">1.5</float>'], indent=5),
+        label("Title", "CITY ROLEPLAY", 16, 12, 270, 28, 20, (255, 215, 115)),
+        button("Close", "X", 300, 10, 34, 30, (55, 65, 82), 15),
+        label("RoleCaption", "PILIH PERAN KOTA", 16, 48, 310, 18, 11, (155, 175, 205)),
+    ]
+    for name, text_value, x, y in role_specs:
+        panel_children.append(button(name, text_value, x, y, 100, 38, (31, 43, 63), 10))
+    panel_children.extend([
+        label("CurrentRole", "ROLE: CITIZEN", 16, 164, 318, 20, 12, (235, 241, 250)),
+        label("Target", "DESTINATION: NONE", 16, 188, 318, 34, 11, (235, 241, 250)),
+        label("Status", "Pilih peran dan mulai aktivitas kota.", 16, 224, 318, 30, 10, (175, 195, 220), False),
+        button("StartShift", "START SHIFT", 16, 262, 150, 38, (32, 145, 92), 12),
+        button("StopShift", "END SHIFT", 182, 262, 150, 38, (150, 68, 68), 12),
+    ])
+    panel = item("Frame", "JobsPanel", [
+        udim2("Size", 0, 350, 0, 310),
+        udim2("Position", 0.5, 0, 0.5, 0),
+        '<Vector2 name="AnchorPoint"><X>0.5</X><Y>0.5</Y></Vector2>',
+        color("BackgroundColor3", (13, 19, 31)),
+        '<int name="BorderSizePixel">0</int>', '<bool name="Visible">false</bool>'
+    ], panel_children, indent=4)
+    return item("ScreenGui", "RancakaraJobsGui", [
+        '<bool name="IgnoreGuiInset">true</bool>', '<bool name="ResetOnSpawn">false</bool>',
+        '<int name="DisplayOrder">30</int>', '<token name="ZIndexBehavior">1</token>'
+    ], [
+        item("UIScale", "ResponsiveScale", ['<float name="Scale">1</float>'], indent=3),
+        panel
+    ], indent=2)
+
+
+class EnumFont:
+    GOTHAM = 0
+    GOTHAM_BOLD = 1
+
+
 def build_place_xml() -> Tuple[str, List[Tuple[str, str, Path]]]:
     ref = RefGen()
     manifest: List[Tuple[str, str, Path]] = []
@@ -1405,7 +1489,7 @@ def build_place_xml() -> Tuple[str, List[Tuple[str, str, Path]]]:
     )
 
     # 3. StarterGui -> Permanent GUI instances + LocalScripts
-    gui_items: List[str] = [make_hud_gui_xml(ref)]
+    gui_items: List[str] = [make_hud_gui_xml(ref), make_jobs_gui_xml(ref)]
     for cls, name, path in discover_scripts(SRC_DIR / "StarterGui", "LocalScript"):
         code = path.read_text(encoding="utf-8")
         gui_items.append(make_script_item(ref, cls, name, code, indent=2))
