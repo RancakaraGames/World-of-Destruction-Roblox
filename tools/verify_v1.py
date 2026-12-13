@@ -396,7 +396,7 @@ def audit_permanent_gui_bindings() -> Tuple[int, List[str]]:
         "UIPadding",
     )
     pattern = re.compile(
-        r'Instance\\.new\\(\\s*["\\'](' + "|".join(gui_classes) + r')["\\']\\s*\\)'
+        r"Instance\.new\(\s*['\"](" + "|".join(gui_classes) + r")['\"]\s*\)"
     )
     for path in gui_sources:
         raw = path.read_text(encoding="utf-8")
