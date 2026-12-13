@@ -1474,7 +1474,7 @@ def make_garage_gui_xml(ref: RefGen) -> str:
     ("Sports","APEX HYPER GT","$28,000","SPORTS CLASS • HIGH PERFORMANCE",(255,150,40)),
     ("MonsterTruck","TITAN XL 6X6","$50,000","HEAVY 4X4 • OFF ROAD",(255,105,45)),
     ("Bulldozer","GOLIATH WORK VEHICLE","$95,000","SPECIAL VEHICLE • HEAVY DUTY",(255,65,85))]
-    vrows=[]
+    vrows=[it("UIPadding","VehicleListPadding",['<UDim name="PaddingTop"><S>0</S><O>6</O></UDim>','<UDim name="PaddingLeft"><S>0</S><O>8</O></UDim>','<UDim name="PaddingRight"><S>0</S><O>8</O></UDim>'],indent=6),it("UIListLayout","VehicleListLayout",['<UDim name="Padding"><S>0</S><O>6</O></UDim>','<token name="SortOrder">2</token>'],indent=6)]
     for vid,vname,price,tier,tint in vdata:
         vrows.append(it("TextButton",vid+"Row",[ud("Size",1,-6,0,46),color("BackgroundColor3",(26,32,48)),'<int name="BorderSizePixel">0</int>','<string name="Text"></string>','<bool name="AutoButtonColor">false</bool>'],[
             label("CarName",vname,ud("Size",0,180,0,20),ud("Position",0,10,0,4),13),
