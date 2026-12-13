@@ -891,12 +891,8 @@ SummonVehicleRemote.OnServerEvent:Connect(function(player: Player, vehicleType: 
 	end
 end)
 
-RepairVehicleRemote.OnServerEvent:Connect(function(player: Player)
-	local vehicle = playerVehicles[player.UserId]
-	if vehicle and vehicle.Parent then
-		repairVehicle(vehicle, true)
-	end
-end)
+-- RepairVehicleRemote is handled by GarageAndShopService, which validates
+-- that the player and their owned vehicle are physically at a mechanic pad.
 
 EnterNearestVehicleRemote.OnServerEvent:Connect(function(player: Player, targetModel: any)
 	local char = player.Character

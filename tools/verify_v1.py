@@ -367,6 +367,19 @@ def audit_enum_values(luau_files: List[Path]) -> Tuple[int, List[str]]:
 
 
 
+def audit_repair_remote_security() -> List[str]:
+    errors: List[str] = []
+    garage = (ROOT_DIR / "src/ServerScriptService/GarageAndShopService.script.luau").read_text(encoding="utf-8")
+    vehicle = (ROOT_DIR / "src/ServerScriptService/VehicleService.script.luau").read_text(encoding="utf-8")
+    if 'CollectionService:GetTagged("MechanicPad")' not in garage:
+        errors.append("Garage repair requests must validate against tagged mechanic pads")
+    if "isPlayerAtMechanicBay(player, vehicleModel)" not in garage:
+        errors.append("Garage repair handler is missing mechanic-pad proximity validation")
+    if "RepairVehicleRemote.OnServerEvent:Connect" in vehicle:
+        errors.append("VehicleService must not expose a second unvalidated repair remote handler")
+    return errors
+
+
 def audit_permanent_gui_bindings() -> Tuple[int, List[str]]:
     """Prevent regressions to runtime-created UI; all primary interfaces must be prebuilt."""
     builder_path = ROOT_DIR / "tools/build_rbxlx.py"
@@ -454,6 +467,7 @@ def main() -> int:
     referenced_remotes, remote_warnings = audit_remote_references(all_luau_files, shared_remotes)
     total_enum_refs, invalid_enums = audit_enum_values(all_luau_files)
     permanent_gui_count, gui_errors = audit_permanent_gui_bindings()
+    repair_errors = audit_repair_remote_security()
 
     print("-" * 72)
     print(f"  Total Luau Scripts Verified : {len(all_luau_files)}")
@@ -468,7 +482,14 @@ def main() -> int:
             print(f"  [FAIL] {error}")
         return 1
     else:
-        print("  [PASS] All five primary interfaces are permanent StarterGui objects; no runtime GUI construction found.")
+        print("  [PASS] All primary interfaces are permanent StarterGui objects; no runtime GUI construction found.")
+
+    if repair_errors:
+        for error in repair_errors:
+            print(f"  [FAIL] {error}")
+        return 1
+    else:
+        print("  [PASS] Vehicle repair remotes require mechanic-pad proximity validation.")
 
     if invalid_enums:
         for inv in invalid_enums:
