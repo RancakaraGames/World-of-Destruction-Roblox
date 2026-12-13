@@ -261,20 +261,17 @@ purchaseAvatarItemRF.OnServerInvoke = function(player: Player, itemId: any)
 		if state.Unlocked[bundle.Id] then
 			return { Success = true, Message = "VIP Mega Bundle already owned!" }
 		end
-		if bundle.ProductId and bundle.ProductId > 0 and not RunService:IsStudio() then
-			pcall(function()
-				MarketplaceService:PromptProductPurchase(player, bundle.ProductId)
-			end)
-			return { Success = true, PromptedRobux = true, Message = "Complete Robux purchase in prompt!" }
+		if RunService:IsStudio() then
+			unlockMegaBundleForPlayer(player)
+			return {
+				Success = true,
+				Message = "VIP Mega Bundle unlocked in Studio sandbox.",
+				Loadout = state.Loadout,
+				Unlocked = state.Unlocked,
+			}
 		end
-		-- Studio Sandbox / Placeholder ID immediate unlock so players & testers can enjoy Robux items immediately
-		unlockMegaBundleForPlayer(player)
-		return {
-			Success = true,
-			Message = "VIP ALL-ACCESS MEGA BUNDLE UNLOCKED! (Robux Sandbox Grant)",
-			Loadout = state.Loadout,
-			Unlocked = state.Unlocked,
-		}
+		-- Live avatar Robux receipts are disabled until they are routed through the central receipt handler.
+		return { Success = false, Message = "Robux avatar purchases are temporarily unavailable. Please try again after the store is configured." }
 	end
 
 	local item = AvatarCatalog.Items[itemId]
@@ -315,23 +312,20 @@ purchaseAvatarItemRF.OnServerInvoke = function(player: Player, itemId: any)
 			Unlocked = state.Unlocked,
 		}
 	elseif item.Currency == "Robux" then
-		if item.ProductId and item.ProductId > 0 and not RunService:IsStudio() then
-			pcall(function()
-				MarketplaceService:PromptProductPurchase(player, item.ProductId)
-			end)
-			return { Success = true, PromptedRobux = true, Message = "Complete Robux purchase in prompt!" }
+		if RunService:IsStudio() then
+			state.Unlocked[itemId] = true
+			;(state.Loadout :: any)[item.Category] = itemId
+			state.HasCustomized = true
+			syncStateToPlayer(player)
+			return {
+				Success = true,
+				Message = string.format("Studio sandbox unlocked: %s.", item.Name),
+				Loadout = state.Loadout,
+				Unlocked = state.Unlocked,
+			}
 		end
-		-- Studio Sandbox / Placeholder ID instant Robux unlock
-		state.Unlocked[itemId] = true
-		;(state.Loadout :: any)[item.Category] = itemId
-		state.HasCustomized = true
-		syncStateToPlayer(player)
-		return {
-			Success = true,
-			Message = string.format("UNLOCKED ROBUX ITEM: %s (%d R$ Sandbox Grant)!", item.Name, item.Price),
-			Loadout = state.Loadout,
-			Unlocked = state.Unlocked,
-		}
+		-- Do not prompt live Robux purchases until this service is connected to ProcessReceipt.
+		return { Success = false, Message = "Robux avatar purchases are temporarily unavailable. Please try again after the store is configured." }
 	end
 
 	return { Success = false, Message = "Purchase failed." }

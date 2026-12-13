@@ -462,13 +462,24 @@ local function handlePurchaseRequest(player: Player, kind: any, itemKey: any)
 			return
 		end
 
-		-- Studio Sandbox Mode: If running in Roblox Studio or PassId is placeholder 0, grant immediately for testing
-		if RunService:IsStudio() or passEntry.PassId <= 0 then
+		-- Sandbox grants are Studio-only. A missing live asset ID must never grant a paid perk.
+		if RunService:IsStudio() then
 			applyGamePassBenefits(player, key, false)
-		else
-			pcall(function()
+		elseif passEntry.PassId > 0 then
+			local ok = pcall(function()
 				MarketplaceService:PromptGamePassPurchase(player, passEntry.PassId)
 			end)
+			if not ok then
+				MonetizationNotificationRemote:FireClient(player, {
+					Kind = "GamePass", Key = key, Title = passEntry.Title,
+					Status = "Unavailable", Message = "Roblox purchase prompt could not be opened.",
+				})
+			end
+		else
+			MonetizationNotificationRemote:FireClient(player, {
+				Kind = "GamePass", Key = key, Title = passEntry.Title,
+				Status = "Unavailable", Message = "This item is not available for live purchase yet.",
+			})
 		end
 	elseif category == "DevProduct" then
 		local prodEntry = DEVPRODUCT_BY_KEY[key]
@@ -476,13 +487,24 @@ local function handlePurchaseRequest(player: Player, kind: any, itemKey: any)
 			return
 		end
 
-		-- Studio Sandbox Mode: If running in Roblox Studio or ProductId is placeholder 0, grant immediately for testing
-		if RunService:IsStudio() or prodEntry.ProductId <= 0 then
+		-- Sandbox grants are Studio-only. Placeholder IDs are unavailable in live servers.
+		if RunService:IsStudio() then
 			executeDevProductGrant(player, key)
-		else
-			pcall(function()
+		elseif prodEntry.ProductId > 0 then
+			local ok = pcall(function()
 				MarketplaceService:PromptProductPurchase(player, prodEntry.ProductId)
 			end)
+			if not ok then
+				MonetizationNotificationRemote:FireClient(player, {
+					Kind = "DevProduct", Key = key, Title = prodEntry.Title,
+					Status = "Unavailable", Message = "Roblox purchase prompt could not be opened.",
+				})
+			end
+		else
+			MonetizationNotificationRemote:FireClient(player, {
+				Kind = "DevProduct", Key = key, Title = prodEntry.Title,
+				Status = "Unavailable", Message = "This item is not available for live purchase yet.",
+			})
 		end
 	end
 end
@@ -517,7 +539,8 @@ MarketplaceService.ProcessReceipt = function(receiptInfo: { [string]: any }): En
 		end
 	end
 
-	return Enum.ProductPurchaseDecision.PurchaseGranted
+	warn(string.format("Unrecognized developer product receipt: ProductId=%s PlayerId=%s; leaving receipt pending.", tostring(productId), tostring(userId)))
+	return Enum.ProductPurchaseDecision.NotProcessedYet
 end
 
 -- Client query for Store / VIP [M] modal
@@ -551,7 +574,7 @@ GetMonetizationCatalogRemote.OnServerInvoke = function(player: Player)
 	end
 
 	return {
-		IsStudioSandbox = RunService:IsStudio() or GAMEPASS_CATALOG[1].PassId == 0,
+		IsStudioSandbox = RunService:IsStudio(),
 		GamePasses = passesOut,
 		DevProducts = productsOut,
 	}
