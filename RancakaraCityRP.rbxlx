@@ -96603,7 +96603,47 @@ end
 
 local repairCooldowns: { [number]: number } = {}
 
+-- Remote repair requests are accepted only when both the player and their own
+-- vehicle are physically inside a generated mechanic repair pad.
+local function isPlayerAtMechanicBay(player: Player, vehicleModel: Model): boolean
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root or not vehicleModel or not vehicleModel.Parent then
+		return false
+	end
+
+	local playerPosition = root.Position
+	local vehiclePosition = vehicleModel:GetPivot().Position
+	for _, pad in ipairs(CollectionService:GetTagged("MechanicPad")) do
+		if pad:IsA("BasePart") and pad:IsDescendantOf(Workspace) then
+			local localPlayer = pad.CFrame:PointToObjectSpace(playerPosition)
+			local localVehicle = pad.CFrame:PointToObjectSpace(vehiclePosition)
+			local function inside(point: Vector3): boolean
+				return math.abs(point.X) <= pad.Size.X * 0.5 + 2
+					and math.abs(point.Z) <= pad.Size.Z * 0.5 + 2
+					and math.abs(point.Y) <= 12
+			end
+			if inside(localPlayer) and inside(localVehicle) then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 local function repairPlayerVehicle(player: Player, stationName: string?, respawnCFrame: CFrame?): (boolean, string)
+	local vehicleModel = findPlayerVehicleModel(player)
+	if not vehicleModel then
+		local message = "Bring your personal vehicle to a mechanic repair bay first."
+		GarageNotificationRemote:FireClient(player, "RepairVehicle", false, message, buildGarageSnapshot(player))
+		return false, message
+	end
+	if not isPlayerAtMechanicBay(player, vehicleModel) then
+		local message = "Drive your vehicle onto a mechanic repair pad to repair it."
+		GarageNotificationRemote:FireClient(player, "RepairVehicle", false, message, buildGarageSnapshot(player))
+		return false, message
+	end
+
 	local now = os.clock()
 	if repairCooldowns[player.UserId] and now - repairCooldowns[player.UserId] < 1.5 then
 		return false, "Repair cooling down."
@@ -101729,12 +101769,8 @@ SummonVehicleRemote.OnServerEvent:Connect(function(player: Player, vehicleType: 
 	end
 end)
 
-RepairVehicleRemote.OnServerEvent:Connect(function(player: Player)
-	local vehicle = playerVehicles[player.UserId]
-	if vehicle and vehicle.Parent then
-		repairVehicle(vehicle, true)
-	end
-end)
+-- RepairVehicleRemote is handled by GarageAndShopService, which validates
+-- that the player and their owned vehicle are physically at a mechanic pad.
 
 EnterNearestVehicleRemote.OnServerEvent:Connect(function(player: Player, targetModel: any)
 	local char = player.Character
