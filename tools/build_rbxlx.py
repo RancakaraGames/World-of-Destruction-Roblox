@@ -1441,6 +1441,74 @@ def make_jobs_gui_xml(ref: RefGen) -> str:
     ], indent=2)
 
 
+
+def make_garage_gui_xml(ref: RefGen) -> str:
+    """Permanent garage interface; runtime code only binds controls and updates values."""
+    def color(n: str, rgb: Tuple[int,int,int]) -> str:
+        r,g,b=rgb
+        return f'<Color3 name="{n}"><R>{r/255:.5f}</R><G>{g/255:.5f}</G><B>{b/255:.5f}</B></Color3>'
+    def ud(n: str, xs: float, xo: int, ys: float, yo: int) -> str:
+        return f'<UDim2 name="{n}"><XS>{xs}</XS><XO>{xo}</XO><YS>{ys}</YS><YO>{yo}</YO></UDim2>'
+    def it(cls: str,n: str,props: List[str],kids: List[str]=[],indent: int=3) -> str:
+        p="\t"*indent
+        inside="\n"+"\n".join(kids)+"\n"+p if kids else ""
+        return f'{p}<Item class="{cls}" referent="{ref.next()}">\n{p}\t<Properties><string name="Name">{xml_escape(n)}</string>{"".join(props)}</Properties>{inside}\n{p}</Item>'
+    def frame(n: str,sz: str,pos: str,rgb: Tuple[int,int,int],kids: List[str]=[],visible: bool=True,indent: int=4) -> str:
+        return it("Frame",n,[sz,pos,color("BackgroundColor3",rgb),'<int name="BorderSizePixel">0</int>',f'<bool name="Visible">{str(visible).lower()}</bool>'],kids,indent)
+    def label(n: str,txt: str,sz: str,pos: str,ts: int=12,rgb: Tuple[int,int,int]=(240,245,255),align: int=0) -> str:
+        return it("TextLabel",n,[sz,pos,'<bool name="BackgroundTransparency">1</bool>',f'<string name="Text">{xml_escape(txt)}</string>',f'<int name="TextSize">{ts}</int>',color("TextColor3",rgb),f'<token name="TextXAlignment">{align}</token>','<token name="TextYAlignment">1</token>','<bool name="TextWrapped">true</bool>','<token name="Font">18</token>'],indent=6)
+    def button(n: str,txt: str,sz: str,pos: str,rgb: Tuple[int,int,int],ts: int=12) -> str:
+        return it("TextButton",n,[sz,pos,color("BackgroundColor3",rgb),'<int name="BorderSizePixel">0</int>',f'<string name="Text">{xml_escape(txt)}</string>',f'<int name="TextSize">{ts}</int>',color("TextColor3",(255,255,255)),'<bool name="AutoButtonColor">true</bool>','<token name="Font">18</token>'],indent=6)
+    head=frame("Header",ud("Size",1,-24,0,50),ud("Position",0,12,0,10),(22,28,42),[
+        label("TitleLabel","CITY GARAGE",ud("Size",0,340,0,50),ud("Position",0,16,0,0),21),
+        label("StatusBanner","CHOOSE A VEHICLE FOR YOUR CITY LIFE",ud("Size",0,360,0,50),ud("Position",1,-415,0,0),13,(255,215,65),2),
+        button("CloseBtn","X",ud("Size",0,38,0,38),ud("Position",1,-45,0,6),(215,60,65),18)])
+    tabs=frame("TabBar",ud("Size",1,-24,0,38),ud("Position",0,12,0,66),(20,24,36),[
+        button("VehiclesTabBtn","VEHICLES",ud("Size",0,244,0,36),ud("Position",0,0,0,0),(45,130,235),14),
+        button("UpgradesTabBtn","PERFORMANCE UPGRADES",ud("Size",0,244,0,36),ud("Position",0,254,0,0),(32,38,54),14)])
+    vdata=[("Compact","SPARK COMPACT","FREE","CITY COMPACT • EVERYDAY DRIVE",(65,205,255)),
+    ("Sedan","CRUISER V8 SEDAN","$1,500","CITY SEDAN • DAILY DRIVER",(75,235,130)),
+    ("Muscle","HELLFIRE MUSCLE","$4,500","SPORT MUSCLE • PERFORMANCE",(110,245,150)),
+    ("SUV","TITAN 4X4 SUV","$9,000","UTILITY SUV • HEAVY DUTY",(255,200,50)),
+    ("Pickup","RANCH UTILITY PICKUP","$15,000","UTILITY PICKUP • WORK READY",(255,175,45)),
+    ("Sports","APEX HYPER GT","$28,000","SPORTS CLASS • HIGH PERFORMANCE",(255,150,40)),
+    ("MonsterTruck","TITAN XL 6X6","$50,000","HEAVY 4X4 • OFF ROAD",(255,105,45)),
+    ("Bulldozer","GOLIATH WORK VEHICLE","$95,000","SPECIAL VEHICLE • HEAVY DUTY",(255,65,85))]
+    vrows=[]
+    for vid,vname,price,tier,tint in vdata:
+        vrows.append(it("TextButton",vid+"Row",[ud("Size",1,-6,0,46),color("BackgroundColor3",(26,32,48)),'<int name="BorderSizePixel">0</int>','<string name="Text"></string>','<bool name="AutoButtonColor">false</bool>'],[
+            label("CarName",vname,ud("Size",0,180,0,20),ud("Position",0,10,0,4),13),
+            label("PriceStatus",price,ud("Size",0,96,0,20),ud("Position",1,-106,0,4),13,(255,215,65),2),
+            label("VehicleClassBadge",tier,ud("Size",1,-20,0,18),ud("Position",0,10,0,24),11,tint)],indent=6))
+    vlist=it("ScrollingFrame","VehicleList",[ud("Size",1,0,1,0),color("BackgroundColor3",(20,25,38)),'<int name="BorderSizePixel">0</int>','<int name="ScrollBarThickness">6</int>',ud("CanvasSize",0,0,0,460)],vrows,indent=5)
+    vpage=frame("VehiclesPage",ud("Size",0,500,0,396),ud("Position",0,12,0,110),(14,18,28),[vlist])
+    tracks=[("Plow","SUSPENSION","3D SUSPENSION","+HANDLING",(255,75,85)),("Engine","ENGINE","3D TURBO","+TOP SPEED",(255,130,50)),("Armor","DURABILITY","3D REINFORCEMENT","+VEHICLE DURABILITY",(75,225,125)),("Nitro","BOOST","3D BOOST","+ACCELERATION",(55,185,255)),("Magnet","UTILITY","3D UTILITY MODULE","+UTILITY",(255,215,65))]
+    cards=[]
+    for i,(tid,short,icon,benefit,tint) in enumerate(tracks):
+        pips=[frame("Pip"+str(k),ud("Size",0,22,0,8),ud("Position",0,92+(k-1)*26,0,42),(35,40,56),indent=7) for k in range(1,6)]
+        cards.append(it("TextButton",tid+"Track",[ud("Size",1,0,0,72),ud("Position",0,0,0,i*79),color("BackgroundColor3",(22,26,38)),'<int name="BorderSizePixel">0</int>','<string name="Text"></string>'],[
+            frame("Part3DIcon",ud("Size",0,72,0,52),ud("Position",0,10,0,10),(14,18,30),[label("IconLabel",icon,ud("Size",1,0,1,0),ud("Position",0,0,0,0),11,tint,1)],indent=7),
+            label("TrackLevelLabel",short,ud("Size",0,140,0,24),ud("Position",0,92,0,12),14),
+            *pips,label("BenefitBadge",benefit,ud("Size",0,118,0,28),ud("Position",0,226,0,22),11,tint),
+            button("Upgrade"+tid+"Btn","UPGRADE",ud("Size",0,136,0,46),ud("Position",1,-146,0,13),(45,175,95),13)],indent=6))
+    upage=frame("UpgradesPage",ud("Size",0,500,0,396),ud("Position",0,12,0,110),(14,18,28),cards,False)
+    viewport=it("ViewportFrame","Vehicle3DViewport",[ud("Size",1,-16,0,194),ud("Position",0,8,0,8),color("BackgroundColor3",(16,22,36))],[
+        it("Camera","PreviewCamera",['<float name="FieldOfView">42</float>'],indent=7),
+        it("WorldModel","PreviewWorld",[],indent=7)],indent=6)
+    showkids=[viewport,label("PreviewCarTitle","SPARK COMPACT",ud("Size",1,-20,0,22),ud("Position",0,10,0,206),17),
+        frame("VehicleClassBadge",ud("Size",1,-20,0,24),ud("Position",0,10,0,230),(30,42,68),[label("TierText","CITY COMPACT • EVERYDAY DRIVE",ud("Size",1,-12,1,0),ud("Position",0,6,0,0),11,(255,220,65),1)],indent=6),
+        label("PreviewPartsBadge","3D PARTS: STOCK",ud("Size",1,-20,0,16),ud("Position",0,10,0,256),10,(115,225,255))]
+    for key,txt,col,y in [("Speed","TOP SPEED",(65,190,255),274),("Handling","HANDLING",(120,245,140),290),("Armor","ARMOR",(255,195,60),306),("Utility","UTILITY",(255,185,85),322)]:
+        showkids.extend([label(key+"Label",txt,ud("Size",0,92,0,14),ud("Position",0,10,0,y),10,(205,218,238)),
+            frame(key+"Bar",ud("Size",1,-114,0,8),ud("Position",0,104,0,y+3),(18,22,34),[frame("Fill",ud("Size",0.5,0,1,0),ud("Position",0,0,0,0),col,indent=7)],indent=6)])
+    showkids.append(button("ActionBtn","EQUIP & SPAWN",ud("Size",1,-20,0,42),ud("Position",0,10,1,-48),(45,180,95),15))
+    showroom=frame("Showroom3DCard",ud("Size",0,344,0,396),ud("Position",0,524,0,110),(10,14,24),showkids)
+    modal=frame("SpeedShopModal",ud("Size",0,880,0,520),ud("Position",0.5,0,0.5,0),(14,18,28),[
+        it("UIScale","ResponsiveScale",['<float name="Scale">1</float>'],indent=5),head,tabs,vpage,upage,showroom],False)
+    modal=modal.replace('<bool name="Visible">false</bool>','<bool name="Visible">false</bool><Vector2 name="AnchorPoint"><X>0.5</X><Y>0.5</Y></Vector2>',1)
+    return it("ScreenGui","WorldOfDestructionShopGui",['<bool name="IgnoreGuiInset">true</bool>','<bool name="ResetOnSpawn">false</bool>','<int name="DisplayOrder">26</int>','<token name="ZIndexBehavior">1</token>'],[modal],indent=2)
+
+
 def build_place_xml() -> Tuple[str, List[Tuple[str, str, Path]]]:
     ref = RefGen()
     manifest: List[Tuple[str, str, Path]] = []
@@ -1484,7 +1552,7 @@ def build_place_xml() -> Tuple[str, List[Tuple[str, str, Path]]]:
     )
 
     # 3. StarterGui -> Permanent GUI instances + LocalScripts
-    gui_items: List[str] = [make_hud_gui_xml(ref), make_jobs_gui_xml(ref)]
+    gui_items: List[str] = [make_hud_gui_xml(ref), make_jobs_gui_xml(ref), make_garage_gui_xml(ref)]
     for cls, name, path in discover_scripts(SRC_DIR / "StarterGui", "LocalScript"):
         code = path.read_text(encoding="utf-8")
         gui_items.append(make_script_item(ref, cls, name, code, indent=2))
