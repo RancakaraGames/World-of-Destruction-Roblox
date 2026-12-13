@@ -391,11 +391,18 @@ def audit_cash_sanitization() -> List[str]:
     economy = (SRC_DIR / "ServerScriptService" / "ChaosAndEconomyService.script.luau").read_text(encoding="utf-8")
     if "local MAX_CASH = 2000000000" not in data:
         errors.append("PlayerDataService must enforce the shared 2-billion cash ceiling")
-    for required in ("profile.Cash = sanitizeCash(raw.Cash)", "profile.Cash = sanitizeCash(cashAttr)", "profile.Cash = sanitizeCash(v)"):
+    for required in ("profile.Cash = sanitizeCash(raw.Cash)", "profile.Cash = sanitizeCash(cashAttr)", "profile.Cash = sanitizeCash(v)", "SpendCashFunction.OnInvoke = function", 'player:GetAttribute("DataLoaded") ~= true', "dirtyFlags[player.UserId] = true", "loadFailedUsers[player.UserId] = true"):
         if required not in data:
-            errors.append(f"PlayerDataService cash path is missing sanitization: {required}")
+            errors.append(f"PlayerDataService cash/persistence path is missing protection: {required}")
+    if "usingInMemoryFallback = true" in data[data.find("local function loadPlayerProfile"):]:
+        errors.append("A single player DataStore failure must not disable persistence for every player")
+    if "(profile :: any)[keyOrTable] = value" in data:
+        errors.append("External profile updates must not assign arbitrary profile fields")
     if "amount = math.clamp(math.floor(amount), 0, 100000)" not in economy or "math.min(2000000000, current + amount)" not in economy:
         errors.append("Roleplay cash payout must retain per-award and total-balance caps")
+    garage = (SRC_DIR / "ServerScriptService" / "GarageAndShopService.script.luau").read_text(encoding="utf-8")
+    if "Fallback direct attribute & leaderstats deduction" in garage:
+        errors.append("Garage purchases must not bypass the central wallet debit")
     return errors
 
 

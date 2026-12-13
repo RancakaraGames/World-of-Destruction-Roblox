@@ -560,25 +560,11 @@ local function trySpendCash(player: Player, amount: number, reason: string): boo
 	local ok, spent = pcall(function()
 		return SpendCashFunction:Invoke(player, cost, reason)
 	end)
-	if ok and spent == true then
-		return true
-	end
-
-	-- Fallback direct attribute & leaderstats deduction
-	local freshCash = math.max(0, math.floor(tonumber(player:GetAttribute("Cash")) or 0))
-	if freshCash < cost then
+	if not ok then
+		warn("[GarageAndShopService] Central wallet debit failed: " .. tostring(spent))
 		return false
 	end
-	local remaining = freshCash - cost
-	player:SetAttribute("Cash", remaining)
-	local ls = player:FindFirstChild("leaderstats")
-	if ls then
-		local cashVal = ls:FindFirstChild("Cash") :: IntValue?
-		if cashVal then
-			cashVal.Value = remaining
-		end
-	end
-	return true
+	return spent == true
 end
 
 --------------------------------------------------------------------------------

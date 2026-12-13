@@ -196,6 +196,7 @@ local PlayerDataUpdatedEvent = ensureBindableEvent(ServerStorage, "PlayerDataUpd
 local UpdatePlayerDataEvent = ensureBindableEvent(ServerStorage, "UpdatePlayerDataEvent")
 local GetPlayerDataFunction = ensureBindableFunction(ServerStorage, "GetPlayerDataFunction")
 local SavePlayerDataEvent = ensureBindableEvent(ServerStorage, "SavePlayerDataEvent")
+local SpendCashFunction = ensureBindableFunction(ServerStorage, "SpendCashFunction")
 
 -- Mirror aliases in ServerStorage.Events
 ensureBindableEvent(serverEventsFolder, "PlayerDataLoadedEvent")
@@ -211,6 +212,7 @@ local GetProfileRemote = ensureRemoteFunction(remotesFolder, "GetPlayerProfile")
 --------------------------------------------------------------------------------
 local playerStore: GlobalDataStore? = nil
 local usingInMemoryFallback = false
+local loadFailedUsers: { [number]: boolean } = {}
 local inMemoryStore: { [string]: PlayerProfile } = {}
 local activeProfiles: { [number]: PlayerProfile } = {}
 local dirtyFlags: { [number]: boolean } = {}
@@ -601,7 +603,7 @@ local function loadPlayerProfile(player: Player): PlayerProfile
 				player.UserId,
 				tostring(savedData)
 			))
-			usingInMemoryFallback = true
+			loadFailedUsers[player.UserId] = true
 		end
 	end
 
@@ -630,7 +632,7 @@ local function savePlayerProfile(player: Player, isLeaving: boolean?): boolean
 	inMemoryStore[key] = snapshot
 	dirtyFlags[userId] = false
 
-	if not usingInMemoryFallback and playerStore then
+	if not usingInMemoryFallback and not loadFailedUsers[userId] and playerStore then
 		local ok, err = pcall(function()
 			playerStore:UpdateAsync(key, function(oldValue: any)
 				local reconciledOld = if oldValue then reconcileProfile(oldValue) else nil
@@ -648,7 +650,9 @@ local function savePlayerProfile(player: Player, isLeaving: boolean?): boolean
 				userId,
 				tostring(err)
 			))
-			usingInMemoryFallback = true
+			if activeProfiles[userId] then
+				dirtyFlags[userId] = true
+			end
 		end
 	end
 
@@ -752,6 +756,31 @@ GetProfileRemote.OnServerInvoke = function(player: Player): PlayerProfile?
 	return nil
 end
 
+-- Central, server-authoritative wallet debit used by garage and shop purchases.
+SpendCashFunction.OnInvoke = function(playerValue: any, amountValue: any, reasonValue: any): boolean
+	if typeof(playerValue) ~= "Instance" or not playerValue:IsA("Player") then return false end
+	local player = playerValue :: Player
+	if player.Parent ~= Players or player:GetAttribute("DataLoaded") ~= true then return false end
+	local profile = activeProfiles[player.UserId]
+	if not profile then return false end
+	local amount = tonumber(amountValue)
+	if not amount or amount ~= amount or amount == math.huge or amount == -math.huge then return false end
+	local cost = math.floor(amount)
+	if cost <= 0 or cost > 100000 then return false end
+	local current = sanitizeCash(player:GetAttribute("Cash"))
+	if current < cost then return false end
+	local remaining = current - cost
+	profile.Cash = remaining
+	player:SetAttribute("Cash", remaining)
+	local leaderstats = player:FindFirstChild("leaderstats")
+	local cashValue = leaderstats and leaderstats:FindFirstChild("Cash")
+	if cashValue and cashValue:IsA("IntValue") then cashValue.Value = remaining end
+	dirtyFlags[player.UserId] = true
+	local reason = if typeof(reasonValue) == "string" then string.sub(reasonValue, 1, 48) else "Purchase"
+	WalletUpdatedRemote:FireClient(player, remaining, -cost, reason)
+	return true
+end
+
 local function handleExternalProfileUpdate(player: Player, keyOrTable: any, value: any)
 	if typeof(player) ~= "Instance" or not player:IsA("Player") then
 		return
@@ -805,8 +834,6 @@ local function handleExternalProfileUpdate(player: Player, keyOrTable: any, valu
 			if (profile.Upgrades :: any)[track] ~= nil then
 				(profile.Upgrades :: any)[track] = level
 			end
-		elseif (profile :: any)[keyOrTable] ~= nil then
-			(profile :: any)[keyOrTable] = value
 		end
 	end
 
