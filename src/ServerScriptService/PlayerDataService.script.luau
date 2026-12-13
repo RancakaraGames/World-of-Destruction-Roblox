@@ -215,6 +215,7 @@ local usingInMemoryFallback = false
 local loadFailedUsers: { [number]: boolean } = {}
 local inMemoryStore: { [string]: PlayerProfile } = {}
 local activeProfiles: { [number]: PlayerProfile } = {}
+local initializingPlayers: { [number]: boolean } = {}
 local dirtyFlags: { [number]: boolean } = {}
 local attributeConnections: { [number]: { RBXScriptConnection } } = {}
 
@@ -858,13 +859,24 @@ end)
 -- Player Lifecycle Management
 --------------------------------------------------------------------------------
 local function onPlayerAdded(player: Player)
+	local userId = player.UserId
+	if player.Parent ~= Players or activeProfiles[userId] or initializingPlayers[userId] then
+		return
+	end
+	-- PlayerAdded and the initial GetPlayers sweep can overlap during server startup.
+	initializingPlayers[userId] = true
 	ensureLeaderstats(player)
 	local profile = loadPlayerProfile(player)
-	activeProfiles[player.UserId] = profile
-	dirtyFlags[player.UserId] = false
+	if player.Parent ~= Players then
+		initializingPlayers[userId] = nil
+		return
+	end
+	activeProfiles[userId] = profile
+	dirtyFlags[userId] = false
 
 	applyProfileToPlayer(player, profile)
 	attachAttributeWatchers(player)
+	initializingPlayers[userId] = nil
 
 	local snapshot = deepCopyProfile(profile)
 	PlayerDataLoadedEvent:Fire(player, snapshot)
@@ -875,6 +887,7 @@ local function onPlayerAdded(player: Player)
 end
 
 local function onPlayerRemoving(player: Player)
+	initializingPlayers[player.UserId] = nil
 	local conns = attributeConnections[player.UserId]
 	if conns then
 		for _, conn in ipairs(conns) do

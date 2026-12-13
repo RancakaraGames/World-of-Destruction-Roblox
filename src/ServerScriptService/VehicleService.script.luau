@@ -97,7 +97,9 @@ local playerVehicles: { [number]: Model } = {}
 local hookedVehicles: { [Model]: { RBXScriptConnection } } = {}
 local lastMechanicHealAt: { [number]: number } = {}
 local lastSummonAt: { [number]: number } = {}
+local lastVehicleEnterAt: { [number]: number } = {}
 local lastDamageAt: { [Model]: number } = {}
+local VEHICLE_ENTER_COOLDOWN = 0.4
 
 local MECHANIC_HEAL_RADIUS = (GameConfig and GameConfig.City and GameConfig.City.MechanicHealRadius) or 28
 local MECHANIC_COOLDOWN = (GameConfig and GameConfig.City and GameConfig.City.RepairCooldown) or 4.5
@@ -846,6 +848,7 @@ end
 -- Remote & Bindable Listeners
 --------------------------------------------------------------------------------
 SpawnVehicleRemote.OnServerEvent:Connect(function(player: Player, vehicleType: any, autoSit: any)
+	if player.Parent ~= Players or player:GetAttribute("DataLoaded") ~= true then return end
 	local now = os.clock()
 	if lastSummonAt[player.UserId] and now - lastSummonAt[player.UserId] < 1.0 then
 		return
@@ -865,6 +868,7 @@ SpawnVehicleRemote.OnServerEvent:Connect(function(player: Player, vehicleType: a
 end)
 
 SummonVehicleRemote.OnServerEvent:Connect(function(player: Player, vehicleType: any, autoSit: any)
+	if player.Parent ~= Players or player:GetAttribute("DataLoaded") ~= true then return end
 	local now = os.clock()
 	if lastSummonAt[player.UserId] and now - lastSummonAt[player.UserId] < 1.0 then
 		return
@@ -895,6 +899,12 @@ end)
 -- that the player and their owned vehicle are physically at a mechanic pad.
 
 EnterNearestVehicleRemote.OnServerEvent:Connect(function(player: Player, targetModel: any)
+	if player.Parent ~= Players then return end
+	local now = os.clock()
+	local previous = lastVehicleEnterAt[player.UserId] or 0
+	if now - previous < VEHICLE_ENTER_COOLDOWN then return end
+	lastVehicleEnterAt[player.UserId] = now
+
 	local char = player.Character
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	local hrp = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -905,18 +915,21 @@ EnterNearestVehicleRemote.OnServerEvent:Connect(function(player: Player, targetM
 	local bestSeat: VehicleSeat? = nil
 	local bestDist = 24
 
-	if typeof(targetModel) == "Instance" and targetModel:IsA("Model") then
-		local s = targetModel:FindFirstChild("DriveSeat") :: VehicleSeat?
-		if s and (s.Position - hrp.Position).Magnitude <= 26 then
+	if typeof(targetModel) == "Instance"
+		and targetModel:IsA("Model")
+		and targetModel:IsDescendantOf(Workspace)
+		and CollectionService:HasTag(targetModel, "Vehicle") then
+		local s = targetModel:FindFirstChild("DriveSeat")
+		if s and s:IsA("VehicleSeat") and (s.Position - hrp.Position).Magnitude <= 26 then
 			bestSeat = s
 		end
 	end
 
 	if not bestSeat then
 		for _, veh in ipairs(CollectionService:GetTagged("Vehicle")) do
-			if veh:IsA("Model") then
-				local s = veh:FindFirstChild("DriveSeat") :: VehicleSeat?
-				if s then
+			if veh:IsA("Model") and veh:IsDescendantOf(Workspace) then
+				local s = veh:FindFirstChild("DriveSeat")
+				if s and s:IsA("VehicleSeat") then
 					local d = (s.Position - hrp.Position).Magnitude
 					if d < bestDist then
 						bestDist = d
@@ -1014,7 +1027,7 @@ DamageVehicleBindable.Event:Connect(function(vehicle: Model, amount: number, att
 end)
 
 SpawnPlayerVehicleBindable.Event:Connect(function(player: Player, vehicleType: string?, spawnCF: CFrame?, _autoSit: boolean?)
-	if typeof(player) == "Instance" and player:IsA("Player") then
+	if typeof(player) == "Instance" and player:IsA("Player") and player.Parent == Players and player:GetAttribute("DataLoaded") == true then
 		-- Keep the RP rule consistent for every service: spawning a vehicle never seats its owner.
 		SpawnPlayerVehicle(player, vehicleType, spawnCF, false)
 	end
@@ -1071,6 +1084,7 @@ local function onPlayerRemoving(player: Player)
 	playerVehicles[player.UserId] = nil
 	lastMechanicHealAt[player.UserId] = nil
 	lastSummonAt[player.UserId] = nil
+	lastVehicleEnterAt[player.UserId] = nil
 end
 
 for _, player in ipairs(Players:GetPlayers()) do

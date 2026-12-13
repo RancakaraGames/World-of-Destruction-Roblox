@@ -444,6 +444,38 @@ def audit_repair_remote_security() -> List[str]:
     return errors
 
 
+def audit_vehicle_remote_security() -> List[str]:
+    errors: List[str] = []
+    vehicle = (SRC_DIR / "ServerScriptService" / "VehicleService.script.luau").read_text(encoding="utf-8")
+    for required in (
+        "local lastVehicleEnterAt: { [number]: number } = {}",
+        "local VEHICLE_ENTER_COOLDOWN = 0.4",
+        "if player.Parent ~= Players or player:GetAttribute(\"DataLoaded\") ~= true then return end",
+        'CollectionService:HasTag(targetModel, "Vehicle")',
+        "targetModel:IsDescendantOf(Workspace)",
+        "veh:IsDescendantOf(Workspace)",
+        "lastVehicleEnterAt[player.UserId] = nil",
+    ):
+        if required not in vehicle:
+            errors.append(f"Vehicle interaction is missing server-side protection: {required}")
+    return errors
+
+
+def audit_profile_initialization() -> List[str]:
+    errors: List[str] = []
+    data = (SRC_DIR / "ServerScriptService" / "PlayerDataService.script.luau").read_text(encoding="utf-8")
+    for required in (
+        "local initializingPlayers: { [number]: boolean } = {}",
+        "if player.Parent ~= Players or activeProfiles[userId] or initializingPlayers[userId] then",
+        "initializingPlayers[userId] = true",
+        "initializingPlayers[userId] = nil",
+        "if player.Parent ~= Players then",
+    ):
+        if required not in data:
+            errors.append(f"Player profile initialization is missing duplicate-load protection: {required}")
+    return errors
+
+
 def audit_permanent_gui_bindings() -> Tuple[int, List[str]]:
     """Prevent regressions to runtime-created UI; all primary interfaces must be prebuilt."""
     builder_path = ROOT_DIR / "tools/build_rbxlx.py"
@@ -535,6 +567,8 @@ def main() -> int:
     purchase_errors = audit_garage_purchase_security()
     cash_errors = audit_cash_sanitization()
     job_errors = audit_roleplay_job_security()
+    vehicle_errors = audit_vehicle_remote_security()
+    profile_init_errors = audit_profile_initialization()
 
     print("-" * 72)
     print(f"  Total Luau Scripts Verified : {len(all_luau_files)}")
@@ -578,6 +612,20 @@ def main() -> int:
         return 1
     else:
         print("  [PASS] Vehicle repair remotes require mechanic-pad proximity validation.")
+
+    if vehicle_errors:
+        for error in vehicle_errors:
+            print(f"  [FAIL] {error}")
+        return 1
+    else:
+        print("  [PASS] Vehicle entry is throttled and accepts only tagged Workspace vehicles.")
+
+    if profile_init_errors:
+        for error in profile_init_errors:
+            print(f"  [FAIL] {error}")
+        return 1
+    else:
+        print("  [PASS] Player profiles cannot initialize twice during server startup.")
 
     if invalid_enums:
         for inv in invalid_enums:
