@@ -97750,6 +97750,15 @@ local DATASTORE_NAME = "WorldOfDestruction_PlayerData_v1"
 local SCHEMA_VERSION = 1
 local AUTOSAVE_INTERVAL = 90 -- seconds
 local STARTING_CASH = 500
+local MAX_CASH = 2000000000
+
+local function sanitizeCash(value: any): number
+	local amount = tonumber(value)
+	if not amount or amount ~= amount or amount == math.huge or amount == -math.huge then
+		return STARTING_CASH
+	end
+	return math.clamp(math.floor(amount), 0, MAX_CASH)
+end
 
 export type UpgradeTracks = {
 	Engine: number,
@@ -97963,7 +97972,7 @@ local function reconcileProfile(raw: any): PlayerProfile
 	end
 
 	profile.SchemaVersion = SCHEMA_VERSION
-	profile.Cash = math.max(0, math.floor(tonumber(raw.Cash) or STARTING_CASH))
+	profile.Cash = sanitizeCash(raw.Cash)
 	profile.ChaosScore = math.max(0, math.floor(tonumber(raw.ChaosScore) or 0))
 	profile.HighScore = math.max(profile.ChaosScore, math.floor(tonumber(raw.HighScore) or 0))
 	profile.MaxCombo = math.max(0, math.floor(tonumber(raw.MaxCombo) or 0))
@@ -98197,7 +98206,7 @@ end
 local function captureAttributesIntoProfile(player: Player, profile: PlayerProfile)
 	local cashAttr = player:GetAttribute("Cash")
 	if type(cashAttr) == "number" then
-		profile.Cash = math.max(0, math.floor(cashAttr))
+		profile.Cash = sanitizeCash(cashAttr)
 	end
 
 	local chaosAttr = player:GetAttribute("ChaosScore")
@@ -98479,7 +98488,7 @@ local function handleExternalProfileUpdate(player: Player, keyOrTable: any, valu
 	if type(keyOrTable) == "table" then
 		for k, v in pairs(keyOrTable) do
 			if k == "Cash" and type(v) == "number" then
-				profile.Cash = math.max(0, math.floor(v))
+				profile.Cash = sanitizeCash(v)
 			elseif k == "ChaosScore" and type(v) == "number" then
 				profile.ChaosScore = math.max(0, math.floor(v))
 				profile.HighScore = math.max(profile.HighScore, profile.ChaosScore)
