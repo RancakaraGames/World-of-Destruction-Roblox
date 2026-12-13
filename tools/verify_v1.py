@@ -398,8 +398,15 @@ def audit_cash_sanitization() -> List[str]:
         errors.append("A single player DataStore failure must not disable persistence for every player")
     if "(profile :: any)[keyOrTable] = value" in data:
         errors.append("External profile updates must not assign arbitrary profile fields")
-    if "amount = math.clamp(math.floor(amount), 0, 100000)" not in economy or "math.min(2000000000, current + amount)" not in economy:
-        errors.append("Roleplay cash payout must retain per-award and total-balance caps")
+    for required in (
+        'player:GetAttribute("DataLoaded") ~= true',
+        'tonumber(player:GetAttribute("CashMagnetMultiplier")) or 1',
+        'multiplier = math.clamp(multiplier, 1, 2)',
+        'amount = math.clamp(math.floor(amount * multiplier), 0, 100000)',
+        'math.min(2000000000, current + amount)',
+    ):
+        if required not in economy:
+            errors.append(f"Roleplay cash payout is missing profile or multiplier protection: {required}")
     garage = (SRC_DIR / "ServerScriptService" / "GarageAndShopService.script.luau").read_text(encoding="utf-8")
     if "Fallback direct attribute & leaderstats deduction" in garage:
         errors.append("Garage purchases must not bypass the central wallet debit")
