@@ -377,6 +377,7 @@ def audit_permanent_gui_bindings() -> Tuple[int, List[str]]:
         "make_garage_gui_xml": "WorldOfDestructionShopGui",
         "make_touch_controls_gui_xml": "WorldOfDestructionTouchGui",
         "make_wardrobe_gui_xml": "WorldOfDestructionWardrobeGui",
+        "make_camera_fx_gui_xml": "WorldOfDestructionFXGui",
     }
     errors: List[str] = []
     for helper, gui_name in required_builders.items():

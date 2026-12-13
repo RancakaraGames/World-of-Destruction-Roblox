@@ -1583,6 +1583,32 @@ def make_wardrobe_gui_xml(ref: RefGen) -> str:
     return it("ScreenGui","WorldOfDestructionWardrobeGui",['<bool name="ResetOnSpawn">false</bool>','<bool name="IgnoreGuiInset">true</bool>','<int name="DisplayOrder">28</int>'],[back],indent=2)
 
 
+
+
+def make_camera_fx_gui_xml(ref: RefGen) -> str:
+    """Permanent lightweight impact overlay used by the camera controller."""
+    def color(name: str, rgb: Tuple[int, int, int]) -> str:
+        r, g, b = rgb
+        return f'<Color3 name="{name}"><R>{r/255:.5f}</R><G>{g/255:.5f}</G><B>{b/255:.5f}</B></Color3>'
+    size = '<UDim2 name="Size"><XS>1</XS><XO>0</XO><YS>1</YS><YO>0</YO></UDim2>'
+    position = '<UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>0</YS><YO>0</YO></UDim2>'
+    flash = (
+        f'\\t\\t<Item class="Frame" referent="{ref.next()}">\\n'
+        f'\\t\\t\\t<Properties><string name="Name">ImpactFlash</string>{size}{position}'
+        f'{color("BackgroundColor3", (255, 200, 120))}'
+        '<float name="BackgroundTransparency">1</float>'
+        '<int name="BorderSizePixel">0</int></Properties>\\n'
+        '\\t\\t</Item>'
+    )
+    return (
+        f'\\t<Item class="ScreenGui" referent="{ref.next()}">\\n'
+        '<Properties><string name="Name">WorldOfDestructionFXGui</string>'
+        '<bool name="IgnoreGuiInset">true</bool><bool name="ResetOnSpawn">false</bool>'
+        '<int name="DisplayOrder">-5</int></Properties>\\n'
+        f'{flash}\\n\\t</Item>'
+    )
+
+
 def build_place_xml() -> Tuple[str, List[Tuple[str, str, Path]]]:
     ref = RefGen()
     manifest: List[Tuple[str, str, Path]] = []
@@ -1626,7 +1652,7 @@ def build_place_xml() -> Tuple[str, List[Tuple[str, str, Path]]]:
     )
 
     # 3. StarterGui -> Permanent GUI instances + LocalScripts
-    gui_items: List[str] = [make_hud_gui_xml(ref), make_jobs_gui_xml(ref), make_garage_gui_xml(ref), make_touch_controls_gui_xml(ref), make_wardrobe_gui_xml(ref)]
+    gui_items: List[str] = [make_hud_gui_xml(ref), make_jobs_gui_xml(ref), make_garage_gui_xml(ref), make_touch_controls_gui_xml(ref), make_wardrobe_gui_xml(ref), make_camera_fx_gui_xml(ref)]
     for cls, name, path in discover_scripts(SRC_DIR / "StarterGui", "LocalScript"):
         code = path.read_text(encoding="utf-8")
         gui_items.append(make_script_item(ref, cls, name, code, indent=2))
