@@ -95616,20 +95616,17 @@ purchaseAvatarItemRF.OnServerInvoke = function(player: Player, itemId: any)
 		if state.Unlocked[bundle.Id] then
 			return { Success = true, Message = "VIP Mega Bundle already owned!" }
 		end
-		if bundle.ProductId and bundle.ProductId > 0 and not RunService:IsStudio() then
-			pcall(function()
-				MarketplaceService:PromptProductPurchase(player, bundle.ProductId)
-			end)
-			return { Success = true, PromptedRobux = true, Message = "Complete Robux purchase in prompt!" }
+		if RunService:IsStudio() then
+			unlockMegaBundleForPlayer(player)
+			return {
+				Success = true,
+				Message = "VIP Mega Bundle unlocked in Studio sandbox.",
+				Loadout = state.Loadout,
+				Unlocked = state.Unlocked,
+			}
 		end
-		-- Studio Sandbox / Placeholder ID immediate unlock so players & testers can enjoy Robux items immediately
-		unlockMegaBundleForPlayer(player)
-		return {
-			Success = true,
-			Message = "VIP ALL-ACCESS MEGA BUNDLE UNLOCKED! (Robux Sandbox Grant)",
-			Loadout = state.Loadout,
-			Unlocked = state.Unlocked,
-		}
+		-- Live avatar Robux receipts are disabled until they are routed through the central receipt handler.
+		return { Success = false, Message = "Robux avatar purchases are temporarily unavailable. Please try again after the store is configured." }
 	end
 
 	local item = AvatarCatalog.Items[itemId]
@@ -95670,23 +95667,20 @@ purchaseAvatarItemRF.OnServerInvoke = function(player: Player, itemId: any)
 			Unlocked = state.Unlocked,
 		}
 	elseif item.Currency == "Robux" then
-		if item.ProductId and item.ProductId > 0 and not RunService:IsStudio() then
-			pcall(function()
-				MarketplaceService:PromptProductPurchase(player, item.ProductId)
-			end)
-			return { Success = true, PromptedRobux = true, Message = "Complete Robux purchase in prompt!" }
+		if RunService:IsStudio() then
+			state.Unlocked[itemId] = true
+			;(state.Loadout :: any)[item.Category] = itemId
+			state.HasCustomized = true
+			syncStateToPlayer(player)
+			return {
+				Success = true,
+				Message = string.format("Studio sandbox unlocked: %s.", item.Name),
+				Loadout = state.Loadout,
+				Unlocked = state.Unlocked,
+			}
 		end
-		-- Studio Sandbox / Placeholder ID instant Robux unlock
-		state.Unlocked[itemId] = true
-		;(state.Loadout :: any)[item.Category] = itemId
-		state.HasCustomized = true
-		syncStateToPlayer(player)
-		return {
-			Success = true,
-			Message = string.format("UNLOCKED ROBUX ITEM: %s (%d R$ Sandbox Grant)!", item.Name, item.Price),
-			Loadout = state.Loadout,
-			Unlocked = state.Unlocked,
-		}
+		-- Do not prompt live Robux purchases until this service is connected to ProcessReceipt.
+		return { Success = false, Message = "Robux avatar purchases are temporarily unavailable. Please try again after the store is configured." }
 	end
 
 	return { Success = false, Message = "Purchase failed." }
@@ -97457,13 +97451,24 @@ local function handlePurchaseRequest(player: Player, kind: any, itemKey: any)
 			return
 		end
 
-		-- Studio Sandbox Mode: If running in Roblox Studio or PassId is placeholder 0, grant immediately for testing
-		if RunService:IsStudio() or passEntry.PassId <= 0 then
+		-- Sandbox grants are Studio-only. A missing live asset ID must never grant a paid perk.
+		if RunService:IsStudio() then
 			applyGamePassBenefits(player, key, false)
-		else
-			pcall(function()
+		elseif passEntry.PassId > 0 then
+			local ok = pcall(function()
 				MarketplaceService:PromptGamePassPurchase(player, passEntry.PassId)
 			end)
+			if not ok then
+				MonetizationNotificationRemote:FireClient(player, {
+					Kind = "GamePass", Key = key, Title = passEntry.Title,
+					Status = "Unavailable", Message = "Roblox purchase prompt could not be opened.",
+				})
+			end
+		else
+			MonetizationNotificationRemote:FireClient(player, {
+				Kind = "GamePass", Key = key, Title = passEntry.Title,
+				Status = "Unavailable", Message = "This item is not available for live purchase yet.",
+			})
 		end
 	elseif category == "DevProduct" then
 		local prodEntry = DEVPRODUCT_BY_KEY[key]
@@ -97471,13 +97476,24 @@ local function handlePurchaseRequest(player: Player, kind: any, itemKey: any)
 			return
 		end
 
-		-- Studio Sandbox Mode: If running in Roblox Studio or ProductId is placeholder 0, grant immediately for testing
-		if RunService:IsStudio() or prodEntry.ProductId <= 0 then
+		-- Sandbox grants are Studio-only. Placeholder IDs are unavailable in live servers.
+		if RunService:IsStudio() then
 			executeDevProductGrant(player, key)
-		else
-			pcall(function()
+		elseif prodEntry.ProductId > 0 then
+			local ok = pcall(function()
 				MarketplaceService:PromptProductPurchase(player, prodEntry.ProductId)
 			end)
+			if not ok then
+				MonetizationNotificationRemote:FireClient(player, {
+					Kind = "DevProduct", Key = key, Title = prodEntry.Title,
+					Status = "Unavailable", Message = "Roblox purchase prompt could not be opened.",
+				})
+			end
+		else
+			MonetizationNotificationRemote:FireClient(player, {
+				Kind = "DevProduct", Key = key, Title = prodEntry.Title,
+				Status = "Unavailable", Message = "This item is not available for live purchase yet.",
+			})
 		end
 	end
 end
@@ -97512,7 +97528,8 @@ MarketplaceService.ProcessReceipt = function(receiptInfo: { [string]: any }): En
 		end
 	end
 
-	return Enum.ProductPurchaseDecision.PurchaseGranted
+	warn(string.format("Unrecognized developer product receipt: ProductId=%s PlayerId=%s; leaving receipt pending.", tostring(productId), tostring(userId)))
+	return Enum.ProductPurchaseDecision.NotProcessedYet
 end
 
 -- Client query for Store / VIP [M] modal
@@ -97546,7 +97563,7 @@ GetMonetizationCatalogRemote.OnServerInvoke = function(player: Player)
 	end
 
 	return {
-		IsStudioSandbox = RunService:IsStudio() or GAMEPASS_CATALOG[1].PassId == 0,
+		IsStudioSandbox = RunService:IsStudio(),
 		GamePasses = passesOut,
 		DevProducts = productsOut,
 	}
