@@ -367,6 +367,20 @@ def audit_enum_values(luau_files: List[Path]) -> Tuple[int, List[str]]:
 
 
 
+def audit_cash_sanitization() -> List[str]:
+    errors: List[str] = []
+    data = (SRC_DIR / "ServerScriptService" / "PlayerDataService.script.luau").read_text(encoding="utf-8")
+    economy = (SRC_DIR / "ServerScriptService" / "ChaosAndEconomyService.script.luau").read_text(encoding="utf-8")
+    if "local MAX_CASH = 2000000000" not in data:
+        errors.append("PlayerDataService must enforce the shared 2-billion cash ceiling")
+    for required in ("profile.Cash = sanitizeCash(raw.Cash)", "profile.Cash = sanitizeCash(cashAttr)", "profile.Cash = sanitizeCash(v)"):
+        if required not in data:
+            errors.append(f"PlayerDataService cash path is missing sanitization: {required}")
+    if "amount = math.clamp(math.floor(amount), 0, 100000)" not in economy or "math.min(2000000000, current + amount)" not in economy:
+        errors.append("Roleplay cash payout must retain per-award and total-balance caps")
+    return errors
+
+
 def audit_repair_remote_security() -> List[str]:
     errors: List[str] = []
     garage = (ROOT_DIR / "src/ServerScriptService/GarageAndShopService.script.luau").read_text(encoding="utf-8")
@@ -468,6 +482,7 @@ def main() -> int:
     total_enum_refs, invalid_enums = audit_enum_values(all_luau_files)
     permanent_gui_count, gui_errors = audit_permanent_gui_bindings()
     repair_errors = audit_repair_remote_security()
+    cash_errors = audit_cash_sanitization()
 
     print("-" * 72)
     print(f"  Total Luau Scripts Verified : {len(all_luau_files)}")
@@ -483,6 +498,13 @@ def main() -> int:
         return 1
     else:
         print("  [PASS] All primary interfaces are permanent StarterGui objects; no runtime GUI construction found.")
+
+    if cash_errors:
+        for error in cash_errors:
+            print(f"  [FAIL] {error}")
+        return 1
+    else:
+        print("  [PASS] Player cash is finite, non-negative, and capped consistently across persistence and payouts.")
 
     if repair_errors:
         for error in repair_errors:
