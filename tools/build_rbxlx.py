@@ -1535,6 +1535,54 @@ def make_touch_controls_gui_xml(ref: RefGen) -> str:
         item("UIScale","TouchHUDAutoScale",['<float name="Scale">1</float>'],indent=3),steering,pedals,interact],indent=2)
 
 
+
+def make_wardrobe_gui_xml(ref: RefGen) -> str:
+    """Permanent avatar creator and wardrobe interface."""
+    def c(n,rgb):
+        r,g,b=rgb
+        return f'<Color3 name="{n}"><R>{r/255:.4f}</R><G>{g/255:.4f}</G><B>{b/255:.4f}</B></Color3>'
+    def u(n,xs,xo,ys,yo): return f'<UDim2 name="{n}"><XS>{xs}</XS><XO>{xo}</XO><YS>{ys}</YS><YO>{yo}</YO></UDim2>'
+    def it(cls,n,props,kids=None,indent=3):
+        p="\\t"*indent; inner="\\n"+"\\n".join(kids or [])+"\\n"+p if kids else ""
+        return f'{p}<Item class="{cls}" referent="{ref.next()}">\\n{p}\\t<Properties><string name="Name">{xml_escape(n)}</string>{"".join(props)}</Properties>{inner}\\n{p}</Item>'
+    def label(n,t,sz,pos,ts,rgb):
+        return it("TextLabel",n,[sz,pos,'<float name="BackgroundTransparency">1</float>',f'<string name="Text">{xml_escape(t)}</string>',f'<int name="TextSize">{ts}</int>',c("TextColor3",rgb),'<token name="Font">18</token>','<bool name="TextWrapped">true</bool>'],indent=6)
+    def button(n,t,sz,pos,rgb,ts=12):
+        return it("TextButton",n,[sz,pos,c("BackgroundColor3",rgb),'<int name="BorderSizePixel">0</int>',f'<string name="Text">{xml_escape(t)}</string>',f'<int name="TextSize">{ts}</int>',c("TextColor3",(255,255,255)),'<bool name="AutoButtonColor">true</bool>','<token name="Font">18</token>'],indent=6)
+    def frame(n,sz,pos,rgb,kids,vis=True,indent=4):
+        return it("Frame",n,[sz,pos,c("BackgroundColor3",rgb),'<int name="BorderSizePixel">0</int>',f'<bool name="Visible">{str(vis).lower()}</bool>'],kids,indent)
+    vp=it("ViewportFrame","CharacterViewport",[u("Size",1,-16,0,305),u("Position",0,8,0,8),c("BackgroundColor3",(17,24,39))],[it("Camera","CharacterCamera",[],indent=7),it("WorldModel","CharacterWorld",[],indent=7)],indent=6)
+    preview=frame("PreviewCard",u("Size",0,290,0,465),u("Position",0,20,0,76),(9,14,26),[vp,
+      button("RotateLeftButton","<",u("Size",0,44,0,32),u("Position",0,14,0,272),(30,41,59),16),
+      button("RandomizeButton","RANDOMIZE",u("Size",0,156,0,32),u("Position",0,67,0,272),(79,70,229)),
+      button("RotateRightButton",">",u("Size",0,44,0,32),u("Position",0,232,0,272),(30,41,59),16),
+      label("PerksLabel","Perks: Base stats",u("Size",1,-20,0,42),u("Position",0,10,0,320),11,(74,222,128)),
+      button("StartupToggleButton","[ ] Show Creator on Startup",u("Size",1,-24,0,28),u("Position",0,12,0,366),(30,41,59),11),
+      button("SavePlayButton","SAVE & PLAY",u("Size",1,-24,0,52),u("Position",0,12,0,401),(34,197,94),15)])
+    specs=[("Presets","PRESETS"),("Outfit","OUTFITS"),("Headgear","HEADGEAR"),("BackAccessory","BACKPACKS"),("HeldGear","HELD GEAR"),("AuraTrail","AURAS"),("SkinTone","SKIN TONE")]
+    tabs=[button("Tab_"+k,t,u("Size",0,76,0,36),u("Position",0,i*82,0,2),(30,41,59),9) for i,(k,t) in enumerate(specs)]
+    tabbar=frame("CategoryTabs",u("Size",0,576,0,40),u("Position",0,324,0,76),(15,23,42),tabs)
+    cards=[it("UIGridLayout","GridLayout",['<UDim2 name="CellSize"><XS>0</XS><XO>176</XO><YS>0</YS><YO>178</YO></UDim2>','<UDim2 name="CellPadding"><XS>0</XS><XO>10</XO><YS>0</YS><YO>10</YO></UDim2>','<token name="SortOrder">2</token>'],indent=6)]
+    for i in range(1,10):
+        itemvp=it("ViewportFrame","ItemViewport",[u("Size",1,-16,0,68),u("Position",0,8,0,6),c("BackgroundColor3",(13,19,33))],[it("Camera","ItemCamera",[],indent=8),it("WorldModel","ItemWorld",[],indent=8)],indent=7)
+        kids=[itemvp,label("ItemBadge","RARITY",u("Size",1,-16,0,16),u("Position",0,8,0,76),9,(250,204,21)),
+          label("ItemTitle","Item name",u("Size",1,-16,0,22),u("Position",0,8,0,92),12,(255,255,255)),
+          label("ItemDescription","Item description",u("Size",1,-16,0,28),u("Position",0,8,0,114),9,(148,163,184)),
+          button("ItemAction","EQUIP",u("Size",1,-16,0,30),u("Position",0,8,0,145),(56,189,248),11)]
+        cards.append(frame("Card"+str(i).zfill(2),u("Size",0,176,0,178),u("Position",0,0,0,0),(22,32,54),kids,True,6))
+    grid=it("ScrollingFrame","ItemGrid",[u("Size",0,576,0,414),u("Position",0,324,0,126),c("BackgroundColor3",(9,14,26)),'<int name="BorderSizePixel">0</int>','<int name="ScrollBarThickness">6</int>','<token name="AutomaticCanvasSize">2</token>',u("CanvasSize",0,0,0,0)],cards,indent=5)
+    kids=[it("UIScale","ModalAutoScale",['<float name="Scale">1</float>'],indent=5),
+      label("StatusBanner","Customize your city character",u("Size",0,520,0,20),u("Position",0,22,0,48),11,(125,211,252)),
+      label("HeaderTitle","CITY AVATAR & WARDROBE",u("Size",0,520,0,36),u("Position",0,22,0,10),22,(250,204,21)),
+      button("VIPBundleBanner","VIP ALL-ACCESS • 599 R$",u("Size",0,315,0,48),u("Position",1,-385,0,14),(234,179,8)),
+      button("CloseButton","X",u("Size",0,44,0,44),u("Position",1,-58,0,16),(220,38,38),18),preview,tabbar,grid]
+    panel=frame("MainPanel",u("Size",0,920,0,560),u("Position",0.5,0,0.5,0),(15,23,42),kids,True,4)
+    panel=panel.replace('<bool name="Visible">true</bool>','<bool name="Visible">true</bool><Vector2 name="AnchorPoint"><X>0.5</X><Y>0.5</Y></Vector2>',1)
+    back=frame("CreatorModal",u("Size",1,0,1,0),u("Position",0,0,0,0),(6,10,19),[panel],False,3)
+    back=back.replace('<bool name="Visible">false</bool>','<bool name="Visible">false</bool><float name="BackgroundTransparency">0.22</float>',1)
+    return it("ScreenGui","WorldOfDestructionWardrobeGui",['<bool name="ResetOnSpawn">false</bool>','<bool name="IgnoreGuiInset">true</bool>','<int name="DisplayOrder">28</int>'],[back],indent=2)
+
+
 def build_place_xml() -> Tuple[str, List[Tuple[str, str, Path]]]:
     ref = RefGen()
     manifest: List[Tuple[str, str, Path]] = []
@@ -1578,7 +1626,7 @@ def build_place_xml() -> Tuple[str, List[Tuple[str, str, Path]]]:
     )
 
     # 3. StarterGui -> Permanent GUI instances + LocalScripts
-    gui_items: List[str] = [make_hud_gui_xml(ref), make_jobs_gui_xml(ref), make_garage_gui_xml(ref), make_touch_controls_gui_xml(ref)]
+    gui_items: List[str] = [make_hud_gui_xml(ref), make_jobs_gui_xml(ref), make_garage_gui_xml(ref), make_touch_controls_gui_xml(ref), make_wardrobe_gui_xml(ref)]
     for cls, name, path in discover_scripts(SRC_DIR / "StarterGui", "LocalScript"):
         code = path.read_text(encoding="utf-8")
         gui_items.append(make_script_item(ref, cls, name, code, indent=2))
