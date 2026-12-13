@@ -383,7 +383,7 @@ def audit_permanent_gui_bindings() -> Tuple[int, List[str]]:
     for helper, gui_name in required_builders.items():
         if f"def {helper}(" not in builder:
             errors.append(f"Permanent GUI builder '{helper}' is missing")
-        if f'"{gui_name}"' not in builder:
+        if gui_name not in builder:
             errors.append(f"Permanent GUI root '{gui_name}' is missing from the builder")
         if helper + "(ref)" not in builder:
             errors.append(f"Permanent GUI '{helper}' is not included in StarterGui build list")

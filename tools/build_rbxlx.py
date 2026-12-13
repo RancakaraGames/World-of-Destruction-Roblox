@@ -1593,19 +1593,19 @@ def make_camera_fx_gui_xml(ref: RefGen) -> str:
     size = '<UDim2 name="Size"><XS>1</XS><XO>0</XO><YS>1</YS><YO>0</YO></UDim2>'
     position = '<UDim2 name="Position"><XS>0</XS><XO>0</XO><YS>0</YS><YO>0</YO></UDim2>'
     flash = (
-        f'\\t\\t<Item class="Frame" referent="{ref.next()}">\\n'
-        f'\\t\\t\\t<Properties><string name="Name">ImpactFlash</string>{size}{position}'
+        f'\t\t<Item class="Frame" referent="{ref.next()}">\n'
+        f'\t\t\t<Properties><string name="Name">ImpactFlash</string>{size}{position}'
         f'{color("BackgroundColor3", (255, 200, 120))}'
         '<float name="BackgroundTransparency">1</float>'
-        '<int name="BorderSizePixel">0</int></Properties>\\n'
-        '\\t\\t</Item>'
+        '<int name="BorderSizePixel">0</int></Properties>\n'
+        '\t\t</Item>'
     )
     return (
-        f'\\t<Item class="ScreenGui" referent="{ref.next()}">\\n'
+        f'\t<Item class="ScreenGui" referent="{ref.next()}">\n'
         '<Properties><string name="Name">WorldOfDestructionFXGui</string>'
         '<bool name="IgnoreGuiInset">true</bool><bool name="ResetOnSpawn">false</bool>'
-        '<int name="DisplayOrder">-5</int></Properties>\\n'
-        f'{flash}\\n\\t</Item>'
+        '<int name="DisplayOrder">-5</int></Properties>\n'
+        f'{flash}\n\t</Item>'
     )
 
 
