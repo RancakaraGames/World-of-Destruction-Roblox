@@ -49,6 +49,10 @@ export type PlayerProfile = {
 	TotalXP: number,
 	EquippedVehicle: string,
 	SelectedPaint: number,
+	Role: string,
+	AvatarLoadoutJson: string,
+	UnlockedAvatarItemsJson: string,
+	HasCustomizedCharacter: boolean,
 	UnlockedVehicles: { [string]: boolean },
 	Upgrades: UpgradeTracks,
 	LastSaved: number,
@@ -97,6 +101,10 @@ local function createDefaultProfile(): PlayerProfile
 		TotalXP = 0,
 		EquippedVehicle = "Compact",
 		SelectedPaint = 1,
+		Role = "Citizen",
+		AvatarLoadoutJson = "",
+		UnlockedAvatarItemsJson = "",
+		HasCustomizedCharacter = false,
 		UnlockedVehicles = {
 			Compact = true,
 			hatchback = true,
@@ -242,6 +250,11 @@ local function reconcileProfile(raw: any): PlayerProfile
 	profile.XP = math.max(0, math.floor(tonumber(raw.XP) or 0))
 	profile.TotalXP = math.max(profile.XP, math.floor(tonumber(raw.TotalXP) or 0))
 	profile.SelectedPaint = math.clamp(math.floor(tonumber(raw.SelectedPaint) or 1), 0, 8)
+	local allowedRoles = { Citizen = true, ["Police Officer"] = true, Paramedic = true, ["Delivery Driver"] = true, Mechanic = true }
+	profile.Role = if type(raw.Role) == "string" and allowedRoles[raw.Role] then raw.Role else "Citizen"
+	profile.AvatarLoadoutJson = if type(raw.AvatarLoadoutJson) == "string" and #raw.AvatarLoadoutJson <= 12000 then raw.AvatarLoadoutJson else ""
+	profile.UnlockedAvatarItemsJson = if type(raw.UnlockedAvatarItemsJson) == "string" and #raw.UnlockedAvatarItemsJson <= 24000 then raw.UnlockedAvatarItemsJson else ""
+	profile.HasCustomizedCharacter = raw.HasCustomizedCharacter == true
 
 	if type(raw.UnlockedVehicles) == "table" then
 		for k, v in pairs(raw.UnlockedVehicles) do
@@ -294,6 +307,10 @@ local function deepCopyProfile(src: PlayerProfile): PlayerProfile
 	copy.TotalXP = src.TotalXP
 	copy.EquippedVehicle = src.EquippedVehicle
 	copy.SelectedPaint = src.SelectedPaint
+	copy.Role = src.Role
+	copy.AvatarLoadoutJson = src.AvatarLoadoutJson
+	copy.UnlockedAvatarItemsJson = src.UnlockedAvatarItemsJson
+	copy.HasCustomizedCharacter = src.HasCustomizedCharacter
 	copy.LastSaved = src.LastSaved
 
 	copy.UnlockedVehicles = {}
@@ -418,6 +435,10 @@ local function applyProfileToPlayer(player: Player, profile: PlayerProfile)
 	player:SetAttribute("EquippedVehicle", profile.EquippedVehicle)
 	player:SetAttribute("SelectedVehicle", profile.EquippedVehicle)
 	player:SetAttribute("SelectedPaint", profile.SelectedPaint)
+	player:SetAttribute("Role", profile.Role)
+	player:SetAttribute("AvatarLoadoutJson", profile.AvatarLoadoutJson)
+	player:SetAttribute("UnlockedAvatarItemsJson", profile.UnlockedAvatarItemsJson)
+	player:SetAttribute("HasCustomizedCharacter", profile.HasCustomizedCharacter)
 	player:SetAttribute("UnlockedVehicles", getUnlockedListJson(profile.UnlockedVehicles))
 
 	for _, vehicleId in ipairs(ALL_VEHICLE_IDS) do
@@ -513,6 +534,16 @@ local function captureAttributesIntoProfile(player: Player, profile: PlayerProfi
 	if type(paintAttr) == "number" then
 		profile.SelectedPaint = math.clamp(math.floor(paintAttr), 0, 8)
 	end
+	local roleAttr = player:GetAttribute("Role")
+	if type(roleAttr) == "string" then
+		local allowedRoles = { Citizen = true, ["Police Officer"] = true, Paramedic = true, ["Delivery Driver"] = true, Mechanic = true }
+		if allowedRoles[roleAttr] then profile.Role = roleAttr end
+	end
+	local avatarLoadout = player:GetAttribute("AvatarLoadoutJson")
+	if type(avatarLoadout) == "string" and #avatarLoadout <= 12000 then profile.AvatarLoadoutJson = avatarLoadout end
+	local avatarUnlocked = player:GetAttribute("UnlockedAvatarItemsJson")
+	if type(avatarUnlocked) == "string" and #avatarUnlocked <= 24000 then profile.UnlockedAvatarItemsJson = avatarUnlocked end
+	profile.HasCustomizedCharacter = player:GetAttribute("HasCustomizedCharacter") == true
 
 	local unlockedJson = player:GetAttribute("UnlockedVehicles")
 	if type(unlockedJson) == "string" and unlockedJson ~= "" then
@@ -636,6 +667,10 @@ local WATCHED_ATTRIBUTES = {
 	"TotalXP",
 	"EquippedVehicle",
 	"SelectedPaint",
+	"Role",
+	"AvatarLoadoutJson",
+	"UnlockedAvatarItemsJson",
+	"HasCustomizedCharacter",
 	"UnlockedVehicles",
 	"Upgrade_Engine",
 	"Upgrade_Armor",

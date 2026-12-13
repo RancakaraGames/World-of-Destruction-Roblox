@@ -116,11 +116,44 @@ local function syncStateToPlayer(player: Player)
 end
 
 local function initPlayer(player: Player)
+	-- PlayerDataService owns persistence. Wait for it before publishing defaults,
+	-- otherwise the avatar defaults could overwrite a saved wardrobe on join.
+	local deadline = os.clock() + 20
+	while player.Parent and player:GetAttribute("DataLoaded") ~= true and os.clock() < deadline do
+		task.wait(0.1)
+	end
+
 	local state: PlayerAvatarState = {
 		Loadout = AvatarCatalog.GetDefaultLoadout(),
 		Unlocked = getDefaultUnlocked(),
 		HasCustomized = false,
 	}
+	if player:GetAttribute("DataLoaded") == true then
+		local loadoutJson = player:GetAttribute("AvatarLoadoutJson")
+		if type(loadoutJson) == "string" and loadoutJson ~= "" and #loadoutJson <= 12000 then
+			local ok, decoded = pcall(function() return HttpService:JSONDecode(loadoutJson) end)
+			if ok and type(decoded) == "table" then
+				for category, itemId in pairs(decoded) do
+					local item = if type(itemId) == "string" then AvatarCatalog.Items[itemId] else nil
+					if item and item.Category == category then
+						(state.Loadout :: any)[category] = itemId
+					end
+				end
+			end
+		end
+		local unlockedJson = player:GetAttribute("UnlockedAvatarItemsJson")
+		if type(unlockedJson) == "string" and unlockedJson ~= "" and #unlockedJson <= 24000 then
+			local ok, decoded = pcall(function() return HttpService:JSONDecode(unlockedJson) end)
+			if ok and type(decoded) == "table" then
+				for itemId, isUnlocked in pairs(decoded) do
+					if type(itemId) == "string" and isUnlocked == true and AvatarCatalog.Items[itemId] then
+						state.Unlocked[itemId] = true
+					end
+				end
+			end
+		end
+		state.HasCustomized = player:GetAttribute("HasCustomizedCharacter") == true
+	end
 	playerStates[player] = state
 	syncStateToPlayer(player)
 
