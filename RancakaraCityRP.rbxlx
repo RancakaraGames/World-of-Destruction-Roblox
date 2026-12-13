@@ -95832,10 +95832,17 @@ local function addCash(playerValue: any, amountValue: any, reasonValue: any)
 	if typeof(playerValue) ~= "Instance" or not playerValue:IsA("Player") then return end
 	local player = playerValue :: Player
 	if player.Parent ~= Players then return end
+	-- Do not pay against a default or partially loaded profile.
+	if player:GetAttribute("DataLoaded") ~= true then return end
 
 	local amount = tonumber(amountValue)
 	if not amount or amount ~= amount or amount == math.huge or amount == -math.huge then return end
-	amount = math.clamp(math.floor(amount), 0, 100000)
+	local multiplier = tonumber(player:GetAttribute("CashMagnetMultiplier")) or 1
+	if multiplier ~= multiplier or multiplier == math.huge or multiplier == -math.huge then
+		multiplier = 1
+	end
+	multiplier = math.clamp(multiplier, 1, 2)
+	amount = math.clamp(math.floor(amount * multiplier), 0, 100000)
 	if amount <= 0 then return end
 
 	local current = math.max(0, math.floor(tonumber(player:GetAttribute("Cash")) or 500))
