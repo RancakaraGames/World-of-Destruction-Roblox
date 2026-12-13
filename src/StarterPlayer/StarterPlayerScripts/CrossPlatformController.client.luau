@@ -642,31 +642,26 @@ end)
 --------------------------------------------------------------------------------
 -- 3. Ergonomic iPad & Mobile Touch Driving/On-Foot HUD (WorldOfDestructionTouchGui)
 --------------------------------------------------------------------------------
-local existingTouchGui = playerGui:FindFirstChild("WorldOfDestructionTouchGui")
-if existingTouchGui then
-	existingTouchGui:Destroy()
-end
-
-local createdTouchGui = Instance.new("ScreenGui")
-createdTouchGui.Name = "WorldOfDestructionTouchGui"
-createdTouchGui.IgnoreGuiInset = true
-createdTouchGui.ResetOnSpawn = false
-createdTouchGui.DisplayOrder = 100
-createdTouchGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-createdTouchGui.Enabled = false
-createdTouchGui.Parent = playerGui
+local createdTouchGui = playerGui:WaitForChild("WorldOfDestructionTouchGui") :: ScreenGui
 touchGui = createdTouchGui
-
-local touchScale = Instance.new("UIScale")
-touchScale.Name = "TouchHUDAutoScale"
-touchScale.Scale = 1.0
-touchScale.Parent = createdTouchGui
+local touchScale = createdTouchGui:WaitForChild("TouchHUDAutoScale") :: UIScale
+local steeringControlGroup = createdTouchGui:WaitForChild("DrivingSteeringControls") :: Frame
+local leftSteerButton = steeringControlGroup:WaitForChild("SteerLeftButton") :: TextButton
+local rightSteerButton = steeringControlGroup:WaitForChild("SteerRightButton") :: TextButton
+local leftSteerStroke = leftSteerButton:FindFirstChildOfClass("UIStroke")
+local rightSteerStroke = rightSteerButton:FindFirstChildOfClass("UIStroke")
+local pedalCluster = createdTouchGui:WaitForChild("GTADrivingPedals") :: Frame
+local gasPedal = pedalCluster:WaitForChild("GasPedal") :: TextButton
+local brakePedal = pedalCluster:WaitForChild("BrakePedal") :: TextButton
+local interactionCluster = createdTouchGui:WaitForChild("VehicleInteractionCluster") :: Frame
+local enterCarBtn = interactionCluster:WaitForChild("EnterCarButton") :: TextButton
+local exitCarBtn = interactionCluster:WaitForChild("ExitCarButton") :: TextButton
+local enterCarLabel = enterCarBtn
+local exitCarLabel = exitCarBtn
 
 local function updateTouchHudScale()
 	local cam = Workspace.CurrentCamera
-	if not cam then
-		return
-	end
+	if not cam then return end
 	local vp = cam.ViewportSize
 	if vp.X > 0 and vp.Y > 0 then
 		touchScale.Scale = math.clamp(math.min(vp.X / 1180, vp.Y / 720), 0.72, 1.08)
@@ -683,284 +678,64 @@ Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
 	end
 end)
 
-local function addCorner(parent: Instance, radius: number)
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, radius)
-	c.Parent = parent
-end
-
-local function addStroke(parent: Instance, color: Color3, thickness: number, transparency: number?): UIStroke
-	local s = Instance.new("UIStroke")
-	s.Color = color
-	s.Thickness = thickness
-	s.Transparency = transparency or 0.25
-	s.Parent = parent
-	return s
-end
-
--- 3A. GTA-style left/right steering buttons (hold to steer).
-local steeringControlGroup = Instance.new("Frame")
-steeringControlGroup.Name = "DrivingSteeringControls"
-steeringControlGroup.Size = UDim2.fromOffset(164, 76)
-steeringControlGroup.Position = UDim2.new(0, 24, 1, -24)
-steeringControlGroup.AnchorPoint = Vector2.new(0, 1)
-steeringControlGroup.BackgroundTransparency = 1
-steeringControlGroup.Parent = createdTouchGui
-
-local function makeSteeringButton(name: string, symbol: string, x: number)
-	local button = Instance.new("TextButton")
-	button.Name = name
-	button.Size = UDim2.fromOffset(72, 72)
-	button.Position = UDim2.fromOffset(x, 2)
-	button.BackgroundColor3 = Color3.fromRGB(18, 22, 30)
-	button.BackgroundTransparency = 0.28
-	button.BorderSizePixel = 0
-	button.AutoButtonColor = false
-	button.Text = symbol
-	button.TextColor3 = Color3.fromRGB(255, 255, 255)
-	button.TextSize = 34
-	button.Font = Enum.Font.GothamBold
-	button.Parent = steeringControlGroup
-	addCorner(button, 36)
-	local stroke = addStroke(button, Color3.fromRGB(225, 232, 242), 1.8, 0.48)
-	return button, stroke
-end
-
-local leftSteerButton, leftSteerStroke = makeSteeringButton("SteerLeftButton", "◀", 0)
-local rightSteerButton, rightSteerStroke = makeSteeringButton("SteerRightButton", "▶", 88)
 local leftSteerInput: InputObject? = nil
 local rightSteerInput: InputObject? = nil
 local leftSteerHeld = false
 local rightSteerHeld = false
-
 local function refreshSteeringInput()
 	local steer = if leftSteerHeld and not rightSteerHeld then -1
 		else if rightSteerHeld and not leftSteerHeld then 1 else 0
 	localPlayer:SetAttribute("TouchSteer", steer)
 	localPlayer:SetAttribute("TouchSteerLeft", steer < 0)
 	localPlayer:SetAttribute("TouchSteerRight", steer > 0)
-	leftSteerStroke.Transparency = if leftSteerHeld then 0.05 else 0.48
-	rightSteerStroke.Transparency = if rightSteerHeld then 0.05 else 0.48
+	if leftSteerStroke then leftSteerStroke.Transparency = if leftSteerHeld then 0.05 else 0.48 end
+	if rightSteerStroke then rightSteerStroke.Transparency = if rightSteerHeld then 0.05 else 0.48 end
 end
-
 leftSteerButton.InputBegan:Connect(function(input: InputObject)
 	if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-		leftSteerInput = input
-		leftSteerHeld = true
-		refreshSteeringInput()
+		leftSteerInput=input; leftSteerHeld=true; refreshSteeringInput()
 	end
 end)
 rightSteerButton.InputBegan:Connect(function(input: InputObject)
 	if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-		rightSteerInput = input
-		rightSteerHeld = true
-		refreshSteeringInput()
+		rightSteerInput=input; rightSteerHeld=true; refreshSteeringInput()
 	end
 end)
 UserInputService.InputEnded:Connect(function(input: InputObject)
-	if leftSteerInput == input then
-		leftSteerInput = nil
-		leftSteerHeld = false
-		refreshSteeringInput()
-	end
-	if rightSteerInput == input then
-		rightSteerInput = nil
-		rightSteerHeld = false
-		refreshSteeringInput()
-	end
+	if leftSteerInput==input then leftSteerInput=nil; leftSteerHeld=false; refreshSteeringInput() end
+	if rightSteerInput==input then rightSteerInput=nil; rightSteerHeld=false; refreshSteeringInput() end
 end)
 
--- 3B. Bottom-Right Arcade Pedal Cluster
-local pedalCluster = Instance.new("Frame")
-pedalCluster.Name = "GTADrivingPedals"
-pedalCluster.Size = UDim2.fromOffset(172, 120)
-pedalCluster.Position = UDim2.new(1, -24, 1, -24)
-pedalCluster.AnchorPoint = Vector2.new(1, 1)
-pedalCluster.BackgroundTransparency = 1
-pedalCluster.Parent = createdTouchGui
-
--- Vehicle interaction buttons are kept separate from driving pedals.
-local interactionCluster = Instance.new("Frame")
-interactionCluster.Name = "VehicleInteractionCluster"
-interactionCluster.Size = UDim2.fromOffset(76, 76)
-interactionCluster.Position = UDim2.new(1, -24, 1, -124)
-interactionCluster.AnchorPoint = Vector2.new(1, 1)
-interactionCluster.BackgroundTransparency = 1
-interactionCluster.Parent = createdTouchGui
-
-local function createPedalButton(params: {
-	name: string,
-	title: string,
-	subtitle: string?,
-	size: UDim2,
-	position: UDim2,
-	baseColor: Color3,
-	strokeColor: Color3,
-	cornerRadius: number,
-	parent?: Instance,
-	onHoldChanged: ((boolean) -> ())?,
-	onPressed: (() -> ())?,
-}): (TextButton, TextLabel)
-	local btn = Instance.new("TextButton")
-	btn.Name = params.name
-	btn.Size = params.size
-	btn.Position = params.position
-	btn.BackgroundColor3 = params.baseColor
-	btn.BackgroundTransparency = 0.14
-	btn.BorderSizePixel = 0
-	btn.AutoButtonColor = false
-	btn.Text = ""
-	btn.Parent = params.parent or pedalCluster
-	addCorner(btn, params.cornerRadius)
-	local stroke = addStroke(btn, params.strokeColor, 2.2, 0.15)
-
-	local grad = Instance.new("UIGradient")
-	grad.Rotation = 90
-	grad.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(
-			0,
-			Color3.new(
-				math.min(1, params.baseColor.R + 0.16),
-				math.min(1, params.baseColor.G + 0.16),
-				math.min(1, params.baseColor.B + 0.16)
-			)
-		),
-		ColorSequenceKeypoint.new(
-			1,
-			Color3.new(params.baseColor.R * 0.78, params.baseColor.G * 0.78, params.baseColor.B * 0.78)
-		),
-	})
-	grad.Parent = btn
-
-	local mainLbl = Instance.new("TextLabel")
-	mainLbl.Name = "TitleLabel"
-	mainLbl.Size = UDim2.new(1, -8, if params.subtitle then 0.58 else 1, 0)
-	mainLbl.Position = UDim2.fromOffset(4, if params.subtitle then 4 else 0)
-	mainLbl.BackgroundTransparency = 1
-	mainLbl.Font = Enum.Font.GothamBlack
-	mainLbl.Text = params.title
-	mainLbl.TextColor3 = Color3.fromRGB(255, 255, 255)
-	mainLbl.TextSize = 14
-	mainLbl.TextScaled = true
-	mainLbl.Parent = btn
-
-	if params.subtitle then
-		local subLbl = Instance.new("TextLabel")
-		subLbl.Name = "SubLabel"
-		subLbl.Size = UDim2.new(1, -8, 0.34, 0)
-		subLbl.Position = UDim2.new(0, 4, 0.60, 0)
-		subLbl.BackgroundTransparency = 1
-		subLbl.Font = Enum.Font.GothamBold
-		subLbl.Text = params.subtitle
-		subLbl.TextColor3 = Color3.fromRGB(225, 240, 255)
-		subLbl.TextSize = 10
-		subLbl.Parent = btn
-	end
-
-	local isDown = false
+local function bindHold(button: TextButton, attribute: string)
+	local isDown=false
 	local function setPressed(down: boolean)
-		if isDown == down then
-			return
-		end
-		isDown = down
-		btn.BackgroundTransparency = if down then 0.0 else 0.14
-		stroke.Thickness = if down then 3.2 else 2.2
-		if params.onHoldChanged then
-			params.onHoldChanged(down)
-		end
-		if down and params.onPressed then
-			params.onPressed()
-		end
+		if isDown==down then return end
+		isDown=down
+		button.BackgroundTransparency=if down then 0 else 0.14
+		localPlayer:SetAttribute(attribute,down)
 	end
-
-	btn.InputBegan:Connect(function(inp: InputObject)
-		if inp.UserInputType == Enum.UserInputType.Touch or inp.UserInputType == Enum.UserInputType.MouseButton1 then
-			setPressed(true)
-		end
+	button.InputBegan:Connect(function(input: InputObject)
+		if input.UserInputType==Enum.UserInputType.Touch or input.UserInputType==Enum.UserInputType.MouseButton1 then setPressed(true) end
 	end)
-	btn.InputEnded:Connect(function(inp: InputObject)
-		if inp.UserInputType == Enum.UserInputType.Touch or inp.UserInputType == Enum.UserInputType.MouseButton1 then
-			setPressed(false)
-		end
+	button.InputEnded:Connect(function(input: InputObject)
+		if input.UserInputType==Enum.UserInputType.Touch or input.UserInputType==Enum.UserInputType.MouseButton1 then setPressed(false) end
 	end)
-	btn.MouseLeave:Connect(function()
-		if isDown and not UserInputService.TouchEnabled then
-			setPressed(false)
-		end
+	button.MouseLeave:Connect(function()
+		if isDown and not UserInputService.TouchEnabled then setPressed(false) end
 	end)
-
-	return btn, mainLbl
 end
+bindHold(gasPedal,"TouchThrottle")
+bindHold(brakePedal,"TouchBrake")
 
--- GTA-style separate foot pedals: brake on the left, accelerator on the right.
--- Icon-only controls (no text labels and no virtual throttle joystick).
-createPedalButton({
-	name = "GasPedal",
-	title = "▲",
-	subtitle = nil,
-	size = UDim2.fromOffset(76, 110),
-	position = UDim2.fromOffset(92, 10),
-	baseColor = Color3.fromRGB(36, 142, 83),
-	strokeColor = Color3.fromRGB(133, 235, 166),
-	cornerRadius = 17,
-	onHoldChanged = function(down: boolean)
-		localPlayer:SetAttribute("TouchThrottle", down)
-	end,
-})
-
-createPedalButton({
-	name = "BrakePedal",
-	title = "▼",
-	subtitle = nil,
-	size = UDim2.fromOffset(76, 96),
-	position = UDim2.fromOffset(4, 24),
-	baseColor = Color3.fromRGB(158, 48, 53),
-	strokeColor = Color3.fromRGB(245, 137, 137),
-	cornerRadius = 17,
-	onHoldChanged = function(down: boolean)
-		localPlayer:SetAttribute("TouchBrake", down)
-	end,
-})
-
--- Nitro and drift remain disabled in the roleplay touch HUD.\n\n-- 5. Contextual RP vehicle interaction: KENDARAI near a car, KELUAR while seated.
-local enterCarBtn, enterCarLabel = createPedalButton({
-	name = "EnterCarButton",
-	title = "🚗",
-	parent = interactionCluster,
-	subtitle = nil,
-	size = UDim2.fromOffset(64, 64),
-	position = UDim2.fromOffset(6, 6),
-	baseColor = Color3.fromRGB(128, 72, 225),
-	strokeColor = Color3.fromRGB(195, 155, 255),
-	cornerRadius = 32,
-	onPressed = function()
-		local char = localPlayer.Character
-		local hrp = if char then char:FindFirstChild("HumanoidRootPart") :: BasePart? else nil
-		local nearest = if hrp then findNearestVehicle(hrp.Position, 26) else nil
-		-- GTA-style interaction: this button only enters a nearby vehicle.
-		-- Vehicle delivery is separate and never auto-seats the player.
-		if nearest then
-			enterOrExitVehicleAction()
-		end
-	end,
-})
-
-local exitCarBtn, exitCarLabel = createPedalButton({
-	name = "ExitCarButton",
-	title = "↗",
-	parent = interactionCluster,
-	subtitle = nil,
-	size = UDim2.fromOffset(64, 64),
-	position = UDim2.fromOffset(6, 6),
-	baseColor = Color3.fromRGB(215, 95, 45),
-	strokeColor = Color3.fromRGB(255, 175, 125),
-	cornerRadius = 32,
-	onPressed = function()
-		if isPlayerSeated() then
-			enterOrExitVehicleAction()
-		end
-	end,
-})
+enterCarBtn.MouseButton1Click:Connect(function()
+	local char=localPlayer.Character
+	local hrp=if char then char:FindFirstChild("HumanoidRootPart") :: BasePart? else nil
+	local nearest=if hrp then findNearestVehicle(hrp.Position,26) else nil
+	if nearest then enterOrExitVehicleAction() end
+end)
+exitCarBtn.MouseButton1Click:Connect(function()
+	if isPlayerSeated() then enterOrExitVehicleAction() end
+end)
 
 local lastSeatedState: boolean? = nil
 local function updateContextCarButtonVisual()

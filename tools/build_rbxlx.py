@@ -1509,6 +1509,32 @@ def make_garage_gui_xml(ref: RefGen) -> str:
     return it("ScreenGui","WorldOfDestructionShopGui",['<bool name="IgnoreGuiInset">true</bool>','<bool name="ResetOnSpawn">false</bool>','<int name="DisplayOrder">26</int>','<token name="ZIndexBehavior">1</token>'],[modal],indent=2)
 
 
+
+def make_touch_controls_gui_xml(ref: RefGen) -> str:
+    """Permanent mobile driving controls. Runtime code only binds touch input."""
+    def color(n: str, rgb: Tuple[int,int,int]) -> str:
+        r,g,b=rgb
+        return f'<Color3 name="{n}"><R>{r/255:.5f}</R><G>{g/255:.5f}</G><B>{b/255:.5f}</B></Color3>'
+    def ud(n: str,xs: float,xo: int,ys: float,yo: int) -> str:
+        return f'<UDim2 name="{n}"><XS>{xs}</XS><XO>{xo}</XO><YS>{ys}</YS><YO>{yo}</YO></UDim2>'
+    def item(cls: str,n: str,props: List[str],kids: List[str]=[],indent: int=3) -> str:
+        p="\t"*indent; inside="\n"+"\n".join(kids)+"\n"+p if kids else ""
+        return f'{p}<Item class="{cls}" referent="{ref.next()}">\n{p}\t<Properties><string name="Name">{xml_escape(n)}</string>{"".join(props)}</Properties>{inside}\n{p}</Item>'
+    def button(n: str,txt: str,size: str,pos: str,rgb: Tuple[int,int,int],ts: int=28) -> str:
+        return item("TextButton",n,[size,pos,color("BackgroundColor3",rgb),'<float name="BackgroundTransparency">0.14</float>','<int name="BorderSizePixel">0</int>',f'<string name="Text">{xml_escape(txt)}</string>',f'<int name="TextSize">{ts}</int>',color("TextColor3",(255,255,255)),'<bool name="AutoButtonColor">false</bool>','<token name="Font">18</token>'],indent=6)
+    steering=item("Frame","DrivingSteeringControls",[ud("Size",0,164,0,76),ud("Position",0,24,1,-24),'<Vector2 name="AnchorPoint"><X>0</X><Y>1</Y></Vector2>','<float name="BackgroundTransparency">1</float>'],[
+        button("SteerLeftButton","◀",ud("Size",0,72,0,72),ud("Position",0,0,0,2),(18,22,30),34),
+        button("SteerRightButton","▶",ud("Size",0,72,0,72),ud("Position",0,88,0,2),(18,22,30),34)],indent=5)
+    pedals=item("Frame","GTADrivingPedals",[ud("Size",0,172,0,120),ud("Position",1,-24,1,-24),'<Vector2 name="AnchorPoint"><X>1</X><Y>1</Y></Vector2>','<float name="BackgroundTransparency">1</float>'],[
+        button("BrakePedal","▼",ud("Size",0,76,0,96),ud("Position",0,4,0,24),(158,48,53),34),
+        button("GasPedal","▲",ud("Size",0,76,0,110),ud("Position",0,92,0,10),(36,142,83),34)],indent=5)
+    interact=item("Frame","VehicleInteractionCluster",[ud("Size",0,76,0,76),ud("Position",1,-24,1,-124),'<Vector2 name="AnchorPoint"><X>1</X><Y>1</Y></Vector2>','<float name="BackgroundTransparency">1</float>'],[
+        button("EnterCarButton","🚗",ud("Size",0,64,0,64),ud("Position",0,6,0,6),(128,72,225),28),
+        button("ExitCarButton","↗",ud("Size",0,64,0,64),ud("Position",0,6,0,6),(215,95,45),28)],indent=5)
+    return item("ScreenGui","WorldOfDestructionTouchGui",['<bool name="IgnoreGuiInset">true</bool>','<bool name="ResetOnSpawn">false</bool>','<int name="DisplayOrder">100</int>','<token name="ZIndexBehavior">1</token>','<bool name="Enabled">false</bool>'],[
+        item("UIScale","TouchHUDAutoScale",['<float name="Scale">1</float>'],indent=3),steering,pedals,interact],indent=2)
+
+
 def build_place_xml() -> Tuple[str, List[Tuple[str, str, Path]]]:
     ref = RefGen()
     manifest: List[Tuple[str, str, Path]] = []
@@ -1552,7 +1578,7 @@ def build_place_xml() -> Tuple[str, List[Tuple[str, str, Path]]]:
     )
 
     # 3. StarterGui -> Permanent GUI instances + LocalScripts
-    gui_items: List[str] = [make_hud_gui_xml(ref), make_jobs_gui_xml(ref), make_garage_gui_xml(ref)]
+    gui_items: List[str] = [make_hud_gui_xml(ref), make_jobs_gui_xml(ref), make_garage_gui_xml(ref), make_touch_controls_gui_xml(ref)]
     for cls, name, path in discover_scripts(SRC_DIR / "StarterGui", "LocalScript"):
         code = path.read_text(encoding="utf-8")
         gui_items.append(make_script_item(ref, cls, name, code, indent=2))
