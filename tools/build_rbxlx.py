@@ -1718,3 +1718,5 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+# CI invariant: verify_v1.py audits permanent StarterGui construction.

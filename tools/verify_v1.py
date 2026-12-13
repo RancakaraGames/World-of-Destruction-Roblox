@@ -366,6 +366,50 @@ def audit_enum_values(luau_files: List[Path]) -> Tuple[int, List[str]]:
     return total_refs, invalid
 
 
+
+def audit_permanent_gui_bindings() -> Tuple[int, List[str]]:
+    """Prevent regressions to runtime-created UI; all primary interfaces must be prebuilt."""
+    builder_path = ROOT_DIR / "tools/build_rbxlx.py"
+    builder = builder_path.read_text(encoding="utf-8")
+    required_builders = {
+        "make_hud_gui_xml": "RancakaraCityRPHUD",
+        "make_jobs_gui_xml": "RancakaraJobsGui",
+        "make_garage_gui_xml": "WorldOfDestructionShopGui",
+        "make_touch_controls_gui_xml": "WorldOfDestructionTouchGui",
+        "make_wardrobe_gui_xml": "WorldOfDestructionWardrobeGui",
+    }
+    errors: List[str] = []
+    for helper, gui_name in required_builders.items():
+        if f"def {helper}(" not in builder:
+            errors.append(f"Permanent GUI builder '{helper}' is missing")
+        if f'"{gui_name}"' not in builder:
+            errors.append(f"Permanent GUI root '{gui_name}' is missing from the builder")
+        if helper + "(ref)" not in builder:
+            errors.append(f"Permanent GUI '{helper}' is not included in StarterGui build list")
+
+    gui_sources = sorted((SRC_DIR / "StarterGui").glob("*.luau"))
+    gui_sources += sorted((SRC_DIR / "StarterPlayer" / "StarterPlayerScripts").glob("*.luau"))
+    gui_classes = (
+        "ScreenGui", "Frame", "TextButton", "TextLabel", "TextBox",
+        "ImageButton", "ImageLabel", "ViewportFrame", "ScrollingFrame",
+        "UIScale", "UICorner", "UIStroke", "UIGridLayout", "UIListLayout",
+        "UIPadding",
+    )
+    pattern = re.compile(
+        r'Instance\\.new\\(\\s*["\\'](' + "|".join(gui_classes) + r')["\\']\\s*\\)'
+    )
+    for path in gui_sources:
+        raw = path.read_text(encoding="utf-8")
+        for match in pattern.finditer(raw):
+            line = raw[:match.start()].count("\\n") + 1
+            errors.append(
+                f"{path.relative_to(ROOT_DIR)}:{line} creates GUI class "
+                f"{match.group(1)} at runtime; add it to the permanent builder"
+            )
+
+    return len(required_builders), errors
+
+
 def main() -> int:
     print("=" * 72)
     print("  RANCAKARA CITY RP v1.0 — AUTOMATED QA & INTEGRATION VERIFIER")
@@ -408,6 +452,7 @@ def main() -> int:
     shared_remotes = extract_remotes_from_shared(remotes_path)
     referenced_remotes, remote_warnings = audit_remote_references(all_luau_files, shared_remotes)
     total_enum_refs, invalid_enums = audit_enum_values(all_luau_files)
+    permanent_gui_count, gui_errors = audit_permanent_gui_bindings()
 
     print("-" * 72)
     print(f"  Total Luau Scripts Verified : {len(all_luau_files)}")
@@ -415,6 +460,14 @@ def main() -> int:
     print(f"  Registered Shared Remotes   : {len(shared_remotes)}")
     print(f"  Cross-Script Remote Calls   : {len(referenced_remotes)}")
     print(f"  Verified Roblox Enum.* Refs : {total_enum_refs} (Invalid: {len(invalid_enums)})")
+    print(f"  Permanent GUI Builders      : {permanent_gui_count} (Runtime GUI creation errors: {len(gui_errors)})")
+
+    if gui_errors:
+        for error in gui_errors:
+            print(f"  [FAIL] {error}")
+        return 1
+    else:
+        print("  [PASS] All five primary interfaces are permanent StarterGui objects; no runtime GUI construction found.")
 
     if invalid_enums:
         for inv in invalid_enums:

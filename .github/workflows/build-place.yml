@@ -6,6 +6,7 @@ on:
     paths:
       - "src/**/*.luau"
       - "tools/build_rbxlx.py"
+      - "tools/verify_v1.py"
       - "default.project.json"
       - ".github/workflows/build-place.yml"
   workflow_dispatch:
