@@ -1390,7 +1390,7 @@ def make_jobs_gui_xml(ref: RefGen) -> str:
             f'<int name="TextSize">{size}</int>', color("TextColor3", rgb),
             '<token name="TextXAlignment">0</token>', '<token name="TextYAlignment">1</token>',
             '<bool name="TextWrapped">true</bool>',
-            f'<token name="Font">{EnumFont.GOTHAM_BOLD if bold else EnumFont.GOTHAM}</token>'
+            '<token name="Font">18</token>'
         ], indent=5)
 
     def button(name: str, text: str, x: int, y: int, w: int, h: int,
@@ -1400,7 +1400,7 @@ def make_jobs_gui_xml(ref: RefGen) -> str:
             color("BackgroundColor3", rgb), '<int name="BorderSizePixel">0</int>',
             f'<string name="Text">{xml_escape(text)}</string>', f'<int name="TextSize">{size}</int>',
             color("TextColor3", (245, 248, 252)), '<bool name="AutoButtonColor">true</bool>',
-            '<bool name="TextWrapped">true</bool>', '<token name="Font">1</token>'
+            '<bool name="TextWrapped">true</bool>', '<token name="Font">18</token>'
         ], indent=5)
 
     role_specs = [
@@ -1439,11 +1439,6 @@ def make_jobs_gui_xml(ref: RefGen) -> str:
         item("UIScale", "ResponsiveScale", ['<float name="Scale">1</float>'], indent=3),
         panel
     ], indent=2)
-
-
-class EnumFont:
-    GOTHAM = 0
-    GOTHAM_BOLD = 1
 
 
 def build_place_xml() -> Tuple[str, List[Tuple[str, str, Path]]]:
