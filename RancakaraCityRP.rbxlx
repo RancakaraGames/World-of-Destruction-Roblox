@@ -99508,6 +99508,7 @@ type JobState = {
 	targetName: string,
 	marker: Instance?,
 	actor: Instance?,
+	completing: boolean,
 }
 
 local allowedRoles = {
@@ -99710,6 +99711,7 @@ local function clearJob(player: Player, state: JobState, message: string)
 	state.checkpoint = 0
 	state.target = nil
 	state.targetName = ""
+	state.completing = false
 	player:SetAttribute("JobActive", false)
 	player:SetAttribute("JobTargetName", "")
 	player:SetAttribute("JobTargetPosition", nil)
@@ -99755,7 +99757,11 @@ local function setTarget(player: Player, state: JobState, role: string, point: J
 	end
 
 	prompt.Triggered:Connect(function(triggeringPlayer)
-		if triggeringPlayer ~= player or not state.active or state.marker ~= marker then return end
+		if triggeringPlayer ~= player or not state.active or state.marker ~= marker or state.completing then return end
+		if player:GetAttribute("DataLoaded") ~= true or player:GetAttribute("Role") ~= role then
+			clearJob(player, state, "Your role or player data changed. Start the shift again.")
+			return
+		end
 		local character = player.Character
 		local root = character and character:FindFirstChild("HumanoidRootPart")
 		if not (root and root:IsA("BasePart")) then return end
@@ -99781,8 +99787,10 @@ local function setTarget(player: Player, state: JobState, role: string, point: J
 			state.stage += 1
 			if state.checkpoint >= #routes[role] then
 				-- Pay only after the player has visited all three distinct patrol points.
+				state.completing = true
 				pay(player, rewards[role], "PolicePatrol")
 				state.checkpoint = 1
+				state.completing = false
 				sendMessage(player, "Full patrol circuit complete. +$" .. tostring(rewards[role]) .. ". Begin the next circuit.")
 			else
 				state.checkpoint += 1
@@ -99802,11 +99810,15 @@ local function setTarget(player: Player, state: JobState, role: string, point: J
 				return
 			end
 			local amount = rewards[role] or 0
+			state.completing = true
 			pay(player, amount, role:gsub(" ", "") .. "Job")
 			clearJob(player, state, "Shift completed. +$" .. tostring(amount) .. ". Start another shift when ready.")
 		end
 	end)
 end
+
+local roleRequestTimes: { [number]: number } = {}
+local shiftRequestTimes: { [number]: number } = {}
 
 local function setupPlayer(player: Player)
 	if states[player.UserId] then return end
@@ -99818,6 +99830,7 @@ local function setupPlayer(player: Player)
 		targetName = "",
 		marker = nil,
 		actor = nil,
+		completing = false,
 	}
 	if player:GetAttribute("Role") == nil then player:SetAttribute("Role", "Citizen") end
 	player:SetAttribute("JobActive", false)
@@ -99826,6 +99839,13 @@ local function setupPlayer(player: Player)
 end
 
 SelectRole.OnServerEvent:Connect(function(player: Player, requestedRole: any)
+	if player:GetAttribute("DataLoaded") ~= true then
+		sendMessage(player, "Player data is still loading. Please wait a moment.")
+		return
+	end
+	local now = os.clock()
+	if roleRequestTimes[player.UserId] and now - roleRequestTimes[player.UserId] < 0.5 then return end
+	roleRequestTimes[player.UserId] = now
 	if typeof(requestedRole) ~= "string" or allowedRoles[requestedRole] ~= true then return end
 	local state = states[player.UserId]
 	if not state then return end
@@ -99835,6 +99855,13 @@ SelectRole.OnServerEvent:Connect(function(player: Player, requestedRole: any)
 end)
 
 StartRoleJob.OnServerEvent:Connect(function(player: Player)
+	if player:GetAttribute("DataLoaded") ~= true then
+		sendMessage(player, "Player data is still loading. Please wait a moment.")
+		return
+	end
+	local now = os.clock()
+	if shiftRequestTimes[player.UserId] and now - shiftRequestTimes[player.UserId] < 0.75 then return end
+	shiftRequestTimes[player.UserId] = now
 	local state = states[player.UserId]
 	if not state or state.active then return end
 	local role = tostring(player:GetAttribute("Role") or "Citizen")
@@ -99852,6 +99879,9 @@ StartRoleJob.OnServerEvent:Connect(function(player: Player)
 end)
 
 StopRoleJob.OnServerEvent:Connect(function(player: Player)
+	local now = os.clock()
+	if shiftRequestTimes[player.UserId] and now - shiftRequestTimes[player.UserId] < 0.75 then return end
+	shiftRequestTimes[player.UserId] = now
 	local state = states[player.UserId]
 	if state and state.active then clearJob(player, state, "Shift cancelled.") end
 end)
@@ -99864,6 +99894,8 @@ Players.PlayerRemoving:Connect(function(player)
 	local state = states[player.UserId]
 	if state then removeJobObjects(state) end
 	states[player.UserId] = nil
+	roleRequestTimes[player.UserId] = nil
+	shiftRequestTimes[player.UserId] = nil
 end)
 for _, player in ipairs(Players:GetPlayers()) do task.spawn(setupPlayer, player) end
 ]]></ProtectedString>
