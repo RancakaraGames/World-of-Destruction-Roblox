@@ -476,6 +476,24 @@ def audit_profile_initialization() -> List[str]:
     return errors
 
 
+def audit_city_rp_vehicle_presentation() -> List[str]:
+    """Keep player-facing vehicle catalog copy aligned with city roleplay."""
+    errors: List[str] = []
+    garage = (SRC_DIR / "ServerScriptService" / "GarageAndShopService.script.luau").read_text(encoding="utf-8")
+    catalog = (SRC_DIR / "ReplicatedStorage" / "Shared" / "VehicleCatalog.luau").read_text(encoding="utf-8")
+    shop = (SRC_DIR / "StarterGui" / "SpeedShopUI.client.luau").read_text(encoding="utf-8")
+    for label, source in (("garage catalog", garage), ("shared vehicle catalog", catalog), ("shop UI", shop)):
+        for legacy in ("HELLFIRE", "RAMMER", "CRUSHER", "GOLIATH DOZER", "DEMOLITION SIEGE", "CHAOS MAGNET"):
+            if legacy.lower() in source.lower():
+                errors.append(f"{label} still exposes legacy vehicle wording: {legacy}")
+    for required in ("SPARK COMPACT", "CRUISER V8 SEDAN", "APEX SPORT GT", "RANCH UTILITY PICKUP", "TITAN XL 6X6", "GOLIATH WORK VEHICLE"):
+        if required not in garage or required not in catalog:
+            errors.append(f"City RP vehicle display name is inconsistent or missing: {required}")
+    if 'name="FRONT UTILITY"' not in shop or 'name="SERVICE BONUS"' not in shop:
+        errors.append("Shop upgrade labels are not aligned with city service gameplay")
+    return errors
+
+
 def audit_permanent_gui_bindings() -> Tuple[int, List[str]]:
     """Prevent regressions to runtime-created UI; all primary interfaces must be prebuilt."""
     builder_path = ROOT_DIR / "tools/build_rbxlx.py"
@@ -603,6 +621,7 @@ def main() -> int:
     shared_remotes = extract_remotes_from_shared(remotes_path)
     referenced_remotes, remote_warnings = audit_remote_references(all_luau_files, shared_remotes)
     total_enum_refs, invalid_enums = audit_enum_values(all_luau_files)
+    vehicle_presentation_errors = audit_city_rp_vehicle_presentation()
     permanent_gui_count, gui_errors = audit_permanent_gui_bindings()
     repair_errors = audit_repair_remote_security()
     purchase_errors = audit_garage_purchase_security()
@@ -620,6 +639,13 @@ def main() -> int:
     print(f"  Cross-Script Remote Calls   : {len(referenced_remotes)}")
     print(f"  Verified Roblox Enum.* Refs : {total_enum_refs} (Invalid: {len(invalid_enums)})")
     print(f"  Permanent GUI Builders      : {permanent_gui_count} (Runtime GUI creation errors: {len(gui_errors)})")
+
+    if vehicle_presentation_errors:
+        for error in vehicle_presentation_errors:
+            print(f"  [FAIL] {error}")
+        return 1
+    else:
+        print("  [PASS] Vehicle catalog and shop labels follow City RP presentation.")
 
     if gui_errors:
         for error in gui_errors:
