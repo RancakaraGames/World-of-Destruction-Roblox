@@ -101073,6 +101073,8 @@ local lastMechanicHealAt: { [number]: number } = {}
 local lastSummonAt: { [number]: number } = {}
 local lastVehicleEnterAt: { [number]: number } = {}
 local lastDamageAt: { [Model]: number } = {}
+local lastClientDamageRequestAt: { [number]: number } = {}
+local VEHICLE_DAMAGE_REQUEST_COOLDOWN = 1.0
 local VEHICLE_ENTER_COOLDOWN = 0.4
 
 local MECHANIC_HEAL_RADIUS = (GameConfig and GameConfig.City and GameConfig.City.MechanicHealRadius) or 28
@@ -101949,11 +101951,34 @@ ToggleHeadlightsRemote.OnServerEvent:Connect(function(player: Player, stateOverr
 end)
 
 VehicleDamageRemote.OnServerEvent:Connect(function(player: Player, amount: any)
+	if player.Parent ~= Players or player:GetAttribute("DataLoaded") ~= true then
+		return
+	end
 	local vehicle = playerVehicles[player.UserId]
 	if not vehicle or not vehicle.Parent then
 		return
 	end
-	local dmg = math.clamp(tonumber(amount) or 5, 1, 80)
+
+	-- Client collision reports are hints only: require the owner to be driving
+	-- their own vehicle, reject malformed values, and rate-limit server damage.
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local seat = vehicle:FindFirstChild("DriveSeat")
+	if not humanoid or humanoid.Health <= 0 or not seat or not seat:IsA("VehicleSeat") or seat.Occupant ~= humanoid then
+		return
+	end
+	if typeof(amount) ~= "number" or amount ~= amount or amount == math.huge or amount == -math.huge then
+		return
+	end
+
+	local now = os.clock()
+	local previous = lastClientDamageRequestAt[player.UserId] or 0
+	if now - previous < VEHICLE_DAMAGE_REQUEST_COOLDOWN then
+		return
+	end
+	lastClientDamageRequestAt[player.UserId] = now
+
+	local dmg = math.clamp(math.floor(amount + 0.5), 1, 18)
 	applyDamageToVehicle(vehicle, dmg, nil)
 end)
 
