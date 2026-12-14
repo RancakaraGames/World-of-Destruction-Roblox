@@ -34,6 +34,15 @@ local StopRoleJob = ensureRemote(remotes, "StopRoleJob")
 local CompleteRoleJob = ensureRemote(remotes, "CompleteRoleJob")
 local markerRoot = ensureFolder(Workspace, "ActiveRoleplayJobs")
 
+-- Server-only bridge: emergency dispatch hands an accepted caller location to the active EMS shift.
+local emergencyPatientPickupEvent = ServerStorage:FindFirstChild("EmergencyPatientPickupEvent")
+if not (emergencyPatientPickupEvent and emergencyPatientPickupEvent:IsA("BindableEvent")) then
+	local created = Instance.new("BindableEvent")
+	created.Name = "EmergencyPatientPickupEvent"
+	created.Parent = ServerStorage
+	emergencyPatientPickupEvent = created
+end
+
 -- The economy service connects to this shared server-only BindableEvent.
 local addCashEvent = ServerStorage:WaitForChild("AddCashEvent", 15)
 if not (addCashEvent and addCashEvent:IsA("BindableEvent")) then
@@ -489,6 +498,29 @@ local function setTarget(player: Player, state: JobState, role: string, point: J
 	end)
 end
 
+(emergencyPatientPickupEvent :: BindableEvent).Event:Connect(function(paramedic: Player, caller: Player, position: Vector3, description: string)
+	if paramedic.Parent ~= Players or caller.Parent ~= Players or typeof(position) ~= "Vector3" then return end
+	local state = states[paramedic.UserId]
+	if not state or not state.active or paramedic:GetAttribute("Role") ~= "Paramedic"
+		or paramedic:GetAttribute("JobActive") ~= true or not state.serviceVehicle then
+		return
+	end
+	if state.stage ~= 0 then
+		sendMessage(paramedic, "Finish or cancel your current patient transport before accepting another call.")
+		return
+	end
+	local point: JobPoint = {
+		name = "Emergency pickup • " .. caller.DisplayName,
+		position = position,
+		action = "Load patient",
+		object = string.sub(description, 1, 48),
+	}
+	state.stage = 1
+	state.checkpoint = 1
+	setTarget(paramedic, state, "Paramedic", point)
+	sendMessage(paramedic, "Emergency location received. Drive the ambulance to " .. caller.DisplayName .. " and load the patient.")
+end)
+
 local roleRequestTimes: { [number]: number } = {}
 local shiftRequestTimes: { [number]: number } = {}
 
@@ -552,11 +584,23 @@ StartRoleJob.OnServerEvent:Connect(function(player: Player)
 		state.serviceVehicle = ambulance
 	end
 	state.active = true
-	state.stage = 1
-	state.checkpoint = 1
 	player:SetAttribute("JobActive", true)
-	setTarget(player, state, role, route[1])
-	sendMessage(player, "Shift started. Go to the gold marker and use its interaction prompt.")
+	if role == "Paramedic" then
+		-- EMS shifts wait for a real player emergency call instead of a fixed scripted pickup.
+		state.stage = 0
+		state.checkpoint = 0
+		state.target = nil
+		state.targetName = "Awaiting emergency dispatch"
+		player:SetAttribute("JobStage", 0)
+		player:SetAttribute("JobTargetName", "Awaiting emergency dispatch")
+		player:SetAttribute("JobTargetPosition", nil)
+		sendMessage(player, "EMS shift started. Open the Emergency app and accept a player call to receive a pickup location.")
+	else
+		state.stage = 1
+		state.checkpoint = 1
+		setTarget(player, state, role, route[1])
+		sendMessage(player, "Shift started. Go to the gold marker and use its interaction prompt.")
+	end
 end)
 
 StopRoleJob.OnServerEvent:Connect(function(player: Player)
