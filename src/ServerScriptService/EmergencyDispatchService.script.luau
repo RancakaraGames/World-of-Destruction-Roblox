@@ -101,7 +101,8 @@ end
 
 local function broadcast()
 	for _, player in ipairs(Players:GetPlayers()) do
-		if isOnDutyParamedic(player) then
+		-- Keep the dispatch board synchronized for Paramedics who just arrived and moved to patient pickup.
+		if player:GetAttribute("Role") == "Paramedic" then
 			local list, assignedId = snapshotFor(player)
 			EmergencyDispatchUpdate:FireClient(player, list, assignedId)
 		end
@@ -293,6 +294,7 @@ end)
 for _, player in ipairs(Players:GetPlayers()) do
 	player:GetAttributeChangedSignal("JobActive"):Connect(broadcast)
 	player:GetAttributeChangedSignal("Role"):Connect(broadcast)
+	player:GetAttributeChangedSignal("JobStage"):Connect(broadcast)
 end
 
 print("[EmergencyDispatchService] In-game emergency calls and EMS dispatch are ready.")
