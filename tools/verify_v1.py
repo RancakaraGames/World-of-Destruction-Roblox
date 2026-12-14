@@ -520,6 +520,31 @@ def audit_permanent_gui_bindings() -> Tuple[int, List[str]]:
     return len(required_builders), errors
 
 
+
+def audit_monetization_security() -> List[str]:
+    errors: List[str] = []
+    monetization = (SRC_DIR / "ServerScriptService" / "MonetizationService.script.luau").read_text(encoding="utf-8")
+    avatar = (SRC_DIR / "ServerScriptService" / "AvatarCustomizationService.script.luau").read_text(encoding="utf-8")
+    catalog = (SRC_DIR / "ReplicatedStorage" / "Shared" / "AvatarCatalog.luau").read_text(encoding="utf-8")
+
+    # Paid grants in production must never be triggered by placeholder IDs.
+    if "if RunService:IsStudio() then\\n\\t\\t\\tapplyGamePassBenefits" not in monetization:
+        errors.append("GamePass sandbox grants must be restricted to Roblox Studio")
+    if "if RunService:IsStudio() then\\n\\t\\t\\texecuteDevProductGrant" not in monetization:
+        errors.append("Developer Product sandbox grants must be restricted to Roblox Studio")
+    if "elseif passEntry.PassId > 0 then" not in monetization or "elseif prodEntry.ProductId > 0 then" not in monetization:
+        errors.append("Live Robux purchases must require configured positive asset IDs")
+    if "return Enum.ProductPurchaseDecision.NotProcessedYet" not in monetization:
+        errors.append("Unresolved developer product receipts must remain pending")
+    if "Robux avatar purchases are temporarily unavailable" not in avatar:
+        errors.append("Avatar Robux purchases must remain disabled until receipt processing is connected")
+    if "item.ProductId <= 0" in avatar or "bundle.ProductId <= 0" in avatar:
+        errors.append("Placeholder avatar product IDs must not unlock paid items")
+    if "ProductId = 0" not in catalog:
+        errors.append("Expected placeholder product IDs should remain explicit until configured")
+    return errors
+
+
 def main() -> int:
     print("=" * 72)
     print("  RANCAKARA CITY RP v1.0 — AUTOMATED QA & INTEGRATION VERIFIER")
@@ -569,6 +594,7 @@ def main() -> int:
     job_errors = audit_roleplay_job_security()
     vehicle_errors = audit_vehicle_remote_security()
     profile_init_errors = audit_profile_initialization()
+    monetization_errors = audit_monetization_security()
 
     print("-" * 72)
     print(f"  Total Luau Scripts Verified : {len(all_luau_files)}")
@@ -619,6 +645,13 @@ def main() -> int:
         return 1
     else:
         print("  [PASS] Vehicle entry is throttled and accepts only tagged Workspace vehicles.")
+
+    if monetization_errors:
+        for error in monetization_errors:
+            print(f"  [FAIL] {error}")
+        return 1
+    else:
+        print("  [PASS] Robux sandbox grants are Studio-only; live purchases require configured IDs and unresolved receipts stay pending.")
 
     if profile_init_errors:
         for error in profile_init_errors:
