@@ -103724,12 +103724,15 @@ local function buildRancakaraCity()
 				makePart(CityRoot, "SidewalkBlockE", Vector3.new(sideW, 0.20, usable), CFrame.new(origin + Vector3.new(ROAD_WIDTH * 0.5 + sideW * 0.5, 0.20, 0)), Color3.fromRGB(68, 74, 84), Enum.Material.Concrete, true)
 			end
 
-			-- Streetlights, Fire Hydrants & Easy-Smash Street Clutter Rows on every block perimeter
+			-- Two streetlights per block; alternate the diagonal to preserve coverage with fewer mobile parts.
 			local edge = usable * 0.5 - 3.5
-			spawnStreetLight(origin + Vector3.new(-edge, 0.3, -edge), 45)
-			spawnStreetLight(origin + Vector3.new(edge, 0.3, -edge), 135)
-			spawnStreetLight(origin + Vector3.new(-edge, 0.3, edge), -45)
-			spawnStreetLight(origin + Vector3.new(edge, 0.3, edge), -135)
+			if (math.abs(bx) + math.abs(bz)) % 2 == 0 then
+				spawnStreetLight(origin + Vector3.new(-edge, 0.3, -edge), 45)
+				spawnStreetLight(origin + Vector3.new(edge, 0.3, edge), -135)
+			else
+				spawnStreetLight(origin + Vector3.new(edge, 0.3, -edge), 135)
+				spawnStreetLight(origin + Vector3.new(-edge, 0.3, edge), -45)
+			end
 			spawnFireHydrant(origin + Vector3.new(-edge, 0.3, 0))
 			spawnFireHydrant(origin + Vector3.new(edge, 0.3, 0))
 			spawnStreetClutterRow(origin + Vector3.new(-edge + 2.5, 0.3, -18), 90)
