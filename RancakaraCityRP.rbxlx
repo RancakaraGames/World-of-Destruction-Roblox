@@ -97862,6 +97862,7 @@ export type UpgradeTracks = {
 export type PlayerProfile = {
 	SchemaVersion: number,
 	Cash: number,
+	BankBalance: number,
 	HighScore: number,
 	ChaosScore: number,
 	MaxCombo: number,
@@ -97914,6 +97915,7 @@ local function createDefaultProfile(): PlayerProfile
 	return {
 		SchemaVersion = SCHEMA_VERSION,
 		Cash = STARTING_CASH,
+		BankBalance = 0,
 		HighScore = 0,
 		ChaosScore = 0,
 		MaxCombo = 0,
@@ -98012,6 +98014,7 @@ local UpdatePlayerDataEvent = ensureBindableEvent(ServerStorage, "UpdatePlayerDa
 local GetPlayerDataFunction = ensureBindableFunction(ServerStorage, "GetPlayerDataFunction")
 local SavePlayerDataEvent = ensureBindableEvent(ServerStorage, "SavePlayerDataEvent")
 local SpendCashFunction = ensureBindableFunction(ServerStorage, "SpendCashFunction")
+local BankTransferFunction = ensureBindableFunction(ServerStorage, "BankTransferFunction")
 
 -- Mirror aliases in ServerStorage.Events
 ensureBindableEvent(serverEventsFolder, "PlayerDataLoadedEvent")
@@ -98067,6 +98070,7 @@ local function reconcileProfile(raw: any): PlayerProfile
 
 	profile.SchemaVersion = SCHEMA_VERSION
 	profile.Cash = sanitizeCash(raw.Cash)
+	profile.BankBalance = math.clamp(math.floor(tonumber(raw.BankBalance) or 0), 0, MAX_CASH)
 	profile.ChaosScore = math.max(0, math.floor(tonumber(raw.ChaosScore) or 0))
 	profile.HighScore = math.max(profile.ChaosScore, math.floor(tonumber(raw.HighScore) or 0))
 	profile.MaxCombo = math.max(0, math.floor(tonumber(raw.MaxCombo) or 0))
@@ -98123,6 +98127,7 @@ local function deepCopyProfile(src: PlayerProfile): PlayerProfile
 	local copy = createDefaultProfile()
 	copy.SchemaVersion = src.SchemaVersion
 	copy.Cash = src.Cash
+	copy.BankBalance = src.BankBalance
 	copy.HighScore = src.HighScore
 	copy.ChaosScore = src.ChaosScore
 	copy.MaxCombo = src.MaxCombo
@@ -98248,6 +98253,7 @@ local function applyProfileToPlayer(player: Player, profile: PlayerProfile)
 
 	-- Core Economy & Progression Attributes
 	player:SetAttribute("Cash", profile.Cash)
+	player:SetAttribute("BankBalance", profile.BankBalance)
 	player:SetAttribute("ChaosScore", profile.ChaosScore)
 	player:SetAttribute("HighScore", profile.HighScore)
 	player:SetAttribute("MaxCombo", profile.MaxCombo)
@@ -98301,6 +98307,10 @@ local function captureAttributesIntoProfile(player: Player, profile: PlayerProfi
 	local cashAttr = player:GetAttribute("Cash")
 	if type(cashAttr) == "number" then
 		profile.Cash = sanitizeCash(cashAttr)
+	end
+	local bankAttr = player:GetAttribute("BankBalance")
+	if type(bankAttr) == "number" then
+		profile.BankBalance = math.clamp(math.floor(bankAttr), 0, MAX_CASH)
 	end
 
 	local chaosAttr = player:GetAttribute("ChaosScore")
@@ -98573,6 +98583,44 @@ GetProfileRemote.OnServerInvoke = function(player: Player): PlayerProfile?
 end
 
 -- Central, server-authoritative wallet debit used by garage and shop purchases.
+-- ATM transfers are server-only and update the persistent profile atomically.
+BankTransferFunction.OnInvoke = function(playerValue: any, directionValue: any, amountValue: any): (boolean, number, number, string)
+	if typeof(playerValue) ~= "Instance" or not playerValue:IsA("Player") then return false, 0, 0, "Invalid player" end
+	local player = playerValue :: Player
+	if player.Parent ~= Players or player:GetAttribute("DataLoaded") ~= true then return false, 0, 0, "Profile is not ready" end
+	local profile = activeProfiles[player.UserId]
+	if not profile then return false, 0, 0, "Profile is unavailable" end
+	if directionValue ~= "Deposit" and directionValue ~= "Withdraw" then return false, profile.Cash, profile.BankBalance, "Invalid transaction" end
+	local amount = tonumber(amountValue)
+	if not amount or amount ~= amount or amount == math.huge or amount == -math.huge then return false, profile.Cash, profile.BankBalance, "Invalid amount" end
+	local value = math.floor(amount)
+	if value < 100 or value > 10000 or value % 100 ~= 0 then return false, profile.Cash, profile.BankBalance, "Choose an amount from $100 to $10,000 in $100 steps" end
+	local cash = sanitizeCash(player:GetAttribute("Cash"))
+	local bank = math.clamp(math.floor(profile.BankBalance), 0, MAX_CASH)
+	if directionValue == "Deposit" then
+		if cash < value then return false, cash, bank, "Not enough cash" end
+		if bank > MAX_CASH - value then return false, cash, bank, "Bank account limit reached" end
+		cash -= value
+		bank += value
+	else
+		if bank < value then return false, cash, bank, "Insufficient bank balance" end
+		if cash > MAX_CASH - value then return false, cash, bank, "Wallet limit reached" end
+		cash += value
+		bank -= value
+	end
+	profile.Cash = cash
+	profile.BankBalance = bank
+	player:SetAttribute("Cash", cash)
+	player:SetAttribute("BankBalance", bank)
+	local leaderstats = player:FindFirstChild("leaderstats")
+	local cashValue = leaderstats and leaderstats:FindFirstChild("Cash")
+	if cashValue and cashValue:IsA("IntValue") then cashValue.Value = cash end
+	dirtyFlags[player.UserId] = true
+	local delta = if directionValue == "Deposit" then -value else value
+	WalletUpdatedRemote:FireClient(player, cash, delta, "Bank " .. tostring(directionValue))
+	return true, cash, bank, "Transaction complete"
+end
+
 SpendCashFunction.OnInvoke = function(playerValue: any, amountValue: any, reasonValue: any): boolean
 	if typeof(playerValue) ~= "Instance" or not playerValue:IsA("Player") then return false end
 	local player = playerValue :: Player
