@@ -515,8 +515,8 @@ def audit_vehicle_fuel_rp() -> List[str]:
             errors.append(f"Fuel service missing required server behavior: {required}")
     if 'CollectionService:AddTag(m, "CityFuelPump")' not in world or 'prompt.Name = "RefuelVehiclePrompt"' not in world:
         errors.append("Gas station fuel pumps are not interactive")
-    if 'vehicle:SetAttribute("Fuel", 100)' not in vehicle:
-        errors.append("New vehicles do not start with a fuel value")
+    if 'vehicle:SetAttribute("Fuel", math.clamp(tonumber(player:GetAttribute("VehicleFuel")) or 100, 0, 100))' not in vehicle:
+        errors.append("New vehicles do not initialize fuel from the saved player profile")
     if 'WaitForChild("Fuel")' not in hud or 'GetAttribute("Fuel")' not in hud:
         errors.append("Vehicle HUD does not display fuel")
     if 'label("Fuel", "FUEL 100%"' not in builder:
