@@ -1004,6 +1004,44 @@ local function buildMidRiseCommercialBlock(origin: Vector3, variant: number)
 	end -- selected tower quadrant
 end
 
+local function buildResidentialBlock(origin: Vector3, variant: number)
+	-- Low-rise apartment neighborhood to break up the downtown skyline.
+	local palettes = {
+		{ wall = Color3.fromRGB(176, 157, 132), trim = Color3.fromRGB(76, 82, 92), glass = Color3.fromRGB(92, 145, 172) },
+		{ wall = Color3.fromRGB(150, 154, 151), trim = Color3.fromRGB(92, 76, 64), glass = Color3.fromRGB(105, 157, 180) },
+		{ wall = Color3.fromRGB(190, 174, 145), trim = Color3.fromRGB(88, 86, 78), glass = Color3.fromRGB(100, 150, 174) },
+	}
+	local palette = palettes[(math.abs(variant) % #palettes) + 1]
+	local buildings = {
+		{ x = -36, z = -27, height = 54 + (math.abs(variant) % 3) * 5, name = "MapleCourtApartments" },
+		{ x = 36, z = 27, height = 62 + (math.abs(variant * 3) % 3) * 5, name = "RiversideResidences" },
+	}
+	for _, spec in ipairs(buildings) do
+		local center = origin + Vector3.new(spec.x, 0, spec.z)
+		local model = Instance.new("Model")
+		model.Name = spec.name
+		local body = makePart(model, "ApartmentStructure", Vector3.new(46, spec.height, 40), CFrame.new(center + Vector3.new(0, spec.height * 0.5, 0)), palette.wall, Enum.Material.Concrete, true)
+		makePart(model, "RoofParapet", Vector3.new(48, 2.2, 42), CFrame.new(center + Vector3.new(0, spec.height + 1.1, 0)), palette.trim, Enum.Material.Concrete, true)
+		makePart(model, "GroundFloorBand", Vector3.new(46.4, 10, 40.4), CFrame.new(center + Vector3.new(0, 5, 0)), palette.trim, Enum.Material.Concrete, true)
+		local sign = makePart(model, "ResidentialSign", Vector3.new(20, 2.8, 0.5), CFrame.new(center + Vector3.new(0, 11, -20.4)), Color3.fromRGB(34, 43, 54), Enum.Material.Metal, false)
+		addSurfaceSign(sign, spec.name == "MapleCourtApartments" and "MAPLE COURT" or "RIVERSIDE RESIDENCES", Color3.fromRGB(244, 220, 174), Enum.NormalId.Front)
+		for floor = 1, 3 do
+			local y = 15 + floor * 10
+			for _, x in ipairs({ -15, -5, 5, 15 }) do
+				local window = makePart(model, "ApartmentWindow", Vector3.new(4.2, 5.8, 0.35), CFrame.new(center + Vector3.new(x, y, -20.22)), palette.glass, Enum.Material.Glass, false)
+				window.Reflectance = 0.12
+			end
+		end
+		makePart(model, "EntryDoor", Vector3.new(5, 8, 0.6), CFrame.new(center + Vector3.new(0, 4, -20.5)), Color3.fromRGB(42, 55, 66), Enum.Material.Glass, false)
+		model.PrimaryPart = body
+		model.Parent = BuildingsFolder
+	end
+	spawnCityTree(origin + Vector3.new(-61, 0.3, 0))
+	spawnCityTree(origin + Vector3.new(61, 0.3, 0))
+	spawnBench(origin + Vector3.new(0, 0.3, 54), 90)
+	spawnBusStop(origin + Vector3.new(0, 0.3, -58), 180)
+end
+
 local function buildGasStation(origin: Vector3)
 	local m = Instance.new("Model")
 	m.Name = "RancakaraGasStation"
@@ -1601,6 +1639,9 @@ local function buildRancakaraCity()
 			elseif bx <= -1 and bz >= 1 then
 				-- Green Central Park district
 				buildSuburbanParkBlock(origin)
+			elseif math.abs(bx) >= 2 and bz <= 0 then
+				-- Outer residential neighborhoods: smaller apartments, local transit, and street furniture.
+				buildResidentialBlock(origin, bx * 7 + bz * 13)
 			elseif math.abs(bx) <= 1 and math.abs(bz) <= 1 then
 				-- Dense 4-Tower Downtown Manhattan Skyscraper Core (165 to 285 studs tall)
 				local isEastCrown = (bx == 1 and bz == -1)
