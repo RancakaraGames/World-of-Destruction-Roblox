@@ -460,7 +460,7 @@ function AvatarCatalog.ApplyLoadoutToCharacter(character: Model, loadout: Avatar
 			description.Shirt = outfitItem.ShirtAssetId
 			description.Pants = outfitItem.PantsAssetId
 			local applied, applyError = pcall(function()
-				humanoid:ApplyDescriptionAsync(description, Enum.AssetTypeVerification.Default)
+				humanoid:ApplyDescriptionAsync(description)
 			end)
 			if not applied then
 				warn("[AvatarCatalog] Could not apply classic clothing for " .. tostring(outfitItem.Id) .. ": " .. tostring(applyError))

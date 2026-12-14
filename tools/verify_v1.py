@@ -454,7 +454,7 @@ def audit_real_avatar_clothing() -> List[str]:
         "humanoid:GetAppliedDescription()",
         "description.Shirt = outfitItem.ShirtAssetId",
         "description.Pants = outfitItem.PantsAssetId",
-        "humanoid:ApplyDescriptionAsync(description, Enum.AssetTypeVerification.Default)",
+        "humanoid:ApplyDescriptionAsync(description)",
         "description:Destroy()",
     ):
         if required not in catalog:
