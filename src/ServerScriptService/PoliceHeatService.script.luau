@@ -162,7 +162,7 @@ local function bindPlayerCharacter(target: Player, character: Model)
 		{ name = "PoliceDetainPrompt", action = "Detain", key = Enum.KeyCode.E, gamepad = Enum.KeyCode.ButtonX, hold = 1.0, kind = "Detain" },
 		{ name = "PoliceReleasePrompt", action = "Release", key = Enum.KeyCode.R, gamepad = Enum.KeyCode.ButtonY, hold = 0.5, kind = "Release" },
 		{ name = "PoliceCitationPrompt", action = "Issue $250 Citation", key = Enum.KeyCode.T, gamepad = Enum.KeyCode.ButtonB, hold = 1.2, kind = "Citation" },
-		{ name = "PoliceArrestPrompt", action = "Arrest & Book", key = Enum.KeyCode.G, gamepad = Enum.KeyCode.ButtonY, hold = 2.0, kind = "Arrest" },
+		{ name = "PoliceArrestPrompt", action = "Arrest & Book", key = Enum.KeyCode.G, gamepad = Enum.KeyCode.ButtonA, hold = 2.0, kind = "Arrest" },
 	}
 	for _, spec in ipairs(actions) do
 		local prompt = Instance.new("ProximityPrompt")
