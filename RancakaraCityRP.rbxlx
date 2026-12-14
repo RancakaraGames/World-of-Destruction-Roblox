@@ -93203,14 +93203,14 @@ return Types
 	in Rancakara City RP (Rancakara City).
 
 	Archetypes:
-	  1. Compact      - Starter nimble hatchback ("TURBO POCKET")
-	  2. Sedan        - Balanced city cruiser ("CRUISER V8")
-	  3. Muscle       - High-torque drift machine with blower hood ("HELLFIRE GT")
-	  4. SUV          - Heavy off-road rammer ("TITAN 4x4")
-	  5. Pickup       - Utility truck with open bed ("RANCH RAMMER")
-	  6. Sports       - Superfast aerodynamic coupe with spoiler & neon accents ("APEX GT")
-	  7. MonsterTruck - Massive tires, high suspension, crushes smaller objects ("CRUSHER XL")
-	  8. Bulldozer    - Ultimate destruction vehicle with heavy front blade ("GOLIATH DOZER" / ArmoredTank)
+	  1. Compact      - Starter nimble hatchback ("SPARK COMPACT")
+	  2. Sedan        - Balanced city cruiser ("CRUISER V8 SEDAN")
+	  3. Muscle       - High-performance coupe ("APEX SPORT GT")
+	  4. SUV          - Everyday 4x4 ("TITAN 4x4")
+	  5. Pickup       - Utility truck with open bed ("RANCH UTILITY PICKUP")
+	  6. Sports       - High-performance aerodynamic coupe ("APEX HYPER GT")
+	  7. MonsterTruck - Large off-road 6x6 with elevated suspension ("TITAN XL 6X6")
+	  8. Bulldozer    - Heavy industrial work vehicle ("GOLIATH WORK VEHICLE" / ArmoredTank)
 ]]
 
 local CollectionService = game:GetService("CollectionService")
@@ -93412,7 +93412,7 @@ VehicleCatalog.Archetypes = {
 	SUV = {
 		Id = "SUV",
 		DisplayName = "TITAN 4x4",
-		Tagline = "Heavy off-road armor + strong impact",
+		Tagline = "Comfortable 4x4 for city trips and rough roads",
 		Category = "Heavy",
 		UnlockCost = 900,
 		CoinReward = 24,
@@ -93444,8 +93444,8 @@ VehicleCatalog.Archetypes = {
 
 	Pickup = {
 		Id = "Pickup",
-		DisplayName = "RANCH RAMMER",
-		Tagline = "High-torque utility ramming truck",
+		DisplayName = "RANCH UTILITY PICKUP",
+		Tagline = "Practical pickup with a spacious utility bed",
 		Category = "Heavy",
 		UnlockCost = 1200,
 		CoinReward = 26,
@@ -93511,9 +93511,9 @@ VehicleCatalog.Archetypes = {
 
 	MonsterTruck = {
 		Id = "MonsterTruck",
-		DisplayName = "CRUSHER XL",
-		Tagline = "Massive tires, high suspension, crushes obstacles",
-		Category = "Demolition",
+		DisplayName = "TITAN XL 6X6",
+		Tagline = "Large off-road 6x6 built for rough terrain",
+		Category = "Offroad",
 		UnlockCost = 3500,
 		CoinReward = 42,
 		SpawnWeight = 1,
@@ -93545,8 +93545,8 @@ VehicleCatalog.Archetypes = {
 
 	Bulldozer = {
 		Id = "Bulldozer",
-		DisplayName = "GOLIATH DOZER",
-		Tagline = "Ultimate armored destruction vehicle with heavy front plow",
+		DisplayName = "GOLIATH WORK VEHICLE",
+		Tagline = "Heavy industrial vehicle for construction roleplay",
 		Category = "Demolition",
 		UnlockCost = 5500,
 		CoinReward = 60,
@@ -95926,8 +95926,8 @@ export type VehicleSpec = {
 local VEHICLE_CATALOG: { [string]: VehicleSpec } = {
 	Compact = {
 		Id = "Compact",
-		DisplayName = "TURBO POCKET",
-		Tagline = "Nimble cornering + drift pro",
+		DisplayName = "SPARK COMPACT",
+		Tagline = "Easy parking and nimble city handling",
 		Price = 0,
 		BaseHealth = 100,
 		BaseTopSpeed = 0.98,
@@ -95938,8 +95938,8 @@ local VEHICLE_CATALOG: { [string]: VehicleSpec } = {
 	},
 	Sedan = {
 		Id = "Sedan",
-		DisplayName = "CRUISER V8",
-		Tagline = "Balanced street bruiser with reinforced bumpers",
+		DisplayName = "CRUISER V8 SEDAN",
+		Tagline = "Comfortable everyday sedan with balanced performance",
 		Price = 1500,
 		BaseHealth = 125,
 		BaseTopSpeed = 1.00,
@@ -95950,8 +95950,8 @@ local VEHICLE_CATALOG: { [string]: VehicleSpec } = {
 	},
 	Muscle = {
 		Id = "Muscle",
-		DisplayName = "HELLFIRE GT",
-		Tagline = "Supercharged torque monster made for smoky burnouts",
+		DisplayName = "APEX SPORT GT",
+		Tagline = "High-performance coupe with strong acceleration",
 		Price = 4500,
 		BaseHealth = 140,
 		BaseTopSpeed = 1.05,
@@ -95963,7 +95963,7 @@ local VEHICLE_CATALOG: { [string]: VehicleSpec } = {
 	SUV = {
 		Id = "SUV",
 		DisplayName = "TITAN 4x4",
-		Tagline = "Heavy armor + strong impact",
+		Tagline = "Comfortable 4x4 for city trips and rough roads",
 		Price = 9000,
 		BaseHealth = 175,
 		BaseTopSpeed = 0.96,
@@ -95974,8 +95974,8 @@ local VEHICLE_CATALOG: { [string]: VehicleSpec } = {
 	},
 	Pickup = {
 		Id = "Pickup",
-		DisplayName = "RANCH RAMMER",
-		Tagline = "High-torque ramming truck",
+		DisplayName = "RANCH UTILITY PICKUP",
+		Tagline = "Practical pickup with a spacious utility bed",
 		Price = 15000,
 		BaseHealth = 185,
 		BaseTopSpeed = 0.97,
@@ -95986,7 +95986,7 @@ local VEHICLE_CATALOG: { [string]: VehicleSpec } = {
 	},
 	Sports = {
 		Id = "Sports",
-		DisplayName = "APEX GT",
+		DisplayName = "APEX HYPER GT",
 		Tagline = "Top speed + sharp handling",
 		Price = 28000,
 		BaseHealth = 130,
@@ -95998,8 +95998,8 @@ local VEHICLE_CATALOG: { [string]: VehicleSpec } = {
 	},
 	MonsterTruck = {
 		Id = "MonsterTruck",
-		DisplayName = "CRUSHER XL",
-		Tagline = "Oversized tires flatten traffic and street props",
+		DisplayName = "TITAN XL 6X6",
+		Tagline = "Large off-road 6x6 built for rough terrain",
 		Price = 50000,
 		BaseHealth = 250,
 		BaseTopSpeed = 1.02,
@@ -96010,8 +96010,8 @@ local VEHICLE_CATALOG: { [string]: VehicleSpec } = {
 	},
 	Bulldozer = {
 		Id = "Bulldozer",
-		DisplayName = "GOLIATH DOZER",
-		Tagline = "Colossal demolition siege rig",
+		DisplayName = "GOLIATH WORK VEHICLE",
+		Tagline = "Heavy industrial vehicle for construction roleplay",
 		Price = 95000,
 		BaseHealth = 380,
 		BaseTopSpeed = 0.90,
@@ -96098,28 +96098,28 @@ local UPGRADE_COSTS: { [number]: number } = {
 local TRACK_METADATA: { [string]: { Name: TrackName, DisplayName: string, Description: string } } = {
 	Engine = {
 		Name = "Engine",
-		DisplayName = "V8 TWIN-TURBO ENGINE",
-		Description = "Boosts Top Speed & Acceleration (+8% speed, +10% acceleration per level)",
+		DisplayName = "PERFORMANCE ENGINE",
+		Description = "Improves top speed and acceleration with each level",
 	},
 	Armor = {
 		Name = "Armor",
-		DisplayName = "REINFORCED CHASSIS ARMOR",
-		Description = "Increases Vehicle Max Health & Impact Resistance (+25% HP, -10% damage taken per level)",
+		DisplayName = "CHASSIS DURABILITY",
+		Description = "Increases vehicle durability and reduces collision damage",
 	},
 	Nitro = {
 		Name = "Nitro",
-		DisplayName = "HYPER NITRO INJECTOR",
-		Description = "Increases Boost Power & Nitro Recharge Rate (+12% power, +18% recharge per level)",
+		DisplayName = "BOOST SYSTEM",
+		Description = "Improves boost power and recharge rate with each level",
 	},
 	Plow = {
 		Name = "Plow",
-		DisplayName = "HEAVY DEMOLITION PLOW",
-		Description = "Amplifies Ramming Force & lowers Destruction Speed Threshold (+20% ramming force per level)",
+		DisplayName = "FRONT UTILITY ATTACHMENT",
+		Description = "Upgrades the vehicle front attachment for heavy-duty utility use",
 	},
 	Magnet = {
 		Name = "Magnet",
-		DisplayName = "CASH & CHAOS MAGNET",
-		Description = "Multiplies all Cash & Chaos Points earned up to 2.0x at Level 5",
+		DisplayName = "SERVICE REWARD BONUS",
+		Description = "Increases cash earned from completed city activities",
 	},
 }
 
@@ -104846,7 +104846,7 @@ for _,k in ipairs({"Speed","Handling","Armor","Utility"}) do bars[string.lower(k
 local vehicleData={
  {id="Compact",name="SPARK COMPACT",price=0,speed=.55,handling=.88,armor=.40,utility=.35,tier="CITY COMPACT • EVERYDAY DRIVE",color=Color3.fromRGB(65,205,255)},
  {id="Sedan",name="CRUISER V8 SEDAN",price=1500,speed=.65,handling=.78,armor=.55,utility=.50,tier="CITY SEDAN • DAILY DRIVER",color=Color3.fromRGB(75,235,130)},
- {id="Muscle",name="HELLFIRE MUSCLE",price=4500,speed=.82,handling=.68,armor=.65,utility=.72,tier="SPORT MUSCLE • PERFORMANCE",color=Color3.fromRGB(110,245,150)},
+ {id="Muscle",name="APEX SPORT GT",price=4500,speed=.82,handling=.68,armor=.65,utility=.72,tier="SPORT MUSCLE • PERFORMANCE",color=Color3.fromRGB(110,245,150)},
  {id="SUV",name="TITAN 4X4 SUV",price=9000,speed=.70,handling=.65,armor=.82,utility=.80,tier="UTILITY SUV • HEAVY DUTY",color=Color3.fromRGB(255,200,50)},
  {id="Pickup",name="RANCH UTILITY PICKUP",price=15000,speed=.74,handling=.64,armor=.85,utility=.86,tier="UTILITY PICKUP • WORK READY",color=Color3.fromRGB(255,175,45)},
  {id="Sports",name="APEX HYPER GT",price=28000,speed=.98,handling=.94,armor=.58,utility=.65,tier="SPORTS CLASS • HIGH PERFORMANCE",color=Color3.fromRGB(255,150,40)},
