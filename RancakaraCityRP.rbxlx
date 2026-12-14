@@ -100391,7 +100391,13 @@ local function isPatientSecuredForDelivery(player: Player, actor: Instance?): bo
 end
 
 local function clearJob(player: Player, state: JobState, message: string)
+	local restorePersonalVehicle = state.serviceVehicle ~= nil
 	removeJobObjects(state)
+	if restorePersonalVehicle and SpawnPlayerVehicleEvent and SpawnPlayerVehicleEvent:IsA("BindableEvent")
+		and player.Parent == Players and player:GetAttribute("DataLoaded") == true then
+		-- Return the player's saved/equipped vehicle after the EMS-only ambulance is dismissed.
+		SpawnPlayerVehicleEvent:Fire(player, nil, nil, false)
+	end
 	state.active = false
 	state.stage = 0
 	state.checkpoint = 0
