@@ -106423,16 +106423,13 @@ end)
 					<ProtectedString name="Source"><![CDATA[--!strict
 --[[
 	VehicleClientController.client.luau
-	High-playability arcade driving controller for Rancakara City RP (Rancakara City).
+	Roleplay-focused vehicle controller for Rancakara City RP.
 
 	Features:
 	  - Instant-response keyboard (W/A/S/D + Arrow keys), gamepad, touch, and VehicleSeat inputs
 	  - Physics velocity & critically-damped hover suspension updated in RunService.Heartbeat
 	  - Smooth curb/sidewalk/ramp climb assist so vehicles never snag on seams
-	  - Handbrake drifting (Space / R1 / Touch) with lateral slip & drift angle scoring
-	  - Regenerating Nitro boost (LeftShift / L1 / Touch) with flame particles & camera FOV surge
-	  - Mid-air pitch/roll stunt control (W/A/S/D) + airtime tracker reporting "MEGA AIR!" to server
-	  - High-speed near-miss detector against traffic & police vehicles ("NEAR MISS!")
+	  - Handbrake for controlled low-grip stopping; no nitro, stunt rewards, or arcade near-miss scoring
 	  - Real-time 4-wheel spin, front-axle steering, and visual body pitch/roll suspension tilt in RenderStepped
 	  - Headlight toggle (L key + automatic night activation based on Lighting.ClockTime)
 ]]
@@ -106475,29 +106472,15 @@ end
 -- Arcade Driving Constants (tuned from Swift VehicleConfig & VehicleController)
 --------------------------------------------------------------------------------
 local BASE_FOV = 70
-local BOOST_FOV_ADD = 14
 local SPEED_FOV_ADD = 6
 
-local BOOST_SPEED_MULTIPLIER = 1.62
-local BOOST_ACCEL_MULTIPLIER = 2.15
-local NITRO_REGEN_RATE = 0.42         -- seconds of fuel recovered per second
-local NITRO_REGEN_DELAY = 1.1         -- delay after releasing boost before regen
 
 local DRIFT_MIN_SPEED = 24            -- studs/s minimum forward speed to hold drift
-local DRIFT_STEER_MULTIPLIER = 1.45   -- sharper yaw rate while drifting
-local DRIFT_SLIP_ANGLE_MAX = math.rad(22)
 local DRIFT_LATERAL_GRIP = 0.14       -- lower = longer sideways slide
 local NORMAL_LATERAL_GRIP = 0.86      -- crisp lateral grip when not drifting
 
 local AIR_PITCH_TORQUE = 1.8          -- rad/s^2 bounded air pitch control
 local AIR_ROLL_TORQUE = 2.4           -- rad/s^2 bounded air roll control
-local MIN_STUNT_AIRTIME = 0.65        -- seconds in air to trigger MEGA AIR bonus
-local MIN_DRIFT_SCORE_TIME = 0.65     -- seconds of drift to trigger DRIFT KING bonus
-
-local NEAR_MISS_MIN_SPEED = 42        -- studs/s required for near-miss detection
-local NEAR_MISS_MAX_DIST = 14.5       -- studs center-to-center threshold
-local NEAR_MISS_MIN_DIST = 5.2        -- closer than this counts as a scrape/hit
-local NEAR_MISS_COOLDOWN = 2.5        -- per-vehicle cooldown (seconds)
 
 --------------------------------------------------------------------------------
 -- Active Driving State
@@ -106520,10 +106503,6 @@ local isDrifting = false
 local driftDuration = 0
 local driftReportTimer = 0
 
-local isBoosting = false
-local nitroFuel = 4.0
-local nitroMax = 4.0
-local lastBoostUsedAt = 0
 
 local isAirborne = false
 local airTime = 0
@@ -106534,11 +106513,9 @@ local lastRampSlopeForward = Vector3.new(0, 0.34, -0.94)
 local lastRampSurfaceNormal = Vector3.yAxis
 
 local handbrakeHeld = false
-local boostHeld = false
 local headlightsOn = true
 local manualHeadlightOverride = false
 
-local lastVfxNitro = false
 local lastVfxDrift = false
 local nearMissTimestamps: { [Model]: number } = {}
 local lastCollisionCheckSpeed = 0
@@ -106707,14 +106684,7 @@ local function readCombinedDrivingInput(seat: VehicleSeat): (number, number)
 	return math.clamp(finalThrottle, -1, 1), math.clamp(finalSteer, -1, 1)
 end
 
-local function fireStuntToServer(stuntType: string, value: number, pos: Vector3)
-	local reportStunt = ensureRemoteEvent("ReportStunt") or ensureRemoteEvent("StuntEvent")
-	if reportStunt then
-		reportStunt:FireServer(stuntType, value, pos)
-	end
-end
-
-local function setLocalVFX(model: Model?, nitroActive: boolean, driftActive: boolean)
+local function setLocalVFX(model: Model?, driftActive: boolean)
 	if not model then
 		return
 	end
@@ -106722,41 +106692,26 @@ local function setLocalVFX(model: Model?, nitroActive: boolean, driftActive: boo
 	if not chassis then
 		return
 	end
-
-	if nitroActive ~= lastVfxNitro then
-		lastVfxNitro = nitroActive
-		for _, attName in ipairs({ "ExhaustAttachmentL", "ExhaustAttachmentR" }) do
-			local att = chassis:FindFirstChild(attName)
-			local flame = att and att:FindFirstChild("NitroFlame") :: ParticleEmitter?
-			if flame then
-				flame.Enabled = nitroActive
-			end
-		end
-		local vfxRemote = ensureRemoteEvent("VehicleVFX")
-		if vfxRemote then
-			vfxRemote:FireServer("Nitro", nitroActive)
+	if driftActive == lastVfxDrift then
+		return
+	end
+	lastVfxDrift = driftActive
+	for _, attName in ipairs({ "DriftAttachmentL", "DriftAttachmentR" }) do
+		local att = chassis:FindFirstChild(attName)
+		local smoke = att and att:FindFirstChild("DriftSmoke") :: ParticleEmitter?
+		if smoke then
+			smoke.Enabled = driftActive
 		end
 	end
-
-	if driftActive ~= lastVfxDrift then
-		lastVfxDrift = driftActive
-		for _, attName in ipairs({ "DriftAttachmentL", "DriftAttachmentR" }) do
-			local att = chassis:FindFirstChild(attName)
-			local smoke = att and att:FindFirstChild("DriftSmoke") :: ParticleEmitter?
-			if smoke then
-				smoke.Enabled = driftActive
-			end
+	for _, trailName in ipairs({ "SkidTrailL", "SkidTrailR" }) do
+		local trail = chassis:FindFirstChild(trailName) :: Trail?
+		if trail then
+			trail.Enabled = driftActive
 		end
-		for _, trailName in ipairs({ "SkidTrailL", "SkidTrailR" }) do
-			local trail = chassis:FindFirstChild(trailName) :: Trail?
-			if trail then
-				trail.Enabled = driftActive
-			end
-		end
-		local vfxRemote = ensureRemoteEvent("VehicleVFX")
-		if vfxRemote then
-			vfxRemote:FireServer("Drift", driftActive)
-		end
+	end
+	local vfxRemote = ensureRemoteEvent("VehicleVFX")
+	if vfxRemote then
+		vfxRemote:FireServer("Drift", driftActive)
 	end
 end
 
@@ -106782,7 +106737,7 @@ local function applyHeadlightState(model: Model?, isOn: boolean)
 end
 
 --------------------------------------------------------------------------------
--- Input Actions (Handbrake Drift, Nitro Boost, Headlights)
+-- Input Actions (Handbrake, Headlights)
 --------------------------------------------------------------------------------
 local function bindDrivingActions()
 	-- Touch flag is false so Roblox's default grey ContextActionGui buttons never overlap our custom iPad pedals
@@ -106790,11 +106745,6 @@ local function bindDrivingActions()
 		handbrakeHeld = (state == Enum.UserInputState.Begin)
 		return Enum.ContextActionResult.Pass
 	end, false, Enum.KeyCode.Space, Enum.KeyCode.ButtonR1, Enum.KeyCode.ButtonA)
-
-	ContextActionService:BindAction("VehicleNitroAction", function(_, state: Enum.UserInputState)
-		boostHeld = (state == Enum.UserInputState.Begin)
-		return Enum.ContextActionResult.Pass
-	end, false, Enum.KeyCode.LeftShift, Enum.KeyCode.RightShift, Enum.KeyCode.ButtonL1, Enum.KeyCode.ButtonX)
 
 	ContextActionService:BindAction("VehicleHeadlightsAction", function(_, state: Enum.UserInputState)
 		if state == Enum.UserInputState.Begin and activeModel then
@@ -106807,10 +106757,8 @@ end
 
 local function unbindDrivingActions()
 	ContextActionService:UnbindAction("VehicleDriftAction")
-	ContextActionService:UnbindAction("VehicleNitroAction")
 	ContextActionService:UnbindAction("VehicleHeadlightsAction")
 	handbrakeHeld = false
-	boostHeld = false
 end
 
 --------------------------------------------------------------------------------
@@ -106830,7 +106778,7 @@ local function animateWheelsAndSuspension(model: Model, dt: number, forwardSpeed
 	-- Animate subtle visual body pitch (nose lifts on accel/nitro, dips on braking) and body roll (leans into turns/drifts)
 	local targetPitch = 0
 	if latestThrottleInput > 0.1 then
-		targetPitch = math.rad(if isBoosting then 2.8 else 1.5) * latestThrottleInput
+		targetPitch = math.rad(1.5) * latestThrottleInput
 	elseif latestThrottleInput < -0.1 or (handbrakeHeld and forwardSpeed > 15) then
 		targetPitch = -math.rad(1.8)
 	end
@@ -106876,29 +106824,6 @@ local function animateWheelsAndSuspension(model: Model, dt: number, forwardSpeed
 					part:SetAttribute("BaseC0", baseC0)
 				end
 				weld.C0 = (baseC0 :: CFrame) * tiltRotation
-			end
-		end
-	end
-end
-
---------------------------------------------------------------------------------
--- Near-Miss Detection
---------------------------------------------------------------------------------
-local function checkNearMisses(myModel: Model, myPos: Vector3, absSpeed: number)
-	if absSpeed < NEAR_MISS_MIN_SPEED then
-		return
-	end
-
-	local now = os.clock()
-	for _, other in ipairs(CollectionService:GetTagged("Vehicle")) do
-		if other ~= myModel and other:IsA("Model") and other.PrimaryPart then
-			local lastAt = nearMissTimestamps[other]
-			if not lastAt or (now - lastAt) >= NEAR_MISS_COOLDOWN then
-				local dist = (other.PrimaryPart.Position - myPos).Magnitude
-				if dist >= NEAR_MISS_MIN_DIST and dist <= NEAR_MISS_MAX_DIST then
-					nearMissTimestamps[other] = now
-					fireStuntToServer("NearMiss", 1, myPos)
-				end
 			end
 		end
 	end
@@ -107075,9 +107000,6 @@ local function startDrivingSession(seat: VehicleSeat, model: Model, chassis: Bas
 	onRampTimer = 0
 	rampLaunchGraceTimer = 0
 
-	nitroMax = tonumber(model:GetAttribute("NitroCapacity")) or 4.0
-	nitroFuel = nitroMax
-	lastVfxNitro = false
 	lastVfxDrift = false
 	lastCollisionCheckSpeed = 0
 
@@ -107095,7 +107017,7 @@ end
 
 local function stopDrivingSession()
 	if activeModel then
-		setLocalVFX(activeModel, false, false)
+		setLocalVFX(activeModel, false)
 	end
 	setClientSeatedCharacterHidden(localPlayer.Character, activeModel, false)
 	unbindDrivingActions()
@@ -107108,7 +107030,6 @@ local function stopDrivingSession()
 	latestThrottleInput = 0
 	currentGear = "N"
 	isDrifting = false
-	isBoosting = false
 	isAirborne = false
 	wasOnRamp = false
 	onRampTimer = 0
@@ -107119,7 +107040,6 @@ local function stopDrivingSession()
 	localPlayer:SetAttribute("CurrentGear", "N")
 	localPlayer:SetAttribute("Gear", "N")
 	localPlayer:SetAttribute("IsDrifting", false)
-	localPlayer:SetAttribute("IsBoosting", false)
 	localPlayer:SetAttribute("AirTime", 0)
 
 	local cam = Workspace.CurrentCamera
@@ -107180,7 +107100,7 @@ RunService.Heartbeat:Connect(function(dt: number)
 	local chassis = activeChassis
 
 	if model:GetAttribute("IsWrecked") == true then
-		setLocalVFX(model, false, false)
+		setLocalVFX(model, false)
 		return
 	end
 
@@ -107193,9 +107113,7 @@ RunService.Heartbeat:Connect(function(dt: number)
 	local accelRate = (tonumber(model:GetAttribute("Acceleration")) or 28) * modeMultiplier
 	local brakeDecel = tonumber(model:GetAttribute("BrakeDecel")) or 95
 	local turnSpeed = tonumber(model:GetAttribute("TurnSpeed")) or 2.4
-	local driftFactor = tonumber(model:GetAttribute("DriftFactor")) or 1.25
 	local hoverHeight = tonumber(model:GetAttribute("HoverHeight")) or 2.2
-	nitroMax = tonumber(model:GetAttribute("NitroCapacity")) or 4.0
 
 	-- Keep seated character head/accessories hidden while driving
 	if localPlayer.Character then
@@ -107221,30 +107139,16 @@ RunService.Heartbeat:Connect(function(dt: number)
 		smoothedThrottle = moveToward(smoothedThrottle, 0, dt * 4.8)
 	end
 
-	-- Check Keyboard + Console Gamepad (ButtonX/ButtonL1 Nitro, ButtonA/ButtonR1 Drift) + iPad Touch pedals
+	-- GTA-style handbrake: Space on keyboard, A/R1 on gamepad, dedicated touch action on mobile.
 	if not UserInputService:GetFocusedTextBox() then
-		local shiftDown = UserInputService:IsKeyDown(Enum.KeyCode.LeftShift)
-			or UserInputService:IsKeyDown(Enum.KeyCode.RightShift)
 		local spaceDown = UserInputService:IsKeyDown(Enum.KeyCode.Space)
-
 		local modalOpen = localPlayer:GetAttribute("UIModalOpen") == true
-		local gamepadNitro = not modalOpen
-			and (
-				UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, Enum.KeyCode.ButtonX)
-				or UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, Enum.KeyCode.ButtonL1)
-			)
-		local gamepadDrift = not modalOpen
-			and (
-				UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, Enum.KeyCode.ButtonA)
-				or UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, Enum.KeyCode.ButtonR1)
-			)
-
-		local touchNitro = (localPlayer:GetAttribute("TouchNitro") == true)
-			or (localPlayer:GetAttribute("TouchBoost") == true)
-		local touchDrift = (localPlayer:GetAttribute("TouchDrift") == true)
-
-		boostHeld = shiftDown or gamepadNitro or touchNitro
-		handbrakeHeld = spaceDown or gamepadDrift or touchDrift
+		local gamepadHandbrake = not modalOpen and (
+			UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, Enum.KeyCode.ButtonA)
+			or UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, Enum.KeyCode.ButtonR1)
+		)
+		local touchHandbrake = localPlayer:GetAttribute("TouchDrift") == true
+		handbrakeHeld = spaceDown or gamepadHandbrake or touchHandbrake
 	end
 
 	-- Smooth steering input
@@ -107363,16 +107267,13 @@ RunService.Heartbeat:Connect(function(dt: number)
 	local leavingRampLip = (onRampTimer > 0 and currentSpeed > 28)
 		and ((not groundedNow) or (wasOnRamp and not onRampNow and frontHit == nil and centerHit == nil))
 
-	-- 4. Drift State & Scoring
+	-- Handbrake is a braking input, not a drift-scoring or boost mechanic.
 	local vel = chassis.AssemblyLinearVelocity
 	local measuredForwardSpeed = vel:Dot(slopeForward)
-
-	-- Blend our kinematic target speed with physical velocity only on hard wall impacts
 	if math.abs(measuredForwardSpeed - currentSpeed) > 28 and math.abs(rawThrottle) < 0.1 and onRampTimer <= 0 then
 		currentSpeed = measuredForwardSpeed * 0.6 + currentSpeed * 0.4
 	end
 
-	-- Detect hard wall collision to apply minor vehicle damage (ignore ramp transitions)
 	local speedDrop = lastCollisionCheckSpeed - math.abs(measuredForwardSpeed)
 	if speedDrop > 42 and lastCollisionCheckSpeed > 50 and onRampTimer <= 0 then
 		local dmgRemote = ensureRemoteEvent("VehicleDamage")
@@ -107382,49 +107283,12 @@ RunService.Heartbeat:Connect(function(dt: number)
 	end
 	lastCollisionCheckSpeed = math.abs(measuredForwardSpeed)
 
-	local wantsDrift = groundedNow
-		and onRampTimer <= 0
-		and currentSpeed > DRIFT_MIN_SPEED
-		and math.abs(smoothedSteer) > 0.22
-		and (handbrakeHeld or (math.abs(smoothedSteer) > 0.85 and currentSpeed > maxSpeed * 0.72 and rawThrottle > 0.4))
-
-	if wantsDrift then
-		isDrifting = true
-		driftDuration += dt
-		driftReportTimer += dt
-		if driftReportTimer >= 1.4 then
-			driftReportTimer = 0
-			fireStuntToServer("Drift", 1.4, chassis.Position)
-		end
-	else
-		if isDrifting then
-			local finishedDrift = driftDuration
-			isDrifting = false
-			driftDuration = 0
-			driftReportTimer = 0
-			if finishedDrift >= MIN_DRIFT_SCORE_TIME then
-				fireStuntToServer("Drift", finishedDrift, chassis.Position)
-			end
-		end
-	end
-
-	-- 5. Nitro Boost State & Fuel Meter
-	local now = os.clock()
-	local canBoost = boostHeld and nitroFuel > 0.05 and (rawThrottle > 0 or isDrifting)
-	if canBoost then
-		isBoosting = true
-		nitroFuel = math.max(0, nitroFuel - dt)
-		lastBoostUsedAt = now
-	else
-		isBoosting = false
-		if now - lastBoostUsedAt >= NITRO_REGEN_DELAY then
-			nitroFuel = math.min(nitroMax, nitroFuel + nitroMax * NITRO_REGEN_RATE * dt)
-		end
-	end
+	isDrifting = handbrakeHeld and groundedNow and onRampTimer <= 0
+		and currentSpeed > DRIFT_MIN_SPEED and math.abs(smoothedSteer) > 0.16
 
 	-- 6. Progressive 5-Gear Torque Curve, Smooth Throttle Ramp & Aerodynamic Drag
-	local effectiveTopSpeed = maxSpeed * (if isBoosting then BOOST_SPEED_MULTIPLIER else 1.0) * healthFactor
-	local baseEffectiveAccel = accelRate * (if isBoosting then BOOST_ACCEL_MULTIPLIER else 1.0) * healthFactor
+	local effectiveTopSpeed = maxSpeed * healthFactor
+	local baseEffectiveAccel = accelRate * healthFactor
 	local absSpeedBefore = math.abs(currentSpeed)
 
 	-- Gear 1 (0..18 studs/s): torque builds smoothly from 0.55x to 1.0x
@@ -107439,7 +107303,7 @@ RunService.Heartbeat:Connect(function(dt: number)
 	)
 	local progressiveAccel = baseEffectiveAccel
 		* lowSpeedTorque
-		* (if isBoosting then math.max(accelFactor, 0.65) else accelFactor)
+		* accelFactor
 
 	if handbrakeHeld and not isDrifting then
 		currentSpeed = moveToward(currentSpeed, 0, brakeDecel * dt)
@@ -107451,7 +107315,7 @@ RunService.Heartbeat:Connect(function(dt: number)
 			currentSpeed = moveToward(currentSpeed, 0, brakeDecel * dt)
 		else
 			local throttleDrive = math.max(0, smoothedThrottle)
-			local driftScrub = if isDrifting and not isBoosting then 6.0 else 0.0
+			local driftScrub = if isDrifting then 6.0 else 0.0
 			currentSpeed = math.clamp(
 				currentSpeed + (progressiveAccel * throttleDrive - driftScrub) * dt,
 				-reverseMax,
@@ -107498,16 +107362,12 @@ RunService.Heartbeat:Connect(function(dt: number)
 		motionGate = math.max(motionGate, 0.45)
 	end
 
-	local driftBoost = if isDrifting then (DRIFT_STEER_MULTIPLIER * math.clamp(driftFactor, 0.9, 1.6)) else 1.0
 	local speedScale = 0.0085
-	local effectiveTurnRate = (turnSpeed * driftBoost) / (1 + absSpeed * speedScale)
+	local effectiveTurnRate = turnSpeed / (1 + absSpeed * speedScale)
 	local steerDir = if currentSpeed < -1.0 then 1 else -1
 	local targetYawRate = smoothedSteer * effectiveTurnRate * steerDir * motionGate
 
-	local targetSlip = if isDrifting
-		then (-smoothedSteer * DRIFT_SLIP_ANGLE_MAX * math.clamp(absSpeed / 40, 0.3, 1.0))
-		else 0
-	smoothedSlipAngle += (targetSlip - smoothedSlipAngle) * math.min(1, dt * 9.0)
+	smoothedSlipAngle += (0 - smoothedSlipAngle) * math.min(1, dt * 9.0)
 
 	if leavingRampLip then
 		-- Clean ballistic ramp launch at the top lip of the ramp!
@@ -107525,12 +107385,8 @@ RunService.Heartbeat:Connect(function(dt: number)
 		chassis.AssemblyAngularVelocity = Vector3.new(0, targetYawRate * 0.25, 0)
 	elseif groundedNow then
 		if isAirborne then
-			local completedAir = airTime
 			isAirborne = false
 			airTime = 0
-			if completedAir >= MIN_STUNT_AIRTIME then
-				fireStuntToServer("Air", completedAir, chassis.Position)
-			end
 		end
 
 		-- Align vehicle pitch and roll stabilization target to surfaceNormal (NOT flat world Vector3.yAxis!)
@@ -107550,11 +107406,8 @@ RunService.Heartbeat:Connect(function(dt: number)
 
 		-- Project velocity vector along the surface slope tangent (slopeForward) + controlled lateral drift slip
 		local currentLateralSpeed = vel:Dot(flatRight)
-		local grip = if isDrifting then DRIFT_LATERAL_GRIP else NORMAL_LATERAL_GRIP
+		local grip = if isDrifting then 0.52 else NORMAL_LATERAL_GRIP
 		local nextLateralSpeed = currentLateralSpeed * math.max(0, 1 - grip * dt * 12)
-		if isDrifting then
-			nextLateralSpeed += smoothedSteer * currentSpeed * 0.22 * driftFactor * dt * 6
-		end
 
 		local targetVel = slopeForward.Unit * currentSpeed + flatRight * nextLateralSpeed
 
@@ -107606,22 +107459,15 @@ RunService.Heartbeat:Connect(function(dt: number)
 	end
 
 	-- 8. VFX, Near-Miss Checks & HUD Live Attributes
-	setLocalVFX(model, isBoosting, isDrifting or (handbrakeHeld and absSpeed > 22))
-	checkNearMisses(model, chassis.Position, absSpeed)
+	setLocalVFX(model, isDrifting or (handbrakeHeld and absSpeed > 22))
 
 	local mph = math.round(absSpeed * 1.15)
-	local ratio = math.clamp(nitroFuel / math.max(0.1, nitroMax), 0, 1)
 	localPlayer:SetAttribute("VehicleSpeed", math.round(absSpeed))
 	localPlayer:SetAttribute("VehicleSpeedMPH", mph)
 	localPlayer:SetAttribute("SpeedMPH", mph)
 	localPlayer:SetAttribute("CurrentGear", currentGear)
 	localPlayer:SetAttribute("Gear", currentGear)
-	localPlayer:SetAttribute("NitroRatio", ratio)
-	localPlayer:SetAttribute("NitroFuel", math.round(ratio * 100))
-	localPlayer:SetAttribute("MaxNitroFuel", 100)
 	localPlayer:SetAttribute("IsDrifting", isDrifting)
-	localPlayer:SetAttribute("IsBoosting", isBoosting)
-	localPlayer:SetAttribute("DriftAngle", math.round(math.deg(math.abs(smoothedSlipAngle))))
 	localPlayer:SetAttribute("AirTime", tonumber(string.format("%.1f", airTime)))
 end)
 
@@ -107646,7 +107492,7 @@ RunService.RenderStepped:Connect(function(dt: number)
 		local maxSpeed = tonumber(activeModel:GetAttribute("MaxSpeed")) or 85
 		local absSpeed = math.abs(currentSpeed)
 		local speedRatio = math.clamp(absSpeed / math.max(1, maxSpeed), 0, 1.4)
-		local targetFov = BASE_FOV + speedRatio * SPEED_FOV_ADD + (if isBoosting then BOOST_FOV_ADD else 0)
+		local targetFov = BASE_FOV + speedRatio * SPEED_FOV_ADD
 		cam.FieldOfView = cam.FieldOfView + (targetFov - cam.FieldOfView) * math.min(1, dt * 8)
 	end
 end)
