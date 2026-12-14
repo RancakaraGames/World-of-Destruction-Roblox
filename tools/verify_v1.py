@@ -41,6 +41,7 @@ EXPECTED_LUAU_FILES = [
     "src/ServerScriptService/WeatherTimeService.script.luau",
     "src/ServerScriptService/VehicleService.script.luau",
     "src/ServerScriptService/FuelService.script.luau",
+    "src/ServerScriptService/BankService.script.luau",
     "src/ServerScriptService/ChaosAndEconomyService.script.luau",
     "src/ServerScriptService/PoliceHeatService.script.luau",
     "src/ServerScriptService/GarageAndShopService.script.luau",
