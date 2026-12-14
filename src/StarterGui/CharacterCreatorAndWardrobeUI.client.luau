@@ -41,7 +41,7 @@ for i=1,12 do
  local vp=card:WaitForChild("ItemViewport")
  local camera=vp:WaitForChild("ItemCamera")
  vp.CurrentCamera=camera
- slots[i]={Root=card,World=vp:WaitForChild("ItemWorld"),Camera=camera,Badge=card:WaitForChild("ItemBadge"),Title=card:WaitForChild("ItemTitle"),Desc=card:WaitForChild("ItemDescription"),Button=card:WaitForChild("ItemAction")}
+ slots[i]={Root=card,World=vp:WaitForChild("ItemWorld"),Camera=camera,Badge=card:WaitForChild("ItemBadge"),Title=card:WaitForChild("ItemTitle"),Desc=card:WaitForChild("ItemDescription"),Button=card:WaitForChild("ItemAction"),PreviewVersion=0}
  slots[i].Button.Activated:Connect(function() if actions[i] then actions[i]() end end)
 end
 mainViewport.CurrentCamera=mainCamera
@@ -75,18 +75,87 @@ local function rebuild()
  local p=AvatarCatalog.ComputePerks(loadout)
  perks.Text=string.format("Perks: Cash x%.2f | XP x%.2f | Speed x%.2f",p.CashMult,p.XPMult,p.SprintMult)
 end
+-- Build authentic R15 clothing previews in a single background queue. This keeps
+-- mobile devices from requesting many avatar rigs at the same time.
+local previewQueue={}
+local previewWorkerRunning=false
+local function getPreviewClothing(itemId,cat)
+ local outfitId=itemId
+ local skinId="SkinWarmTan"
+ if cat=="Presets" then
+  for _,preset in ipairs(AvatarCatalog.Presets) do
+   if preset.Id==itemId then outfitId=preset.Loadout.Outfit; skinId=preset.Loadout.SkinTone or skinId; break end
+  end
+ end
+ local item=AvatarCatalog.Items[outfitId]
+ if not item or not item.ShirtAssetId or not item.PantsAssetId then return nil end
+ local skin=AvatarCatalog.Items[skinId] or AvatarCatalog.Items.SkinWarmTan
+ local description=Instance.new("HumanoidDescription")
+ description.Shirt=item.ShirtAssetId
+ description.Pants=item.PantsAssetId
+ description.HeadColor=skin.PrimaryColor
+ description.LeftArmColor=skin.PrimaryColor
+ description.RightArmColor=skin.PrimaryColor
+ description.LeftLegColor=skin.PrimaryColor
+ description.RightLegColor=skin.PrimaryColor
+ description.TorsoColor=skin.PrimaryColor
+ description.UseAvatarSettings=false
+ return description
+end
+local function runPreviewQueue()
+ if previewWorkerRunning then return end
+ previewWorkerRunning=true
+ task.spawn(function()
+  while #previewQueue>0 do
+   local job=table.remove(previewQueue,1)
+   local slot=job.Slot
+   local description=getPreviewClothing(job.ItemId,job.Category)
+   local made,rig=false,nil
+   if description then
+    made,rig=pcall(function()
+     return Players:CreateHumanoidModelFromDescriptionAsync(description,Enum.HumanoidRigType.R15)
+    end)
+    description:Destroy()
+   end
+   if made and rig then
+    if slot.PreviewVersion==job.Version and slot.Root.Visible and backdrop.Visible then
+     rig.Name="RealClothingPreview_"..job.ItemId
+     rig:PivotTo(CFrame.new())
+     for _,d in ipairs(rig:GetDescendants()) do
+      if d:IsA("BasePart") then d.Anchored=true; d.CanCollide=false
+      elseif d:IsA("Humanoid") then d.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None end
+     end
+     rig.Parent=slot.World
+     slot.Camera.CFrame=CFrame.lookAt(Vector3.new(1.0,2.8,-7.2),Vector3.new(0,2.0,0))
+    else
+     rig:Destroy()
+    end
+   end
+   task.wait(0.12)
+  end
+  previewWorkerRunning=false
+  if #previewQueue>0 then runPreviewQueue() end
+ end)
+end
 local function previewItem(slot,id,cat)
+ slot.PreviewVersion+=1
+ local version=slot.PreviewVersion
  for _,v in ipairs(slot.World:GetChildren()) do v:Destroy() end
+ if cat=="Outfit" or cat=="Presets" then
+  table.insert(previewQueue,{Slot=slot,Version=version,ItemId=id,Category=cat})
+  runPreviewQueue()
+  return
+ end
  local m=AvatarCatalog.BuildItemPreviewModel(id); m.Parent=slot.World
  for _,d in ipairs(m:GetDescendants()) do if d:IsA("BasePart") then d.Anchored=true; d.CanCollide=false end end
  local offset=if cat=="Headgear" then Vector3.new(1.1,0.65,-2.8) elseif cat=="HeldGear" then Vector3.new(1.4,0.5,-2.9) else Vector3.new(1.5,0.6,-4.1)
- if cat=="Presets" then offset=Vector3.new(1.6,0.8,-4.6) end
  slot.Camera.CFrame=CFrame.lookAt(offset,Vector3.new(0,0.1,0))
 end
 local render
 render=function()
  for id,b in pairs(tabButtons) do local yes=id==category; b.BackgroundColor3=yes and Color3.fromRGB(56,189,248) or Color3.fromRGB(30,41,59); b.TextColor3=yes and Color3.fromRGB(15,23,42) or Color3.fromRGB(226,232,240) end
- for i=1,9 do slots[i].Root.Visible=false; actions[i]=nil end
+ for i=1,12 do slots[i].Root.Visible=false; actions[i]=nil; slots[i].PreviewVersion+=1 end
+ table.clear(previewQueue)
  local entries={}
  if category=="Presets" then for _,v in ipairs(AvatarCatalog.Presets) do table.insert(entries,{Preset=v}) end
  else for _,v in ipairs(AvatarCatalog.GetItemsByCategory(category)) do table.insert(entries,{Item=v}) end end
