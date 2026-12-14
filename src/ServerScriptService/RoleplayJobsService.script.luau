@@ -434,8 +434,8 @@ SelectRole.OnServerEvent:Connect(function(player: Player, requestedRole: any)
 end)
 
 StartRoleJob.OnServerEvent:Connect(function(player: Player)
-	if player:GetAttribute("DataLoaded") ~= true then
-		sendMessage(player, "Player data is still loading. Please wait a moment.")
+	if player:GetAttribute("DataLoaded") ~= true or player:GetAttribute("ProgressionReady") ~= true then
+		sendMessage(player, "Player profile is still initializing. Please try again in a moment.")
 		return
 	end
 	local now = os.clock()

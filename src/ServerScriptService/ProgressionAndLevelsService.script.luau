@@ -410,7 +410,10 @@ local function grantCashBonus(player: Player, cashBonus: number, reason: string)
 end
 
 local function awardXP(player: Player, baseXP: number, sourceReason: string?)
-	if typeof(player) ~= "Instance" or not player:IsA("Player") then
+	if typeof(player) ~= "Instance" or not player:IsA("Player") or player.Parent ~= Players then
+		return
+	end
+	if player:GetAttribute("DataLoaded") ~= true or player:GetAttribute("ProgressionReady") ~= true then
 		return
 	end
 	local state = playerProgression[player.UserId]
@@ -418,10 +421,11 @@ local function awardXP(player: Player, baseXP: number, sourceReason: string?)
 		return
 	end
 
-	local rawXP = math.max(1, math.floor(tonumber(baseXP) or 0))
-	if rawXP <= 0 then
+	local numericXP = tonumber(baseXP)
+	if not numericXP or numericXP ~= numericXP or numericXP == math.huge or numericXP == -math.huge or numericXP <= 0 then
 		return
 	end
+	local rawXP = math.clamp(math.floor(numericXP), 1, 10000)
 
 	local mult = getXPMultiplier(player)
 	local finalXP = math.max(1, math.floor(rawXP * mult))
@@ -556,6 +560,18 @@ end
 -- Player Setup & Attribute Watchers (Combos Banked & Missions Completed)
 --------------------------------------------------------------------------------
 local function setupPlayerProgression(player: Player)
+	if player.Parent ~= Players or playerProgression[player.UserId] then
+		return
+	end
+	player:SetAttribute("ProgressionReady", false)
+	-- Never publish defaults before PlayerDataService has restored the saved profile.
+	while player.Parent == Players and player:GetAttribute("DataLoaded") ~= true do
+		task.wait(0.1)
+	end
+	if player.Parent ~= Players or playerProgression[player.UserId] then
+		return
+	end
+
 	local savedLevel = math.clamp(math.floor(tonumber(player:GetAttribute("Level")) or 1), 1, MAX_LEVEL)
 	local savedXP = math.max(0, math.floor(tonumber(player:GetAttribute("XP")) or 0))
 	local savedTotalXP = math.max(savedXP, math.floor(tonumber(player:GetAttribute("TotalXP")) or 0))
@@ -581,6 +597,7 @@ local function setupPlayerProgression(player: Player)
 	end
 
 	playerConnections[player.UserId] = conns
+	player:SetAttribute("ProgressionReady", true)
 end
 
 local function cleanupPlayerProgression(player: Player)
@@ -592,6 +609,7 @@ local function cleanupPlayerProgression(player: Player)
 		playerConnections[player.UserId] = nil
 	end
 	playerProgression[player.UserId] = nil
+	player:SetAttribute("ProgressionReady", nil)
 end
 
 for _, player in ipairs(Players:GetPlayers()) do

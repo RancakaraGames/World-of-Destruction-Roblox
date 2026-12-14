@@ -418,6 +418,24 @@ def audit_roleplay_progression_sources() -> List[str]:
     return errors
 
 
+def audit_progression_load_order() -> List[str]:
+    """Progression must wait for the persisted profile before publishing state or accepting XP."""
+    errors: List[str] = []
+    progression = (SRC_DIR / "ServerScriptService" / "ProgressionAndLevelsService.script.luau").read_text(encoding="utf-8")
+    jobs = (SRC_DIR / "ServerScriptService" / "RoleplayJobsService.script.luau").read_text(encoding="utf-8")
+    if 'while player.Parent == Players and player:GetAttribute("DataLoaded") ~= true do' not in progression:
+        errors.append("Progression setup must wait for the saved profile before reading Level and XP")
+    if 'player:SetAttribute("ProgressionReady", true)' not in progression:
+        errors.append("Progression must publish readiness only after restoring and syncing saved state")
+    if 'player:GetAttribute("ProgressionReady") ~= true' not in progression:
+        errors.append("XP awards must reject requests until progression state is initialized")
+    if 'player:GetAttribute("ProgressionReady") ~= true' not in jobs:
+        errors.append("Roleplay shifts must not start before progression initialization completes")
+    if "numericXP == math.huge" not in progression or "numericXP <= 0" not in progression:
+        errors.append("XP entry point must reject non-finite and non-positive awards")
+    return errors
+
+
 def audit_cash_sanitization() -> List[str]:
     errors: List[str] = []
     data = (SRC_DIR / "ServerScriptService" / "PlayerDataService.script.luau").read_text(encoding="utf-8")
@@ -668,6 +686,7 @@ def main() -> int:
     monetization_errors = audit_monetization_security()
     vehicle_damage_errors = audit_vehicle_damage_security()
     progression_source_errors = audit_roleplay_progression_sources()
+    progression_load_errors = audit_progression_load_order()
 
     print("-" * 72)
     print(f"  Total Luau Scripts Verified : {len(all_luau_files)}")
@@ -683,6 +702,13 @@ def main() -> int:
         return 1
     else:
         print("  [PASS] XP progression is tied to verified roleplay job completions.")
+
+    if progression_load_errors:
+        for error in progression_load_errors:
+            print(f"  [FAIL] {error}")
+        return 1
+    else:
+        print("  [PASS] Progression waits for restored profile data before initializing or accepting job XP.")
 
     if vehicle_presentation_errors:
         for error in vehicle_presentation_errors:
