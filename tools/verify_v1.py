@@ -40,6 +40,7 @@ EXPECTED_LUAU_FILES = [
     "src/ServerScriptService/TrafficAndNPCAIService.script.luau",
     "src/ServerScriptService/WeatherTimeService.script.luau",
     "src/ServerScriptService/VehicleService.script.luau",
+    "src/ServerScriptService/FuelService.script.luau",
     "src/ServerScriptService/ChaosAndEconomyService.script.luau",
     "src/ServerScriptService/PoliceHeatService.script.luau",
     "src/ServerScriptService/GarageAndShopService.script.luau",
@@ -436,6 +437,28 @@ def audit_progression_load_order() -> List[str]:
     return errors
 
 
+def audit_vehicle_fuel_rp() -> List[str]:
+    """Fuel must be server-owned, paid at city pumps, and visible in the HUD."""
+    errors: List[str] = []
+    fuel = (SRC_DIR / "ServerScriptService" / "FuelService.script.luau").read_text(encoding="utf-8")
+    vehicle = (SRC_DIR / "ServerScriptService" / "VehicleService.script.luau").read_text(encoding="utf-8")
+    world = (SRC_DIR / "ServerScriptService" / "WorldBuilderService.script.luau").read_text(encoding="utf-8")
+    hud = (SRC_DIR / "StarterGui" / "GameHUD.client.luau").read_text(encoding="utf-8")
+    builder = (ROOT_DIR / "tools" / "build_rbxlx.py").read_text(encoding="utf-8")
+    for required in ('CollectionService:GetTagged("CityFuelPump")', 'spendCash:Invoke(player, cost, "Fuel refill")', 'BURN_PER_SECOND', 'fuel <= 0', 'OwnerUserId'):
+        if required not in fuel:
+            errors.append(f"Fuel service missing required server behavior: {required}")
+    if 'CollectionService:AddTag(m, "CityFuelPump")' not in world or 'prompt.Name = "RefuelVehiclePrompt"' not in world:
+        errors.append("Gas station fuel pumps are not interactive")
+    if 'vehicle:SetAttribute("Fuel", 100)' not in vehicle:
+        errors.append("New vehicles do not start with a fuel value")
+    if 'WaitForChild("Fuel")' not in hud or 'GetAttribute("Fuel")' not in hud:
+        errors.append("Vehicle HUD does not display fuel")
+    if 'label("Fuel", "FUEL 100%"' not in builder:
+        errors.append("Permanent StarterGui HUD has no fuel gauge")
+    return errors
+
+
 def audit_real_avatar_clothing() -> List[str]:
     """Wardrobe outfits must apply actual Roblox classic shirt and pants assets."""
     errors: List[str] = []
@@ -789,6 +812,7 @@ def main() -> int:
     vehicle_damage_errors = audit_vehicle_damage_security()
     progression_source_errors = audit_roleplay_progression_sources()
     progression_load_errors = audit_progression_load_order()
+    fuel_errors = audit_vehicle_fuel_rp()
     avatar_clothing_errors = audit_real_avatar_clothing()
     vehicle_persistence_errors = audit_vehicle_economy_persistence()
 
@@ -820,6 +844,13 @@ def main() -> int:
         return 1
     else:
         print("  [PASS] Vehicle catalog and shop labels follow City RP presentation.")
+
+    if fuel_errors:
+        for error in fuel_errors:
+            print(f"  [FAIL] {error}")
+        return 1
+    else:
+        print("  [PASS] Fuel system, station prompts, and permanent HUD gauge are connected.")
 
     if avatar_clothing_errors:
         for error in avatar_clothing_errors:
