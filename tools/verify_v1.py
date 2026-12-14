@@ -521,6 +521,22 @@ def audit_permanent_gui_bindings() -> Tuple[int, List[str]]:
 
 
 
+
+def audit_vehicle_damage_security() -> List[str]:
+    errors: List[str] = []
+    vehicle = (SRC_DIR / "ServerScriptService" / "VehicleService.script.luau").read_text(encoding="utf-8")
+    for required in (
+        "local VEHICLE_DAMAGE_REQUEST_COOLDOWN = 1.0",
+        'seat.Occupant ~= humanoid',
+        'typeof(amount) ~= "number"',
+        'amount == math.huge',
+        "math.clamp(math.floor(amount + 0.5), 1, 18)",
+    ):
+        if required not in vehicle:
+            errors.append(f"VehicleDamage remote is missing server validation: {required}")
+    return errors
+
+
 def audit_monetization_security() -> List[str]:
     errors: List[str] = []
     monetization = (SRC_DIR / "ServerScriptService" / "MonetizationService.script.luau").read_text(encoding="utf-8")
@@ -595,6 +611,7 @@ def main() -> int:
     vehicle_errors = audit_vehicle_remote_security()
     profile_init_errors = audit_profile_initialization()
     monetization_errors = audit_monetization_security()
+    vehicle_damage_errors = audit_vehicle_damage_security()
 
     print("-" * 72)
     print(f"  Total Luau Scripts Verified : {len(all_luau_files)}")
@@ -645,6 +662,13 @@ def main() -> int:
         return 1
     else:
         print("  [PASS] Vehicle entry is throttled and accepts only tagged Workspace vehicles.")
+
+    if vehicle_damage_errors:
+        for error in vehicle_damage_errors:
+            print(f"  [FAIL] {error}")
+        return 1
+    else:
+        print("  [PASS] Client vehicle damage reports require the owner in the driver seat, finite values, 18-point cap, and 1-second server cooldown.")
 
     if monetization_errors:
         for error in monetization_errors:
