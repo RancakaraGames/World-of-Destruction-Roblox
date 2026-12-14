@@ -8,6 +8,12 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local player = Players.LocalPlayer
+local remotes = ReplicatedStorage:WaitForChild("Remotes")
+local EmergencyCallRequest = remotes:WaitForChild("EmergencyCallRequest") :: RemoteEvent
+local EmergencyDispatchAction = remotes:WaitForChild("EmergencyDispatchAction") :: RemoteEvent
+local EmergencyDispatchUpdate = remotes:WaitForChild("EmergencyDispatchUpdate") :: RemoteEvent
+local emergencyCalls: {any} = {}
+local emergencyAssignedId: string? = nil
 local playerGui = player:WaitForChild("PlayerGui")
 
 local COLORS = {
@@ -196,6 +202,136 @@ local function makeAction(textValue: string, y: number, callback: () -> (), acce
 	return button
 end
 
+local function showEmergencyPage()
+	currentPage = "Emergency"
+	clearContent()
+	makePageTitle("Emergency Services", "Request help or respond to a city emergency.")
+	local description = make("TextBox", {
+		Position = UDim2.fromOffset(0, 70),
+		Size = UDim2.new(1, 0, 0, 54),
+		BackgroundColor3 = COLORS.card,
+		Text = "",
+		PlaceholderText = "Describe the emergency (max 120 characters)",
+		PlaceholderColor3 = COLORS.muted,
+		TextColor3 = COLORS.text,
+		TextSize = 12,
+		Font = Enum.Font.Gotham,
+		TextWrapped = true,
+		ClearTextOnFocus = false,
+		MultiLine = true,
+	}, content) :: TextBox
+	corner(description, 12)
+	make("TextButton", {
+		Position = UDim2.fromOffset(0, 132),
+		Size = UDim2.new(1, 0, 0, 42),
+		BackgroundColor3 = COLORS.red,
+		Text = "SEND EMERGENCY CALL",
+		TextColor3 = COLORS.text,
+		TextSize = 12,
+		Font = Enum.Font.GothamBold,
+	}, content).Activated:Connect(function()
+		EmergencyCallRequest:FireServer(description.Text)
+		description.Text = ""
+	end)
+
+	if player:GetAttribute("Role") == "Paramedic" then
+		make("TextLabel", {
+			Position = UDim2.fromOffset(2, 184),
+			Size = UDim2.new(1, -4, 0, 24),
+			BackgroundTransparency = 1,
+			Text = "EMS DISPATCH BOARD",
+			TextColor3 = COLORS.gold,
+			TextSize = 12,
+			Font = Enum.Font.GothamBold,
+			TextXAlignment = Enum.TextXAlignment.Left,
+		}, content)
+		local list = make("ScrollingFrame", {
+			Position = UDim2.fromOffset(0, 212),
+			Size = UDim2.new(1, 0, 1, -212),
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			ScrollBarThickness = 3,
+			CanvasSize = UDim2.fromOffset(0, 0),
+			AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		}, content)
+		make("UIListLayout", { Padding = UDim.new(0, 7), SortOrder = Enum.SortOrder.LayoutOrder }, list)
+		local found = false
+		for _, call in ipairs(emergencyCalls) do
+			found = true
+			local card = make("Frame", {
+				Size = UDim2.new(1, -5, 0, 82),
+				BackgroundColor3 = COLORS.card,
+			}, list)
+			corner(card, 11)
+			make("TextLabel", {
+				Position = UDim2.fromOffset(9, 5),
+				Size = UDim2.new(1, -18, 0, 34),
+				BackgroundTransparency = 1,
+				Text = tostring(call.CallerName) .. "  •  " .. tostring(call.Description),
+				TextColor3 = COLORS.text,
+				TextSize = 10,
+				Font = Enum.Font.Gotham,
+				TextWrapped = true,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextYAlignment = Enum.TextYAlignment.Top,
+			}, card)
+			local assigned = call.Status == "Assigned" and call.AssignedUserId == player.UserId
+			local buttonText = if assigned then "MARK ARRIVED" else if call.Status == "Open" then "ACCEPT CALL" else "ASSIGNED"
+			local action = make("TextButton", {
+				AnchorPoint = Vector2.new(1, 1),
+				Position = UDim2.new(1, -7, 1, -6),
+				Size = UDim2.fromOffset(126, 29),
+				BackgroundColor3 = if assigned then COLORS.green else COLORS.gold,
+				Text = buttonText,
+				TextColor3 = COLORS.navy,
+				TextSize = 10,
+				Font = Enum.Font.GothamBold,
+				Active = call.Status == "Open" or assigned,
+				AutoButtonColor = call.Status == "Open" or assigned,
+			}, card) :: TextButton
+			corner(action, 8)
+			action.Activated:Connect(function()
+				if assigned then
+					EmergencyDispatchAction:FireServer("Arrive", call.Id)
+				elseif call.Status == "Open" then
+					EmergencyDispatchAction:FireServer("Accept", call.Id)
+				end
+			end)
+		end
+		if not found then
+			make("TextLabel", {
+				Position = UDim2.fromOffset(4, 218),
+				Size = UDim2.new(1, -8, 0, 48),
+				BackgroundTransparency = 1,
+				Text = "No active emergency calls.",
+				TextColor3 = COLORS.muted,
+				TextSize = 11,
+				Font = Enum.Font.Gotham,
+				TextXAlignment = Enum.TextXAlignment.Left,
+			}, content)
+		end
+	else
+		make("TextLabel", {
+			Position = UDim2.fromOffset(4, 190),
+			Size = UDim2.new(1, -8, 0, 54),
+			BackgroundTransparency = 1,
+			Text = "Your location is shared with on-duty Paramedics when you send a call. Please do not use this for roleplay spam.",
+			TextColor3 = COLORS.muted,
+			TextSize = 10,
+			Font = Enum.Font.Gotham,
+			TextWrapped = true,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextYAlignment = Enum.TextYAlignment.Top,
+		}, content)
+	end
+end
+
+EmergencyDispatchUpdate.OnClientEvent:Connect(function(calls, assignedId)
+	if typeof(calls) == "table" then emergencyCalls = calls end
+	emergencyAssignedId = if typeof(assignedId) == "string" then assignedId else nil
+	if currentPage == "Emergency" and shell.Visible then showEmergencyPage() end
+end)
+
 local function showHome()
 	currentPage = "Home"
 	pageTitle = "HOME"
@@ -206,6 +342,7 @@ local function showHome()
 		{ label = "WORK", icon = "▣", color = COLORS.gold, action = function() end },
 		{ label = "PROFILE", icon = "●", color = Color3.fromRGB(115, 165, 235), action = function() end },
 		{ label = "CONTACTS", icon = "◎", color = Color3.fromRGB(188, 145, 220), action = function() end },
+		{ label = "EMERGENCY", icon = "＋", color = COLORS.red, action = function() end },
 		{ label = "CITY INFO", icon = "⌖", color = Color3.fromRGB(105, 190, 195), action = function() end },
 	}
 	local grid = make("Frame", {
@@ -320,6 +457,8 @@ local function showHome()
 						TextXAlignment = Enum.TextXAlignment.Left,
 					}, entry)
 				end
+			elseif app.label == "EMERGENCY" then
+				showEmergencyPage()
 			elseif app.label == "CITY INFO" then
 				currentPage = "City Info"
 				clearContent()
