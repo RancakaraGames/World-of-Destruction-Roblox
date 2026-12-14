@@ -1,0 +1,41 @@
+name: Prepare Rustudio-compatible place
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/prepare-rustudio.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compact-place:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Remove indentation-only XML text nodes
+        run: |
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          source = Path("RancakaraCityRP.rbxlx")
+          tree = ET.parse(source)
+          root = tree.getroot()
+          for node in root.iter():
+              if node.text is not None and not node.text.strip():
+                  node.text = None
+              if node.tail is not None and not node.tail.strip():
+                  node.tail = None
+          tree.write("RancakaraCityRP-Rustudio.rbxlx", encoding="utf-8", xml_declaration=True)
+          ET.parse("RancakaraCityRP-Rustudio.rbxlx")
+          print("XML is well-formed; compact file ready.")
+          PY
+      - name: Upload compatible place
+        uses: actions/upload-artifact@v4
+        with:
+          name: RancakaraCityRP-Rustudio
+          path: RancakaraCityRP-Rustudio.rbxlx
+          if-no-files-found: error
+          retention-days: 14
