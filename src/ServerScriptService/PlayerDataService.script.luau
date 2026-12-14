@@ -48,6 +48,7 @@ export type PlayerProfile = {
 	SchemaVersion: number,
 	Cash: number,
 	BankBalance: number,
+	VehicleFuel: number,
 	HighScore: number,
 	ChaosScore: number,
 	MaxCombo: number,
@@ -101,6 +102,7 @@ local function createDefaultProfile(): PlayerProfile
 		SchemaVersion = SCHEMA_VERSION,
 		Cash = STARTING_CASH,
 		BankBalance = 0,
+		VehicleFuel = 100,
 		HighScore = 0,
 		ChaosScore = 0,
 		MaxCombo = 0,
@@ -256,6 +258,7 @@ local function reconcileProfile(raw: any): PlayerProfile
 	profile.SchemaVersion = SCHEMA_VERSION
 	profile.Cash = sanitizeCash(raw.Cash)
 	profile.BankBalance = math.clamp(math.floor(tonumber(raw.BankBalance) or 0), 0, MAX_CASH)
+	profile.VehicleFuel = math.clamp(tonumber(raw.VehicleFuel) or 100, 0, 100)
 	profile.ChaosScore = math.max(0, math.floor(tonumber(raw.ChaosScore) or 0))
 	profile.HighScore = math.max(profile.ChaosScore, math.floor(tonumber(raw.HighScore) or 0))
 	profile.MaxCombo = math.max(0, math.floor(tonumber(raw.MaxCombo) or 0))
@@ -313,6 +316,7 @@ local function deepCopyProfile(src: PlayerProfile): PlayerProfile
 	copy.SchemaVersion = src.SchemaVersion
 	copy.Cash = src.Cash
 	copy.BankBalance = src.BankBalance
+	copy.VehicleFuel = src.VehicleFuel
 	copy.HighScore = src.HighScore
 	copy.ChaosScore = src.ChaosScore
 	copy.MaxCombo = src.MaxCombo
@@ -439,6 +443,7 @@ local function applyProfileToPlayer(player: Player, profile: PlayerProfile)
 	-- Core Economy & Progression Attributes
 	player:SetAttribute("Cash", profile.Cash)
 	player:SetAttribute("BankBalance", profile.BankBalance)
+	player:SetAttribute("VehicleFuel", profile.VehicleFuel)
 	player:SetAttribute("ChaosScore", profile.ChaosScore)
 	player:SetAttribute("HighScore", profile.HighScore)
 	player:SetAttribute("MaxCombo", profile.MaxCombo)
@@ -492,6 +497,10 @@ local function captureAttributesIntoProfile(player: Player, profile: PlayerProfi
 	local cashAttr = player:GetAttribute("Cash")
 	if type(cashAttr) == "number" then
 		profile.Cash = sanitizeCash(cashAttr)
+	end
+	local fuelAttr = player:GetAttribute("VehicleFuel")
+	if type(fuelAttr) == "number" and fuelAttr == fuelAttr then
+		profile.VehicleFuel = math.clamp(fuelAttr, 0, 100)
 	end
 	local bankAttr = player:GetAttribute("BankBalance")
 	if type(bankAttr) == "number" then
@@ -680,6 +689,7 @@ end
 --------------------------------------------------------------------------------
 local WATCHED_ATTRIBUTES = {
 	"Cash",
+	"VehicleFuel",
 	"ChaosScore",
 	"HighScore",
 	"MaxCombo",
