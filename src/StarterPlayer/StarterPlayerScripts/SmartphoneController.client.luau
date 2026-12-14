@@ -186,7 +186,7 @@ local function makeAction(textValue: string, y: number, callback: () -> (), acce
 		Text = textValue,
 		TextColor3 = accent or COLORS.text,
 		TextSize = 13,
-		Font = Enum.Font.GothamSemibold,
+		Font = Enum.Font.GothamMedium,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		AutoButtonColor = true,
 	}, content) :: TextButton
@@ -306,7 +306,7 @@ local function showHome()
 						Text = other.DisplayName,
 						TextColor3 = COLORS.text,
 						TextSize = 12,
-						Font = Enum.Font.GothamSemibold,
+						Font = Enum.Font.GothamMedium,
 						TextXAlignment = Enum.TextXAlignment.Left,
 					}, entry)
 					make("TextLabel", {
