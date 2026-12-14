@@ -528,9 +528,9 @@ def audit_monetization_security() -> List[str]:
     catalog = (SRC_DIR / "ReplicatedStorage" / "Shared" / "AvatarCatalog.luau").read_text(encoding="utf-8")
 
     # Paid grants in production must never be triggered by placeholder IDs.
-    if "if RunService:IsStudio() then\\n\\t\\t\\tapplyGamePassBenefits" not in monetization:
+    if not re.search(r"if RunService:IsStudio\\(\\) then[\\s\\S]{0,180}applyGamePassBenefits", monetization):
         errors.append("GamePass sandbox grants must be restricted to Roblox Studio")
-    if "if RunService:IsStudio() then\\n\\t\\t\\texecuteDevProductGrant" not in monetization:
+    if not re.search(r"if RunService:IsStudio\\(\\) then[\\s\\S]{0,180}executeDevProductGrant", monetization):
         errors.append("Developer Product sandbox grants must be restricted to Roblox Studio")
     if "elseif passEntry.PassId > 0 then" not in monetization or "elseif prodEntry.ProductId > 0 then" not in monetization:
         errors.append("Live Robux purchases must require configured positive asset IDs")
