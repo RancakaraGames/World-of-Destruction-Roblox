@@ -428,6 +428,16 @@ local function spawnGasPump(pos: Vector3, yawDeg: number)
 	addSurfaceSign(body, "FUEL", Color3.new(1, 1, 1), Enum.NormalId.Front)
 
 	weldChildrenToPrimary(m, body)
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "RefuelVehiclePrompt"
+	prompt.ActionText = "Refuel nearby vehicle"
+	prompt.ObjectText = "City Fuel"
+	prompt.KeyboardKeyCode = Enum.KeyCode.E
+	prompt.HoldDuration = 1.25
+	prompt.MaxActivationDistance = 10
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = body
+	CollectionService:AddTag(m, "CityFuelPump")
 	m.Parent = PropsFolder
 	tagDestructible(m, "GasPump", 150, 110, 20, true)
 end
