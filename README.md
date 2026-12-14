@@ -15,6 +15,7 @@ Direct city entry with no home lobby or lobby camera. Players spawn in the city,
 - Mobile: on-foot movement uses the native touch joystick; vehicle driving shows dedicated left/right steering, accelerator, brake, and contextual enter/exit buttons. Keyboard/gamepad/touch input is detected automatically.
 - Player-owned vehicles, garage/shop, avatar customization, mobile steering and pedals, natural on-foot walking and sprinting, and camera.
 - Vehicle fuel is consumed while driving; players must park beside a fuel pump and pay through the central wallet to refill.
+- City Bank ATMs support server-validated $100 deposits and withdrawals. Wallet cash and persistent bank balance are separate; transactions require the player to be on foot beside the ATM and are saved with the player profile.
 - On-foot movement avoids arcade dodge-roll and double-jump abilities for a more grounded roleplay feel.
 - Paramedic patient characters are created only during an active shift. Mechanic work uses lightweight city checkpoints.
 - Server-owned cash payouts and player-data persistence. Verified job completions also grant roleplay XP; retired destruction, stunt, combo, and takedown actions no longer grant progression.
