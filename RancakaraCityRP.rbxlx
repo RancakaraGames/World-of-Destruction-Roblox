@@ -96065,6 +96065,23 @@ local function removeCall(call: EmergencyCall, reason: string)
 	broadcast()
 end
 
+local function releaseAssignedCalls(paramedic: Player)
+	local changed = false
+	for _, call in pairs(calls) do
+		if call.assignedTo == paramedic then
+			call.status = "Open"
+			call.assignedTo = nil
+			changed = true
+			if call.caller.Parent == Players then
+				notify(call.caller, "EMS DISPATCH", "The assigned unit became unavailable. Your call is back in the dispatch queue.", "Warning")
+			end
+		end
+	end
+	paramedic:SetAttribute("EmergencyCallId", nil)
+	paramedic:SetAttribute("EmergencyCallPosition", nil)
+	if changed then broadcast() end
+end
+
 local function createMarker(call: EmergencyCall)
 	local marker = Instance.new("Part")
 	marker.Name = "Emergency_" .. call.id
@@ -96228,16 +96245,18 @@ Players.PlayerRemoving:Connect(function(player)
 	broadcast()
 end)
 
-Players.PlayerAdded:Connect(function(player)
-	player:GetAttributeChangedSignal("JobActive"):Connect(broadcast)
-	player:GetAttributeChangedSignal("Role"):Connect(broadcast)
-	player:GetAttributeChangedSignal("JobStage"):Connect(broadcast)
-end)
-for _, player in ipairs(Players:GetPlayers()) do
-	player:GetAttributeChangedSignal("JobActive"):Connect(broadcast)
-	player:GetAttributeChangedSignal("Role"):Connect(broadcast)
+local function bindPlayer(player: Player)
+	player:GetAttributeChangedSignal("JobActive"):Connect(function()
+		if player:GetAttribute("JobActive") ~= true then releaseAssignedCalls(player) else broadcast() end
+	end)
+	player:GetAttributeChangedSignal("Role"):Connect(function()
+		if player:GetAttribute("Role") ~= "Paramedic" then releaseAssignedCalls(player) else broadcast() end
+	end)
 	player:GetAttributeChangedSignal("JobStage"):Connect(broadcast)
 end
+
+Players.PlayerAdded:Connect(bindPlayer)
+for _, player in ipairs(Players:GetPlayers()) do bindPlayer(player) end
 
 print("[EmergencyDispatchService] In-game emergency calls and EMS dispatch are ready.")
 ]]></ProtectedString>
@@ -107849,6 +107868,7 @@ local function makeAction(textValue: string, y: number, callback: () -> (), acce
 end
 
 local function showEmergencyPage()
+	local dispatchReady = player:GetAttribute("Role") == "Paramedic" and player:GetAttribute("JobActive") == true and player:GetAttribute("JobStage") == 0
 	currentPage = "Emergency"
 	clearContent()
 	makePageTitle("Emergency Services", "Request help or respond to a city emergency.")
@@ -107933,11 +107953,12 @@ local function showEmergencyPage()
 				TextColor3 = COLORS.navy,
 				TextSize = 10,
 				Font = Enum.Font.GothamBold,
-				Active = call.Status == "Open" or assigned,
-				AutoButtonColor = call.Status == "Open" or assigned,
+				Active = dispatchReady and (call.Status == "Open" or assigned),
+				AutoButtonColor = dispatchReady and (call.Status == "Open" or assigned),
 			}, card) :: TextButton
 			corner(action, 8)
 			action.Activated:Connect(function()
+				if not dispatchReady then return end
 				if assigned then
 					EmergencyDispatchAction:FireServer("Arrive", call.Id)
 				elseif call.Status == "Open" then
