@@ -483,7 +483,7 @@ def audit_city_rp_vehicle_presentation() -> List[str]:
     catalog = (SRC_DIR / "ReplicatedStorage" / "Shared" / "VehicleCatalog.luau").read_text(encoding="utf-8")
     shop = (SRC_DIR / "StarterGui" / "SpeedShopUI.client.luau").read_text(encoding="utf-8")
     legacy_terms = ("HELLFIRE", "RAMMER", "CRUSHER", "GOLIATH DOZER", "DEMOLITION", "CHAOS MAGNET", "DESTRUCTION")
-    visible_value = re.compile(r'\\b(?:DisplayName|Tagline|Category|name|tier)\\s*=\\s*"([^"]+)"')
+    visible_value = re.compile(r'\b(?:DisplayName|Tagline|Category|name|tier)\s*=\s*"([^"]+)"')
     for label, source in (("garage catalog", garage), ("shared vehicle catalog", catalog), ("shop UI", shop)):
         for value in visible_value.findall(source):
             for legacy in legacy_terms:
