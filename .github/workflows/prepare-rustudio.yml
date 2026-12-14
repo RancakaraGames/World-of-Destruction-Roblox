@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Normalize script indentation for Rustudio XML reader
+      - name: Normalize tabs for Rustudio XML reader
         run: |
           python - <<'PY'
           import xml.etree.ElementTree as ET
@@ -24,13 +24,10 @@ jobs:
           tree = ET.parse("RancakaraCityRP.rbxlx")
           root = tree.getroot()
           source_nodes = 0
-          replaced_tabs = 0
-
           for node in root.iter():
               if node.tag == "ProtectedString" and node.get("name") == "Source" and node.text:
                   source_nodes += 1
-                  replaced_tabs += node.text.count("\\t")
-                  node.text = node.text.replace("\\t", "    ")
+                  node.text = node.text.replace(chr(9), "    ")
               if node.text is not None and not node.text.strip():
                   node.text = None
               if node.tail is not None and not node.tail.strip():
@@ -38,11 +35,12 @@ jobs:
 
           output = Path("RancakaraCityRP-Rustudio.rbxlx")
           tree.write(output, encoding="utf-8", xml_declaration=True)
+          data = output.read_bytes().replace(bytes([9]), b"    ")
+          output.write_bytes(data)
           ET.parse(output)
-          data = output.read_bytes()
-          if b"\\t" in data:
-              raise SystemExit("Unexpected tab bytes remain in exported XML")
-          print(f"Validated XML; normalized tabs in {source_nodes} script sources ({replaced_tabs} tabs).")
+          if bytes([9]) in data:
+              raise SystemExit("Tab bytes remain in exported XML")
+          print(f"Validated XML; normalized tabs across export and {source_nodes} script sources.")
           PY
       - name: Upload compatible place
         uses: actions/upload-artifact@v4
