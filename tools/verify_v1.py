@@ -387,6 +387,26 @@ def audit_roleplay_job_security() -> List[str]:
     return errors
 
 
+def audit_police_roleplay_security() -> List[str]:
+    """Police actions must be role-gated, close-range, server-owned, and respected by movement."""
+    errors: List[str] = []
+    police = (SRC_DIR / "ServerScriptService" / "PoliceHeatService.script.luau").read_text(encoding="utf-8")
+    movement = (SRC_DIR / "StarterPlayer" / "StarterPlayerScripts" / "OnFootController.client.luau").read_text(encoding="utf-8")
+    for required in (
+        'officer:GetAttribute("Role") ~= "Police Officer"',
+        'officer:GetAttribute("DataLoaded") ~= true',
+        "INTERACTION_DISTANCE",
+        'target:SetAttribute("IsDetained", true)',
+        "releaseTarget(target, true)",
+        'spendCash :: BindableFunction):Invoke(target, CITATION_AMOUNT, "Police citation")',
+    ):
+        if required not in police:
+            errors.append(f"Police roleplay is missing server-side protection or action: {required}")
+    if 'localPlayer:GetAttribute("IsDetained") == true' not in movement or "hum.WalkSpeed = 0" not in movement:
+        errors.append("On-foot controller must enforce server-replicated detention state")
+    return errors
+
+
 def audit_roleplay_progression_sources() -> List[str]:
     """XP must come from verified roleplay work, not retired arcade actions."""
     errors: List[str] = []
@@ -862,6 +882,7 @@ def main() -> int:
     purchase_errors = audit_garage_purchase_security()
     cash_errors = audit_cash_sanitization()
     job_errors = audit_roleplay_job_security()
+    police_errors = audit_police_roleplay_security()
     vehicle_errors = audit_vehicle_remote_security()
     profile_init_errors = audit_profile_initialization()
     monetization_errors = audit_monetization_security()
@@ -951,6 +972,13 @@ def main() -> int:
         return 1
     else:
         print("  [PASS] Roleplay jobs require loaded data, throttle requests, and guard completion against duplicates.")
+
+    if police_errors:
+        for error in police_errors:
+            print(f"  [FAIL] {error}")
+        return 1
+    else:
+        print("  [PASS] Police detention, release, citations, and movement locks are role-gated and server-validated.")
 
     if cash_errors:
         for error in cash_errors:
