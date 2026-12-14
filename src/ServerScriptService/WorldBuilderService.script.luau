@@ -1500,18 +1500,23 @@ local function buildRancakaraCity()
 		end
 	end
 
-	-- Intersections: Crosswalks (Y = 0.22, top Y = 0.26) + Traffic Lights + Steaming Manholes
-	for _, rx in ipairs(roadLines) do
+	-- Intersections: include Grand Central Avenue (X = 0), not only the secondary street grid.
+	local intersectionXLines = table.clone(roadLines)
+	table.insert(intersectionXLines, 0)
+	table.sort(intersectionXLines)
+
+	for _, rx in ipairs(intersectionXLines) do
+		local northSouthRoadWidth = if math.abs(rx) < 0.01 then MAJOR_ROAD_WIDTH else ROAD_WIDTH
 		for _, rz in ipairs(roadLines) do
 			local interPos = Vector3.new(rx, 0, rz)
 			for s = -2, 2 do
 				if s ~= 0 then
 					makePart(RoadsFolder, "CrosswalkN", Vector3.new(3.2, 0.08, 1.2), CFrame.new(rx + s * 5.5, 0.22, rz - ROAD_WIDTH * 0.5 - 2), Color3.fromRGB(212, 218, 230), Enum.Material.SmoothPlastic, true)
-					makePart(RoadsFolder, "CrosswalkE", Vector3.new(1.2, 0.08, 3.2), CFrame.new(rx + ROAD_WIDTH * 0.5 + 2, 0.22, rz + s * 5.5), Color3.fromRGB(212, 218, 230), Enum.Material.SmoothPlastic, true)
+					makePart(RoadsFolder, "CrosswalkE", Vector3.new(1.2, 0.08, 3.2), CFrame.new(rx + northSouthRoadWidth * 0.5 + 2, 0.22, rz + s * 5.5), Color3.fromRGB(212, 218, 230), Enum.Material.SmoothPlastic, true)
 				end
 			end
-			spawnTrafficLight(interPos, Vector3.new(-ROAD_WIDTH * 0.5 - 3, 0, -ROAD_WIDTH * 0.5 - 3), 0, "NS")
-			spawnTrafficLight(interPos, Vector3.new(ROAD_WIDTH * 0.5 + 3, 0, ROAD_WIDTH * 0.5 + 3), 90, "EW")
+			spawnTrafficLight(interPos, Vector3.new(-northSouthRoadWidth * 0.5 - 3, 0, -ROAD_WIDTH * 0.5 - 3), 0, "NS")
+			spawnTrafficLight(interPos, Vector3.new(northSouthRoadWidth * 0.5 + 3, 0, ROAD_WIDTH * 0.5 + 3), 90, "EW")
 			if math.abs(rx) <= 240 and math.abs(rz) <= 240 then
 
 			end
