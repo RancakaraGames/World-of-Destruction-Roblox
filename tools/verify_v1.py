@@ -720,6 +720,20 @@ def audit_permanent_gui_bindings() -> Tuple[int, List[str]]:
 
 
 
+
+def audit_roleplay_driving_not_arcade() -> List[str]:
+    errors: List[str] = []
+    vehicle = (SRC_DIR / "StarterPlayer" / "StarterPlayerScripts" / "VehicleClientController.client.luau").read_text(encoding="utf-8")
+    for retired in ("BOOST_SPEED_MULTIPLIER", "VehicleNitroAction", "fireStuntToServer", "checkNearMisses", "IsBoosting", "NitroFuel"):
+        if retired in vehicle:
+            errors.append(f"Vehicle controller still contains retired arcade mechanic: {retired}")
+    for required in ("Enum.KeyCode.Space", "local effectiveTopSpeed = maxSpeed * healthFactor", "local targetFov = BASE_FOV + speedRatio * SPEED_FOV_ADD"):
+        if required not in vehicle:
+            errors.append(f"Roleplay driving controller is missing: {required}")
+    return errors
+
+
+
 def audit_gta_style_control_parity() -> List[str]:
     errors: List[str] = []
     onfoot = (SRC_DIR / "StarterPlayer" / "StarterPlayerScripts" / "OnFootController.client.luau").read_text(encoding="utf-8")
@@ -839,6 +853,7 @@ def main() -> int:
     avatar_clothing_errors = audit_real_avatar_clothing()
     vehicle_persistence_errors = audit_vehicle_economy_persistence()
     control_parity_errors = audit_gta_style_control_parity()
+    roleplay_driving_errors = audit_roleplay_driving_not_arcade()
 
     print("-" * 72)
     print(f"  Total Luau Scripts Verified : {len(all_luau_files)}")
@@ -847,6 +862,13 @@ def main() -> int:
     print(f"  Cross-Script Remote Calls   : {len(referenced_remotes)}")
     print(f"  Verified Roblox Enum.* Refs : {total_enum_refs} (Invalid: {len(invalid_enums)})")
     print(f"  Permanent GUI Builders      : {permanent_gui_count} (Runtime GUI creation errors: {len(gui_errors)})")
+
+    if roleplay_driving_errors:
+        for error in roleplay_driving_errors:
+            print(f"  [FAIL] {error}")
+        return 1
+    else:
+        print("  [PASS] Arcade nitro/stunt/near-miss systems are disabled in the RP driving controller.")
 
     if control_parity_errors:
         for error in control_parity_errors:
