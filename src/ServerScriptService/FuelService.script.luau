@@ -73,6 +73,7 @@ local function bindPump(instance: Instance)
 			return
 		end
 		vehicle:SetAttribute("Fuel", CAPACITY)
+		player:SetAttribute("VehicleFuel", CAPACITY)
 		notify(player, "FUEL REFILLED", "100% tank • Paid $" .. tostring(cost), "Success")
 	end)
 end
@@ -95,6 +96,14 @@ RunService.Heartbeat:Connect(function(dt)
 				if root.AssemblyLinearVelocity.Magnitude > 4 and fuel > 0 then
 					fuel = math.max(0, fuel - BURN_PER_SECOND * step)
 					vehicle:SetAttribute("Fuel", fuel)
+					local ownerId = tonumber(vehicle:GetAttribute("OwnerUserId"))
+					local owner = ownerId and Players:GetPlayerByUserId(ownerId)
+					if owner and owner:GetAttribute("DataLoaded") == true then
+						local savedFuel = tonumber(owner:GetAttribute("VehicleFuel")) or CAPACITY
+						if math.floor(savedFuel) ~= math.floor(fuel) then
+							owner:SetAttribute("VehicleFuel", math.floor(fuel))
+						end
+					end
 				end
 				if fuel <= 0 then
 					local velocity = root.AssemblyLinearVelocity
