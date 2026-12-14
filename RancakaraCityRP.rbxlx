@@ -105260,7 +105260,8 @@ end)
 	     - ButtonB (B / Circle): Close any open UI modal (HomeMenu, SpeedShop, AvatarShop, Guide), or Tactical Dodge when on foot
 	     - Gamepad Modal Focus Management (GuiService.SelectedObject) for D-Pad / Left Stick menu navigation + ButtonA selection
 	     - Controller Haptic Rumble (HapticService): Pulses Large/Small vibration motors on DestructionOccurred, IsBoosting, and StyleCallout
-	  3. Ergonomic iPad & Mobile Touch Driving/On-Foot HUD (WorldOfDestructionTouchGui):
+	  3. PC roleplay controls: F to enter/exit vehicles; E remains available for world interaction prompts; V requests personal vehicle delivery.
+  4. Ergonomic iPad & Mobile Touch Driving/On-Foot HUD (WorldOfDestructionTouchGui):
 	     - Bottom-Left Analog Virtual Steering Thumbstick (140x140) writing continuous [-1.0 .. 1.0] to TouchSteer
 	     - Bottom-Right Arcade Pedal Cluster: GAS PEDAL (TouchThrottle = true), BRAKE / REV PEDAL (TouchBrake = true),
 	       NITRO BOOST (TouchNitro = true), DRIFT (TouchDrift = true), and Context ENTER CAR / EXIT CAR button
@@ -106042,6 +106043,12 @@ updateContextCarButtonVisual()
 --------------------------------------------------------------------------------
 UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
 	refreshInputPlatform(input.UserInputType)
+
+	if input.KeyCode == Enum.KeyCode.F and isPlayerSeated() and not gameProcessed and not isAnyModalOpen() then
+		-- GTA-style PC exit key. OnFootController handles F for entering while on foot.
+		enterOrExitVehicleAction()
+		return
+	end
 
 	if UserInputService:GetFocusedTextBox() then
 		return
