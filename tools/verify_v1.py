@@ -576,6 +576,24 @@ def audit_cash_sanitization() -> List[str]:
     if "(profile :: any)[keyOrTable] = value" in data:
         errors.append("External profile updates must not assign arbitrary profile fields")
     for required in (
+        "profile.BankBalance = math.clamp(math.floor(tonumber(raw.BankBalance) or 0), 0, MAX_CASH)",
+        "player:SetAttribute(\"BankBalance\", profile.BankBalance)",
+        "BankTransferFunction.OnInvoke = function",
+        "profile.BankBalance = bank",
+    ):
+        if required not in data:
+            errors.append(f"Persistent bank balance is missing protection: {required}")
+    bank = (SRC_DIR / "ServerScriptService" / "BankService.script.luau").read_text(encoding="utf-8")
+    for required in (
+        'player:GetAttribute("DataLoaded") ~= true',
+        'humanoid.SeatPart',
+        'MAX_INTERACTION_DISTANCE',
+        'CollectionService:GetInstanceAddedSignal("RoleplayBankATM")',
+        'direction ~= "Deposit" and direction ~= "Withdraw"',
+    ):
+        if required not in bank:
+            errors.append(f"ATM transaction validation is missing: {required}")
+    for required in (
         'player:GetAttribute("DataLoaded") ~= true',
         'tonumber(player:GetAttribute("CashMagnetMultiplier")) or 1',
         'multiplier = math.clamp(multiplier, 1, 2)',
