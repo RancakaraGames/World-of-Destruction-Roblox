@@ -6,7 +6,7 @@
 
 	Features (inspired by OnFootController.swift & HeroCharacter.swift):
 	  - Smooth Sprint (LeftShift / L3 / Touch) with speed ramp & subtle FOV boost
-	  - Quick Enter / Hijack nearby vehicle (E / ButtonX)
+	  - Quick Enter nearby vehicle (F / ButtonY); E remains reserved for world interactions
 	  - Request personal vehicle delivery (V / DPadUp); remain on foot until entering manually
 ]]
 
@@ -175,7 +175,7 @@ local function bindOnFootActions()
 		return Enum.ContextActionResult.Pass
 	end, false, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL3, Enum.KeyCode.ButtonL2)
 
-	-- Quick Enter / Hijack Vehicle (E / ButtonY / ButtonX)
+	-- GTA-style vehicle entry (F / ButtonY / ButtonX); E is reserved for ProximityPrompt interactions
 	ContextActionService:BindAction("OnFootEnterVehicle", function(_, state: Enum.UserInputState)
 		if isPlayerSeated() or isUiModalBlockingAction() then
 			return Enum.ContextActionResult.Pass
@@ -184,7 +184,7 @@ local function bindOnFootActions()
 			tryEnterOrHijackNearestVehicle()
 		end
 		return Enum.ContextActionResult.Pass
-	end, false, Enum.KeyCode.E, Enum.KeyCode.ButtonY, Enum.KeyCode.ButtonX)
+	end, false, Enum.KeyCode.F, Enum.KeyCode.ButtonY, Enum.KeyCode.ButtonX)
 
 	-- Quick-Summon Personal Vehicle (V / DPadUp)
 	ContextActionService:BindAction("OnFootSummonVehicle", function(_, state: Enum.UserInputState)
