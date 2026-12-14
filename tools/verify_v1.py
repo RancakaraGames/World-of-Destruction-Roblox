@@ -463,6 +463,15 @@ def audit_real_avatar_clothing() -> List[str]:
         errors.append("Legacy solid armor overlays still cover normal clothing on every outfit")
     if "AvatarCatalog.ApplyLoadoutToCharacter(character, state.Loadout)" not in avatar_service:
         errors.append("Server avatar customization is not applying the selected clothing loadout")
+    for required in (
+        'local SpendCashFunction = ServerStorage:WaitForChild("SpendCashFunction") :: BindableFunction',
+        'SpendCashFunction:Invoke(player, item.Price, "Avatar:" .. item.Id)',
+        'if spent ~= true then',
+    ):
+        if required not in avatar_service:
+            errors.append(f"Avatar shop is missing central wallet protection: {required}")
+    if "setPlayerCash(player, cash - item.Price)" in avatar_service:
+        errors.append("Avatar purchases must not directly edit the Cash attribute")
     return errors
 
 
