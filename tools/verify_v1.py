@@ -409,6 +409,29 @@ def audit_police_roleplay_security() -> List[str]:
 
 
 
+
+def audit_police_arrest_and_jail() -> List[str]:
+    """Arrest must require prior detention and use tagged precinct spawns."""
+    errors: List[str] = []
+    police = (SRC_DIR / "ServerScriptService" / "PoliceHeatService.script.luau").read_text(encoding="utf-8")
+    world = (SRC_DIR / "ServerScriptService" / "WorldBuilderService.script.luau").read_text(encoding="utf-8")
+    for required in (
+        'kind = "Arrest"',
+        'bookPrisoner(officer, target, targetHumanoid)',
+        'local detained = detainedStates[target.UserId]',
+        'target:SetAttribute("IsJailed", true)',
+        'task.delay(JAIL_DURATION',
+        'releaseJailed(target, false)',
+        'findTaggedPart("RoleplayJailCellSpawn")',
+        'officer:GetAttribute("Role") ~= "Police Officer"',
+    ):
+        if required not in police:
+            errors.append(f"Police arrest/jail is missing a server guard or lifecycle action: {required}")
+    for required in ('buildPolicePrecinct(origin)', 'RoleplayJailCellSpawn', 'RoleplayJailReleaseSpawn'):
+        if required not in world:
+            errors.append(f"World builder is missing precinct infrastructure: {required}")
+    return errors
+
 def audit_medical_roleplay_security() -> List[str]:
     """Hospital check-in and paramedic treatment must be server-authoritative."""
     errors: List[str] = []
@@ -905,6 +928,7 @@ def main() -> int:
     job_errors = audit_roleplay_job_security()
     police_errors = audit_police_roleplay_security()
     medical_errors = audit_medical_roleplay_security()
+    arrest_errors = audit_police_arrest_and_jail()
     vehicle_errors = audit_vehicle_remote_security()
     profile_init_errors = audit_profile_initialization()
     monetization_errors = audit_monetization_security()
@@ -1001,6 +1025,13 @@ def main() -> int:
         return 1
     else:
         print("  [PASS] Police detention, release, citations, and movement locks are role-gated and server-validated.")
+
+    if arrest_errors:
+        for error in arrest_errors:
+            print(f"  [FAIL] {error}")
+        return 1
+    else:
+        print("  [PASS] Police arrest requires prior detention and uses a timed, precinct-based jail lifecycle.")
 
     if medical_errors:
         for error in medical_errors:
