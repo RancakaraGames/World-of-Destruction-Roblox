@@ -22,7 +22,7 @@ Direct city entry with no home lobby or lobby camera. Players spawn in the city,
 ## Control parity
 
 - PC and Windows keyboard controls use familiar GTA-style vehicle entry/exit (F) while preserving E for doors, fuel pumps, and other proximity interactions.
-- WASD/arrow vehicle steering and throttle are read directly; Space is the handbrake, and L toggles headlights.
+- WASD/arrow vehicle steering and throttle are read directly; Space is the handbrake, and L toggles headlights. Nitro boosts, stunt rewards, and near-miss arcade scoring are disabled for the RP driving feel.
 - Phones and tablets use touch movement plus a dedicated driving HUD; controls appear only while seated, with a contextual vehicle entry/exit button near a car.
 - Gamepad remains supported with manual vehicle entry/exit and menu navigation.
 
