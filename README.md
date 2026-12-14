@@ -14,7 +14,7 @@ Direct city entry with no home lobby or lobby camera. Players spawn in the city,
 - Player-owned vehicles, garage/shop, avatar customization, mobile steering and pedals, natural on-foot walking and sprinting, and camera.
 - On-foot movement avoids arcade dodge-roll and double-jump abilities for a more grounded roleplay feel.
 - Paramedic patient characters are created only during an active shift. Mechanic work uses lightweight city checkpoints.
-- Server-owned cash payouts and player-data persistence.
+- Server-owned cash payouts and player-data persistence. Verified job completions also grant roleplay XP; retired destruction, stunt, combo, and takedown actions no longer grant progression.
 
 ## Removed legacy systems
 

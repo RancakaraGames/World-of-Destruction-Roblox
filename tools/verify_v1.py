@@ -385,6 +385,39 @@ def audit_roleplay_job_security() -> List[str]:
     return errors
 
 
+def audit_roleplay_progression_sources() -> List[str]:
+    """XP must come from verified roleplay work, not retired arcade actions."""
+    errors: List[str] = []
+    progression = (SRC_DIR / "ServerScriptService" / "ProgressionAndLevelsService.script.luau").read_text(encoding="utf-8")
+    jobs = (SRC_DIR / "ServerScriptService" / "RoleplayJobsService.script.luau").read_text(encoding="utf-8")
+    for retired in (
+        "DestructionBindable.Event:Connect",
+        "OnObjectDestroyedBindable.Event:Connect",
+        "StuntBindable.Event:Connect",
+        "PoliceTakedownBindable.Event:Connect",
+        'GetAttributeChangedSignal("TotalDestructions")',
+        'GetAttributeChangedSignal("ComboCount")',
+        'GetAttributeChangedSignal("CopTakedowns")',
+        'GetAttributeChangedSignal("MissionsCompleted")',
+        'GetAttributeChangedSignal("CampaignAct")',
+        'GetAttributeChangedSignal("CampaignCompleted")',
+    ):
+        if retired in progression:
+            errors.append(f"Progression still awards XP from retired arcade source: {retired}")
+    if "AwardXPBindable.Event:Connect" not in progression:
+        errors.append("Progression must accept server-only AwardXPEvent")
+    for required in (
+        "local xpRewards = { Mechanic = 120, Paramedic = 180, [\"Delivery Driver\"] = 120, [\"Police Officer\"] = 100 }",
+        'awardXPEvent:Fire(player, xpRewards[role] or 100, "RoleplayJob:" .. role)',
+        "awardJobXP(player, role)",
+    ):
+        if required not in jobs:
+            errors.append(f"Roleplay job completion is missing XP integration: {required}")
+    if jobs.count("awardJobXP(player, role)") != 2:
+        errors.append("XP must be awarded exactly once for each job completion path")
+    return errors
+
+
 def audit_cash_sanitization() -> List[str]:
     errors: List[str] = []
     data = (SRC_DIR / "ServerScriptService" / "PlayerDataService.script.luau").read_text(encoding="utf-8")
@@ -634,6 +667,7 @@ def main() -> int:
     profile_init_errors = audit_profile_initialization()
     monetization_errors = audit_monetization_security()
     vehicle_damage_errors = audit_vehicle_damage_security()
+    progression_source_errors = audit_roleplay_progression_sources()
 
     print("-" * 72)
     print(f"  Total Luau Scripts Verified : {len(all_luau_files)}")
@@ -642,6 +676,13 @@ def main() -> int:
     print(f"  Cross-Script Remote Calls   : {len(referenced_remotes)}")
     print(f"  Verified Roblox Enum.* Refs : {total_enum_refs} (Invalid: {len(invalid_enums)})")
     print(f"  Permanent GUI Builders      : {permanent_gui_count} (Runtime GUI creation errors: {len(gui_errors)})")
+
+    if progression_source_errors:
+        for error in progression_source_errors:
+            print(f"  [FAIL] {error}")
+        return 1
+    else:
+        print("  [PASS] XP progression is tied to verified roleplay job completions.")
 
     if vehicle_presentation_errors:
         for error in vehicle_presentation_errors:
