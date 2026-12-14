@@ -72,32 +72,32 @@ AvatarCatalog.Items = {
 		ShirtAssetId = 144076358, PantsAssetId = 398633812,
 	},
 	DemolitionJumpsuit = {
-		Id = "DemolitionJumpsuit", Name = "City Worker Jacket", Category = "Outfit",
+		Id = "DemolitionJumpsuit", Name = "Mechanic Service Uniform", Category = "Outfit",
 		Currency = "Free", Price = 0, Rarity = "Common",
-		PrimaryColor = Color3.fromRGB(234, 88, 12), AccentColor = Color3.fromRGB(30, 41, 59),
-		Description = "Classic work jacket paired with durable dark work trousers.",
-		ShirtAssetId = 607785314, PantsAssetId = 144076760,
+		PrimaryColor = Color3.fromRGB(75, 85, 99), AccentColor = Color3.fromRGB(249, 115, 22),
+		Description = "Grey mechanic work shirt with a chest pocket and black service slacks.",
+		ShirtAssetId = 13928692702, PantsAssetId = 129459077,
 	},
 	AsphaltBikerLeather = {
-		Id = "AsphaltBikerLeather", Name = "Street Rider Outfit", Category = "Outfit",
-		Currency = "Cash", Price = 1500, Rarity = "Uncommon",
-		PrimaryColor = Color3.fromRGB(24, 24, 27), AccentColor = Color3.fromRGB(161, 161, 170),
-		Description = "Motorcycle-style top with black jeans for a clean rider look.",
-		ShirtAssetId = 144076358, PantsAssetId = 382537569,
+		Id = "AsphaltBikerLeather", Name = "Delivery Driver Uniform", Category = "Outfit",
+		Currency = "Free", Price = 0, Rarity = "Common",
+		PrimaryColor = Color3.fromRGB(185, 28, 28), AccentColor = Color3.fromRGB(31, 41, 55),
+		Description = "Red delivery polo paired with neat black work slacks.",
+		ShirtAssetId = 13928529574, PantsAssetId = 129459077,
 	},
 	TacticalSWATSet = {
-		Id = "TacticalSWATSet", Name = "City Security Uniform", Category = "Outfit",
-		Currency = "Cash", Price = 4500, Rarity = "Rare",
+		Id = "TacticalSWATSet", Name = "Police Duty Uniform", Category = "Outfit",
+		Currency = "Free", Price = 0, Rarity = "Common",
 		PrimaryColor = Color3.fromRGB(30, 58, 138), AccentColor = Color3.fromRGB(96, 165, 250),
-		Description = "Neat dark uniform shirt with black slacks for city security roleplay.",
-		ShirtAssetId = 6554200369, PantsAssetId = 129459077,
+		Description = "Classic police uniform shirt with matching dark duty trousers.",
+		ShirtAssetId = 1090150851, PantsAssetId = 5614727422,
 	},
 	NeonCyberSuit = {
-		Id = "NeonCyberSuit", Name = "Night Shift Streetwear", Category = "Outfit",
-		Currency = "Cash", Price = 9000, Rarity = "Epic",
-		PrimaryColor = Color3.fromRGB(17, 24, 39), AccentColor = Color3.fromRGB(34, 211, 238),
-		Description = "Dark casual jacket and black jeans for a modern night-shift look.",
-		ShirtAssetId = 607785314, PantsAssetId = 382538503,
+		Id = "NeonCyberSuit", Name = "Paramedic Response Uniform", Category = "Outfit",
+		Currency = "Free", Price = 0, Rarity = "Common",
+		PrimaryColor = Color3.fromRGB(30, 64, 175), AccentColor = Color3.fromRGB(226, 232, 240),
+		Description = "Ambulance response shirt with practical dark service trousers.",
+		ShirtAssetId = 9518232356, PantsAssetId = 129459077,
 	},
 	InfernoStuntSuit = {
 		Id = "InfernoStuntSuit", Name = "Racing Team Jacket", Category = "Outfit",
@@ -147,8 +147,8 @@ AvatarCatalog.Items = {
 		Description = "Full-face racing helmet with tinted visor stripe.",
 	},
 	PoliceChiefCap = {
-		Id = "PoliceChiefCap", Name = "Police Chief Cap", Category = "Headgear",
-		Currency = "Cash", Price = 3000, Rarity = "Rare",
+		Id = "PoliceChiefCap", Name = "Police Service Cap", Category = "Headgear",
+		Currency = "Free", Price = 0, Rarity = "Common",
 		PrimaryColor = Color3.fromRGB(30, 41, 59), AccentColor = Color3.fromRGB(250, 204, 21),
 		Description = "Gold-badged commander peaked cap from Rancakara PD.",
 	},
@@ -316,6 +316,34 @@ AvatarCatalog.Items = {
 }
 
 AvatarCatalog.Presets = {
+	{
+		Id = "PoliceDuty", Name = "Police Officer", Badge = "CITY POLICE",
+		Loadout = {
+			Outfit = "TacticalSWATSet", Headgear = "PoliceChiefCap", BackAccessory = "NoneBack",
+			HeldGear = "NoneHeld", AuraTrail = "NoneAura", SkinTone = "SkinWarmTan",
+		},
+	},
+	{
+		Id = "ParamedicDuty", Name = "Paramedic", Badge = "MEDICAL RESPONSE",
+		Loadout = {
+			Outfit = "NeonCyberSuit", Headgear = "NoneHeadgear", BackAccessory = "NoneBack",
+			HeldGear = "NoneHeld", AuraTrail = "NoneAura", SkinTone = "SkinLightPeach",
+		},
+	},
+	{
+		Id = "MechanicDuty", Name = "Mechanic", Badge = "WORKSHOP CREW",
+		Loadout = {
+			Outfit = "DemolitionJumpsuit", Headgear = "HardHatYellow", BackAccessory = "WreckingToolPack",
+			HeldGear = "NeonWrench", AuraTrail = "NoneAura", SkinTone = "SkinDeepBronze",
+		},
+	},
+	{
+		Id = "DeliveryDuty", Name = "Delivery Driver", Badge = "CITY DELIVERY",
+		Loadout = {
+			Outfit = "AsphaltBikerLeather", Headgear = "StreetSnapback", BackAccessory = "NoneBack",
+			HeldGear = "NoneHeld", AuraTrail = "NoneAura", SkinTone = "SkinWarmTan",
+		},
+	},
 	{
 		Id = "RancakaraStar", Name = "Rancakara Star", Badge = "FREE STARTER",
 		Loadout = {

@@ -461,6 +461,22 @@ def audit_real_avatar_clothing() -> List[str]:
             errors.append(f"AvatarCatalog does not apply real Roblox clothing correctly: {required}")
     if "ChestArmorFront" in catalog or "ArmGauntlet" in catalog or "ShinGreave" in catalog:
         errors.append("Legacy solid armor overlays still cover normal clothing on every outfit")
+    role_uniform_pairs = (
+        ("ShirtAssetId = 1090150851, PantsAssetId = 5614727422", "Police Duty Uniform"),
+        ("ShirtAssetId = 9518232356, PantsAssetId = 129459077", "Paramedic Response Uniform"),
+        ("ShirtAssetId = 13928692702, PantsAssetId = 129459077", "Mechanic Service Uniform"),
+        ("ShirtAssetId = 13928529574, PantsAssetId = 129459077", "Delivery Driver Uniform"),
+    )
+    for asset_pair, label in role_uniform_pairs:
+        if asset_pair not in catalog:
+            errors.append(f"Verified real clothing pair is missing for {label}: {asset_pair}")
+    for preset_id in ("PoliceDuty", "ParamedicDuty", "MechanicDuty", "DeliveryDuty"):
+        if f'Id = "{preset_id}"' not in catalog:
+            errors.append(f"Role-specific wardrobe preset is missing: {preset_id}")
+    if "for i in range(1,13):" not in (ROOT / "tools" / "build_rbxlx.py").read_text(encoding="utf-8"):
+        errors.append("Permanent wardrobe GUI does not have enough item cards for the expanded catalog")
+    if "for i=1,12 do" not in (SRC_DIR / "StarterGui" / "CharacterCreatorAndWardrobeUI.client.luau").read_text(encoding="utf-8"):
+        errors.append("Wardrobe client does not bind all permanent item cards")
     if "AvatarCatalog.ApplyLoadoutToCharacter(character, state.Loadout)" not in avatar_service:
         errors.append("Server avatar customization is not applying the selected clothing loadout")
     for required in (

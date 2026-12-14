@@ -1563,7 +1563,7 @@ def make_wardrobe_gui_xml(ref: RefGen) -> str:
     tabs=[button("Tab_"+k,t,u("Size",0,76,0,36),u("Position",0,i*82,0,2),(30,41,59),9) for i,(k,t) in enumerate(specs)]
     tabbar=frame("CategoryTabs",u("Size",0,576,0,40),u("Position",0,324,0,76),(15,23,42),tabs)
     cards=[it("UIGridLayout","GridLayout",['<UDim2 name="CellSize"><XS>0</XS><XO>176</XO><YS>0</YS><YO>178</YO></UDim2>','<UDim2 name="CellPadding"><XS>0</XS><XO>10</XO><YS>0</YS><YO>10</YO></UDim2>','<token name="SortOrder">2</token>'],indent=6)]
-    for i in range(1,10):
+    for i in range(1,13):
         itemvp=it("ViewportFrame","ItemViewport",[u("Size",1,-16,0,68),u("Position",0,8,0,6),c("BackgroundColor3",(13,19,33))],[it("Camera","ItemCamera",[],indent=8),it("WorldModel","ItemWorld",[],indent=8)],indent=7)
         kids=[itemvp,label("ItemBadge","RARITY",u("Size",1,-16,0,16),u("Position",0,8,0,76),9,(250,204,21)),
           label("ItemTitle","Item name",u("Size",1,-16,0,22),u("Position",0,8,0,92),12,(255,255,255)),
