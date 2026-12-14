@@ -221,7 +221,7 @@ local function showEmergencyPage()
 		MultiLine = true,
 	}, content) :: TextBox
 	corner(description, 12)
-	make("TextButton", {
+	local submitButton = make("TextButton", {
 		Position = UDim2.fromOffset(0, 132),
 		Size = UDim2.new(1, 0, 0, 42),
 		BackgroundColor3 = COLORS.red,
@@ -229,7 +229,8 @@ local function showEmergencyPage()
 		TextColor3 = COLORS.text,
 		TextSize = 12,
 		Font = Enum.Font.GothamBold,
-	}, content).Activated:Connect(function()
+	}, content) :: TextButton
+	submitButton.Activated:Connect(function()
 		EmergencyCallRequest:FireServer(description.Text)
 		description.Text = ""
 	end)
