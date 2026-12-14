@@ -18,6 +18,8 @@ export type AvatarItem = {
 	PrimaryColor: Color3,
 	AccentColor: Color3,
 	Description: string,
+	ShirtAssetId: number?,
+	PantsAssetId: number?,
 	PerkLabel: string?,
 	CashMultiplierBonus: number?,
 	XPMultiplierBonus: number?,
@@ -56,52 +58,60 @@ AvatarCatalog.VIPAvatarMegaBundle = {
 AvatarCatalog.Items = {
 	-- ================= OUTFITS =================
 	StreetRookieHoodie = {
-		Id = "StreetRookieHoodie", Name = "Street Rookie Hoodie", Category = "Outfit",
+		Id = "StreetRookieHoodie", Name = "Everyday Zip Hoodie", Category = "Outfit",
 		Currency = "Free", Price = 0, Rarity = "Common",
 		PrimaryColor = Color3.fromRGB(45, 55, 72), AccentColor = Color3.fromRGB(56, 189, 248),
-		Description = "Classic urban streetwear hoodie built for everyday drifting and smashing.",
+		Description = "Real classic hoodie-and-jeans outfit with a clean everyday street look.",
+		ShirtAssetId = 398633584, PantsAssetId = 398634487,
 	},
 	RancakaraCreatorJacket = {
-		Id = "RancakaraCreatorJacket", Name = "Rancakara Creator Jacket", Category = "Outfit",
+		Id = "RancakaraCreatorJacket", Name = "Rancakara Varsity Jacket", Category = "Outfit",
 		Currency = "Free", Price = 0, Rarity = "Rare",
 		PrimaryColor = Color3.fromRGB(220, 38, 38), AccentColor = Color3.fromRGB(250, 204, 21),
-		Description = "Signature Rancakara varsity stunt jacket with gold trim and reinforced shoulders.",
+		Description = "Blue-and-black motorcycle jacket shirt with casual jeans and sneakers.",
+		ShirtAssetId = 144076358, PantsAssetId = 398633812,
 	},
 	DemolitionJumpsuit = {
-		Id = "DemolitionJumpsuit", Name = "Demolition Jumpsuit", Category = "Outfit",
+		Id = "DemolitionJumpsuit", Name = "City Worker Jacket", Category = "Outfit",
 		Currency = "Free", Price = 0, Rarity = "Common",
 		PrimaryColor = Color3.fromRGB(234, 88, 12), AccentColor = Color3.fromRGB(30, 41, 59),
-		Description = "High-visibility heavy crew jumpsuit with reflective hazard striping.",
+		Description = "Classic work jacket paired with durable dark work trousers.",
+		ShirtAssetId = 607785314, PantsAssetId = 144076760,
 	},
 	AsphaltBikerLeather = {
-		Id = "AsphaltBikerLeather", Name = "Asphalt Biker Leather", Category = "Outfit",
+		Id = "AsphaltBikerLeather", Name = "Street Rider Outfit", Category = "Outfit",
 		Currency = "Cash", Price = 1500, Rarity = "Uncommon",
 		PrimaryColor = Color3.fromRGB(24, 24, 27), AccentColor = Color3.fromRGB(161, 161, 170),
-		Description = "Studded midnight leather jacket with chrome shoulder plates.",
+		Description = "Motorcycle-style top with black jeans for a clean rider look.",
+		ShirtAssetId = 144076358, PantsAssetId = 382537569,
 	},
 	TacticalSWATSet = {
-		Id = "TacticalSWATSet", Name = "Tactical SWAT Set", Category = "Outfit",
+		Id = "TacticalSWATSet", Name = "City Security Uniform", Category = "Outfit",
 		Currency = "Cash", Price = 4500, Rarity = "Rare",
 		PrimaryColor = Color3.fromRGB(30, 58, 138), AccentColor = Color3.fromRGB(96, 165, 250),
-		Description = "Heavy armored tactical vest and knee guards built for high-heat pursuits.",
+		Description = "Neat dark uniform shirt with black slacks for city security roleplay.",
+		ShirtAssetId = 6554200369, PantsAssetId = 129459077,
 	},
 	NeonCyberSuit = {
-		Id = "NeonCyberSuit", Name = "Neon Cyber Suit", Category = "Outfit",
+		Id = "NeonCyberSuit", Name = "Night Shift Streetwear", Category = "Outfit",
 		Currency = "Cash", Price = 9000, Rarity = "Epic",
 		PrimaryColor = Color3.fromRGB(17, 24, 39), AccentColor = Color3.fromRGB(34, 211, 238),
-		Description = "Glowing synthwave exosuit lined with pulsing cyan circuit plates.",
+		Description = "Dark casual jacket and black jeans for a modern night-shift look.",
+		ShirtAssetId = 607785314, PantsAssetId = 382538503,
 	},
 	InfernoStuntSuit = {
-		Id = "InfernoStuntSuit", Name = "Inferno Stunt Suit", Category = "Outfit",
+		Id = "InfernoStuntSuit", Name = "Racing Team Jacket", Category = "Outfit",
 		Currency = "Robux", Price = 99, ProductId = 0, Rarity = "Epic",
 		PrimaryColor = Color3.fromRGB(153, 27, 27), AccentColor = Color3.fromRGB(251, 146, 60),
-		Description = "Blazing daredevil racing suit with molten neon chest plates.",
+		Description = "Classic motorcycle top with matching casual jeans.",
+		ShirtAssetId = 144076358, PantsAssetId = 398633812,
 	},
 	GoldenSovereignArmor = {
-		Id = "GoldenSovereignArmor", Name = "Golden Sovereign Armor", Category = "Outfit",
+		Id = "GoldenSovereignArmor", Name = "Formal Gold-Trim Outfit", Category = "Outfit",
 		Currency = "Robux", Price = 249, ProductId = 0, Rarity = "Legendary",
 		PrimaryColor = Color3.fromRGB(234, 179, 8), AccentColor = Color3.fromRGB(254, 240, 138),
-		Description = "Solid 24K gold battle armor worn by Rancakara City royalty.",
+		Description = "A smart formal top paired with dark tailored trousers.",
+		ShirtAssetId = 6554200369, PantsAssetId = 129459077,
 		PerkLabel = "+10% CASH", CashMultiplierBonus = 0.10,
 	},
 
@@ -437,6 +447,28 @@ end
 
 function AvatarCatalog.ApplyLoadoutToCharacter(character: Model, loadout: AvatarLoadout)
 	if not character then return end
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local outfitItem = AvatarCatalog.Items[loadout.Outfit or "RancakaraCreatorJacket"] or AvatarCatalog.Items.RancakaraCreatorJacket
+
+	-- Apply genuine Roblox classic clothing assets through the avatar appearance system.
+	-- This preserves the player's existing body, face, hair, and accessories while replacing only the shirt and pants.
+	if humanoid and outfitItem.ShirtAssetId and outfitItem.PantsAssetId then
+		local descriptionOk, description = pcall(function()
+			return humanoid:GetAppliedDescription()
+		end)
+		if descriptionOk and description then
+			description.Shirt = outfitItem.ShirtAssetId
+			description.Pants = outfitItem.PantsAssetId
+			local applied, applyError = pcall(function()
+				humanoid:ApplyDescriptionAsync(description, Enum.AssetTypeVerification.Default)
+			end)
+			if not applied then
+				warn("[AvatarCatalog] Could not apply classic clothing for " .. tostring(outfitItem.Id) .. ": " .. tostring(applyError))
+			end
+			description:Destroy()
+		end
+	end
+
 	local oldFolder = character:FindFirstChild("WODAvatarAttachments")
 	if oldFolder then
 		oldFolder:Destroy()
@@ -454,23 +486,25 @@ function AvatarCatalog.ApplyLoadoutToCharacter(character: Model, loadout: Avatar
 	local rightLeg = (character:FindFirstChild("RightLowerLeg") or character:FindFirstChild("Right Leg")) :: BasePart?
 
 	local skinItem = AvatarCatalog.Items[loadout.SkinTone or "SkinWarmTan"] or AvatarCatalog.Items.SkinWarmTan
-	local outfitItem = AvatarCatalog.Items[loadout.Outfit or "RancakaraCreatorJacket"] or AvatarCatalog.Items.RancakaraCreatorJacket
 
-	-- Apply skin tone & outfit colors across character limbs
+	-- Keep the avatar's uncovered body areas in the selected skin tone. The shirt and pants
+	-- now provide the outfit texture instead of recoloring the torso and limbs as solid armor.
+	local bodyColors = character:FindFirstChildOfClass("BodyColors")
+	if bodyColors then
+		bodyColors.HeadColor3 = skinItem.PrimaryColor
+		bodyColors.LeftArmColor3 = skinItem.PrimaryColor
+		bodyColors.RightArmColor3 = skinItem.PrimaryColor
+		bodyColors.LeftLegColor3 = skinItem.PrimaryColor
+		bodyColors.RightLegColor3 = skinItem.PrimaryColor
+		bodyColors.TorsoColor3 = skinItem.PrimaryColor
+	end
 	for _, child in ipairs(character:GetChildren()) do
 		if child:IsA("BasePart") and child.Name ~= "HumanoidRootPart" then
-			local n = child.Name
-			if n == "Head" or n:find("Hand") then
-				child.Color = skinItem.PrimaryColor
-			elseif n:find("Torso") or n:find("Arm") then
-				child.Color = outfitItem.PrimaryColor
-			elseif n:find("Leg") or n:find("Foot") then
-				child.Color = outfitItem.PrimaryColor:Lerp(Color3.fromRGB(20, 24, 32), 0.35)
-			end
+			child.Color = skinItem.PrimaryColor
 		end
 	end
 
-	-- 1. Dramatic 3D Chest Cuirass Armor, Glowing Reactor Core, Shoulder Pauldrons & Limb Armor
+	-- 1. Properly scaled headgear and roleplay accessories
 	if torso then
 		local tw = math.clamp(torso.Size.X, 1.6, 2.1)
 		local th = math.clamp(torso.Size.Y, 1.4, 2.0)
@@ -549,35 +583,7 @@ function AvatarCatalog.ApplyLoadoutToCharacter(character: Model, loadout: Avatar
 		end
 	end
 
-	-- 3D Arm Gauntlets & Shin Greaves so equipping any outfit visibly transforms the entire body!
-	for _, armPart in ipairs({ leftArm, rightArm }) do
-		if armPart then
-			weldPart(
-				folder,
-				armPart,
-				"ArmGauntlet",
-				Vector3.new(armPart.Size.X + 0.14, 0.42, armPart.Size.Z + 0.14),
-				outfitItem.AccentColor,
-				Enum.Material.Metal,
-				CFrame.new(0, -0.15, 0)
-			)
-		end
-	end
-	for _, legPart in ipairs({ leftLeg, rightLeg }) do
-		if legPart then
-			weldPart(
-				folder,
-				legPart,
-				"ShinGreave",
-				Vector3.new(legPart.Size.X + 0.12, 0.55, legPart.Size.Z + 0.14),
-				outfitItem.AccentColor,
-				Enum.Material.Metal,
-				CFrame.new(0, 0, -0.04)
-			)
-		end
-	end
-
-	-- 2. Properly Scaled Headgear on Head
+	-- Properly scaled headgear on head
 	local headItem = AvatarCatalog.Items[loadout.Headgear or "NoneHeadgear"]
 	if head and headItem and headItem.Id ~= "NoneHeadgear" and headItem.Id ~= "None" then
 		if headItem.Id == "CrownOfDestruction" then

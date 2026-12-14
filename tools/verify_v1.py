@@ -436,6 +436,72 @@ def audit_progression_load_order() -> List[str]:
     return errors
 
 
+def audit_real_avatar_clothing() -> List[str]:
+    """Wardrobe outfits must apply actual Roblox classic shirt and pants assets."""
+    errors: List[str] = []
+    catalog = (SRC_DIR / "ReplicatedStorage" / "Shared" / "AvatarCatalog.luau").read_text(encoding="utf-8")
+    avatar_service = (SRC_DIR / "ServerScriptService" / "AvatarCustomizationService.script.luau").read_text(encoding="utf-8")
+    required_ids = (
+        "ShirtAssetId = 398633584, PantsAssetId = 398634487",
+        "ShirtAssetId = 144076358, PantsAssetId = 398633812",
+        "ShirtAssetId = 607785314, PantsAssetId = 144076760",
+        "ShirtAssetId = 6554200369, PantsAssetId = 129459077",
+    )
+    for asset_pair in required_ids:
+        if asset_pair not in catalog:
+            errors.append(f"Real clothing asset pair is missing from the wardrobe catalog: {asset_pair}")
+    for required in (
+        "humanoid:GetAppliedDescription()",
+        "description.Shirt = outfitItem.ShirtAssetId",
+        "description.Pants = outfitItem.PantsAssetId",
+        "humanoid:ApplyDescriptionAsync(description, Enum.AssetTypeVerification.Default)",
+        "description:Destroy()",
+    ):
+        if required not in catalog:
+            errors.append(f"AvatarCatalog does not apply real Roblox clothing correctly: {required}")
+    if "ChestArmorFront" in catalog or "ArmGauntlet" in catalog or "ShinGreave" in catalog:
+        errors.append("Legacy solid armor overlays still cover normal clothing on every outfit")
+    if "AvatarCatalog.ApplyLoadoutToCharacter(character, state.Loadout)" not in avatar_service:
+        errors.append("Server avatar customization is not applying the selected clothing loadout")
+    return errors
+
+
+def audit_vehicle_economy_persistence() -> List[str]:
+    """Purchased cars, selected paint, upgrades, and their cash debits must use the saved profile."""
+    errors: List[str] = []
+    data = (SRC_DIR / "ServerScriptService" / "PlayerDataService.script.luau").read_text(encoding="utf-8")
+    garage = (SRC_DIR / "ServerScriptService" / "GarageAndShopService.script.luau").read_text(encoding="utf-8")
+    for field in ("EquippedVehicle", "SelectedPaint", "UnlockedVehicles", "Upgrades"):
+        if field not in data:
+            errors.append(f"Player profile is missing persistent vehicle field: {field}")
+    for required in (
+        "profile.EquippedVehicle = equipped",
+        "profile.SelectedPaint = math.clamp",
+        "profile.Upgrades.Engine = clampUpgrade",
+        "profile.Upgrades.Armor = clampUpgrade",
+        "profile.Upgrades.Nitro = clampUpgrade",
+        "profile.Upgrades.Plow = clampUpgrade",
+        "profile.Upgrades.Magnet = clampUpgrade",
+        "player:SetAttribute(\"UnlockedVehicles\", getUnlockedListJson(profile.UnlockedVehicles))",
+        "player:SetAttribute(\"DataLoaded\", true)",
+        "playerStore:UpdateAsync(key",
+    ):
+        if required not in data:
+            errors.append(f"PlayerDataService vehicle persistence path is incomplete: {required}")
+    for required in (
+        "SpendCashFunction:Invoke(player, cost, reason)",
+        'UpdatePlayerDataEvent:Fire(player, "UpgradeTrack"',
+        'UpdatePlayerDataEvent:Fire(player, "UnlockVehicle"',
+        'UpdatePlayerDataEvent:Fire(player, "EquipVehicle"',
+        'UpdatePlayerDataEvent:Fire(player, "SelectedPaint"',
+    ):
+        if required not in garage:
+            errors.append(f"Garage purchase does not update the central persisted profile: {required}")
+    if "player:SetAttribute(\"Cash\", currentCash - cost)" in garage:
+        errors.append("Garage must not directly deduct cash outside the central wallet")
+    return errors
+
+
 def audit_cash_sanitization() -> List[str]:
     errors: List[str] = []
     data = (SRC_DIR / "ServerScriptService" / "PlayerDataService.script.luau").read_text(encoding="utf-8")
@@ -687,6 +753,8 @@ def main() -> int:
     vehicle_damage_errors = audit_vehicle_damage_security()
     progression_source_errors = audit_roleplay_progression_sources()
     progression_load_errors = audit_progression_load_order()
+    avatar_clothing_errors = audit_real_avatar_clothing()
+    vehicle_persistence_errors = audit_vehicle_economy_persistence()
 
     print("-" * 72)
     print(f"  Total Luau Scripts Verified : {len(all_luau_files)}")
@@ -716,6 +784,20 @@ def main() -> int:
         return 1
     else:
         print("  [PASS] Vehicle catalog and shop labels follow City RP presentation.")
+
+    if avatar_clothing_errors:
+        for error in avatar_clothing_errors:
+            print(f"  [FAIL] {error}")
+        return 1
+    else:
+        print("  [PASS] Wardrobe outfits apply real Roblox classic shirts and pants without solid armor overlays.")
+
+    if vehicle_persistence_errors:
+        for error in vehicle_persistence_errors:
+            print(f"  [FAIL] {error}")
+        return 1
+    else:
+        print("  [PASS] Vehicle unlocks, selection, paint, upgrades, and cash debits are connected to persistent profile storage.")
 
     if gui_errors:
         for error in gui_errors:

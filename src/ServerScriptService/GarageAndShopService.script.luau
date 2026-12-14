@@ -544,7 +544,7 @@ local function recomputeAndApplyStats(player: Player, fullHeal: boolean?)
 end
 
 --------------------------------------------------------------------------------
--- Cash Debit Helper (Supports SpendCashFunction + Direct Attribute Fallback)
+-- Cash Debit Helper (central PlayerDataService wallet only; no local fallback)
 --------------------------------------------------------------------------------
 local function trySpendCash(player: Player, amount: number, reason: string): boolean
 	local cost = math.floor(amount)
