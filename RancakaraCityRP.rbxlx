@@ -104649,6 +104649,7 @@ local vehicleButton = gui:WaitForChild("VehicleButton") :: TextButton
 local repairButton = gui:WaitForChild("RepairButton") :: TextButton
 local speedPanel = gui:WaitForChild("SpeedDisplay") :: Frame
 local speedLabel = speedPanel:WaitForChild("Speed") :: TextLabel
+local fuelLabel = speedPanel:WaitForChild("Fuel") :: TextLabel
 
 local function updateScale()
 	local camera = Workspace.CurrentCamera
@@ -104698,6 +104699,10 @@ local function updateVehicleDisplay()
 	if seated and humanoid and humanoid.SeatPart then
 		local studsPerSecond = humanoid.SeatPart.AssemblyLinearVelocity.Magnitude
 		speedLabel.Text = tostring(math.floor(studsPerSecond * 0.28 + 0.5))
+		local vehicle = humanoid.SeatPart:FindFirstAncestorOfClass("Model")
+		local fuel = math.clamp(tonumber(vehicle and vehicle:GetAttribute("Fuel")) or 100, 0, 100)
+		fuelLabel.Text = "FUEL " .. tostring(math.floor(fuel + 0.5)) .. "%"
+		fuelLabel.TextColor3 = if fuel <= 15 then Color3.fromRGB(255, 105, 95) else Color3.fromRGB(112, 215, 160)
 	end
 end
 
