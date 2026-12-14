@@ -14,7 +14,7 @@ Direct city entry with no home lobby or lobby camera. Players spawn in the city,
 - PC/Windows: WASD or arrow keys to drive, WASD to walk, Left Shift to sprint, F to enter/exit a nearby vehicle, E for world interaction prompts, V to request personal vehicle delivery, Space for handbrake, and L for headlights.
 - Mobile: on-foot movement uses the native touch joystick; vehicle driving shows dedicated left/right steering, accelerator, brake, and contextual enter/exit buttons. Keyboard/gamepad/touch input is detected automatically.
 - Player-owned vehicles, garage/shop, avatar customization, mobile steering and pedals, natural on-foot walking and sprinting, and camera.
-- Vehicle fuel is consumed while driving; players must park beside a fuel pump and pay through the central wallet to refill.
+- Vehicle fuel is consumed while driving; players must park beside a fuel pump and pay through the central wallet to refill. Fuel level is saved with the player profile and restored when their personal vehicle is spawned again.
 - City Bank ATMs support server-validated $100 deposits and withdrawals. Wallet cash and persistent bank balance are separate; transactions require the player to be on foot beside the ATM and are saved with the player profile.
 - On-foot movement avoids arcade dodge-roll and double-jump abilities for a more grounded roleplay feel.
 - Paramedic patient characters are created only during an active shift. Mechanic work uses lightweight city checkpoints.
