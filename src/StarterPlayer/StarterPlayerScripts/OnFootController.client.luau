@@ -203,8 +203,15 @@ local function setupCharacter(character: Model)
 		return
 	end
 
-	hum.WalkSpeed = WALK_SPEED
-	smoothedSpeed = WALK_SPEED
+	if localPlayer:GetAttribute("IsDetained") == true then
+		hum.WalkSpeed = 0
+		hum.JumpPower = 0
+		hum.JumpHeight = 0
+		smoothedSpeed = 0
+	else
+		hum.WalkSpeed = WALK_SPEED
+		smoothedSpeed = WALK_SPEED
+	end
 end
 
 if localPlayer.Character then
@@ -225,6 +232,16 @@ RunService.RenderStepped:Connect(function(dt: number)
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	local hrp = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not hum or not hrp or hum.Health <= 0 then
+		return
+	end
+	if localPlayer:GetAttribute("IsDetained") == true then
+		hum.WalkSpeed = 0
+		hum.JumpPower = 0
+		hum.JumpHeight = 0
+		hum.Jump = false
+		smoothedSpeed = 0
+		isSprinting = false
+		localPlayer:SetAttribute("IsSprinting", false)
 		return
 	end
 
