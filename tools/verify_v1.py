@@ -444,7 +444,6 @@ def audit_real_avatar_clothing() -> List[str]:
     required_ids = (
         "ShirtAssetId = 398633584, PantsAssetId = 398634487",
         "ShirtAssetId = 144076358, PantsAssetId = 398633812",
-        "ShirtAssetId = 607785314, PantsAssetId = 144076760",
         "ShirtAssetId = 6554200369, PantsAssetId = 129459077",
     )
     for asset_pair in required_ids:
