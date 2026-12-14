@@ -1330,12 +1330,13 @@ def make_hud_gui_xml(ref: RefGen) -> str:
         ])
 
     player_info = item("Frame", "PlayerInfo", [
-        udim2("Size", 0, 210, 0, 58), udim2("Position", 0, 14, 0, 46),
+        udim2("Size", 0, 210, 0, 78), udim2("Position", 0, 14, 0, 46),
         color("BackgroundColor3", (14, 22, 34)), '<float name="BackgroundTransparency">0.12</float>',
         '<int name="BorderSizePixel">0</int>'
     ], [
         label("Cash", "$500", udim2("Size", 1, -18, 0, 28), udim2("Position", 0, 10, 0, 4), 23, (112, 245, 160)),
-        label("Role", "CITIZEN", udim2("Size", 1, -18, 0, 18), udim2("Position", 0, 11, 0, 34), 11, (190, 207, 228))
+        label("Role", "CITIZEN", udim2("Size", 1, -18, 0, 18), udim2("Position", 0, 11, 0, 34), 11, (190, 207, 228)),
+        label("Bank", "BANK $0", udim2("Size", 1, -18, 0, 17), udim2("Position", 0, 11, 0, 55), 10, (210, 184, 112))
     ], indent=4)
 
     speed_panel = item("Frame", "SpeedDisplay", [
