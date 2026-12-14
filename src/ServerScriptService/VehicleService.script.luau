@@ -806,6 +806,8 @@ function SpawnPlayerVehicle(
 		PlowLevel = math.max(0, plowLvl - 1),
 		CFrame = targetCF,
 	})
+	vehicle:SetAttribute("Fuel", 100)
+	vehicle:SetAttribute("FuelCapacity", 100)
 	vehicle.Name = player.Name .. "_" .. archetypeId
 	vehicle.Parent = vehiclesFolder
 
