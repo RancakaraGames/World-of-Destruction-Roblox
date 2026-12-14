@@ -124,6 +124,23 @@ local function removeCall(call: EmergencyCall, reason: string)
 	broadcast()
 end
 
+local function releaseAssignedCalls(paramedic: Player)
+	local changed = false
+	for _, call in pairs(calls) do
+		if call.assignedTo == paramedic then
+			call.status = "Open"
+			call.assignedTo = nil
+			changed = true
+			if call.caller.Parent == Players then
+				notify(call.caller, "EMS DISPATCH", "The assigned unit became unavailable. Your call is back in the dispatch queue.", "Warning")
+			end
+		end
+	end
+	paramedic:SetAttribute("EmergencyCallId", nil)
+	paramedic:SetAttribute("EmergencyCallPosition", nil)
+	if changed then broadcast() end
+end
+
 local function createMarker(call: EmergencyCall)
 	local marker = Instance.new("Part")
 	marker.Name = "Emergency_" .. call.id
@@ -288,8 +305,12 @@ Players.PlayerRemoving:Connect(function(player)
 end)
 
 Players.PlayerAdded:Connect(function(player)
-	player:GetAttributeChangedSignal("JobActive"):Connect(broadcast)
-	player:GetAttributeChangedSignal("Role"):Connect(broadcast)
+	player:GetAttributeChangedSignal("JobActive"):Connect(function()
+		if player:GetAttribute("JobActive") ~= true then releaseAssignedCalls(player) else broadcast() end
+	end)
+	player:GetAttributeChangedSignal("Role"):Connect(function()
+		if player:GetAttribute("Role") ~= "Paramedic" then releaseAssignedCalls(player) else broadcast() end
+	end)
 	player:GetAttributeChangedSignal("JobStage"):Connect(broadcast)
 end)
 for _, player in ipairs(Players:GetPlayers()) do
