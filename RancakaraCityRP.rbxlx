@@ -95284,6 +95284,8 @@ local MarketplaceService = game:GetService("MarketplaceService")
 local HttpService = game:GetService("HttpService")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
+local ServerStorage = game:GetService("ServerStorage")
+local SpendCashFunction = ServerStorage:WaitForChild("SpendCashFunction") :: BindableFunction
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AvatarCatalog = require(Shared:WaitForChild("AvatarCatalog"))
@@ -95573,10 +95575,15 @@ purchaseAvatarItemRF.OnServerInvoke = function(player: Player, itemId: any)
 		if cash < item.Price then
 			return {
 				Success = false,
-				Message = string.format("Need $%d Destruction Cash! (You have $%d)", item.Price, cash),
+				Message = string.format("Need $%d City Cash! (You have $%d)", item.Price, cash),
 			}
 		end
-		setPlayerCash(player, cash - item.Price)
+		-- All avatar purchases use the same profile-backed wallet as vehicles and upgrades.
+		-- This prevents client-visible Cash attributes from becoming an alternate spending path.
+		local spent = SpendCashFunction:Invoke(player, item.Price, "Avatar:" .. item.Id)
+		if spent ~= true then
+			return { Success = false, Message = "Purchase could not be completed. Please try again." }
+		end
 		state.Unlocked[itemId] = true
 		;(state.Loadout :: any)[item.Category] = itemId
 		state.HasCustomized = true
