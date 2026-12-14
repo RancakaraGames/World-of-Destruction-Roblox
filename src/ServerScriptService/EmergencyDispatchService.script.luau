@@ -290,6 +290,7 @@ end)
 Players.PlayerAdded:Connect(function(player)
 	player:GetAttributeChangedSignal("JobActive"):Connect(broadcast)
 	player:GetAttributeChangedSignal("Role"):Connect(broadcast)
+	player:GetAttributeChangedSignal("JobStage"):Connect(broadcast)
 end)
 for _, player in ipairs(Players:GetPlayers()) do
 	player:GetAttributeChangedSignal("JobActive"):Connect(broadcast)
