@@ -32,7 +32,7 @@ Direct city entry with no home lobby or lobby camera. Players spawn in the city,
 - Gas stations have usable fuel pumps, parked-vehicle checks, server-validated refills, and fuel consumption while driving.
 - Refuelling is restricted to the owner's vehicle, requires the vehicle to be stopped, and charges the shared wallet rather than trusting client prices.
 - City Bank ATMs support server-validated $100 deposits and withdrawals. Wallet cash and persistent bank balance are separate; transactions require the player to be on foot beside the ATM and are saved with the player profile.
-- Police Officers can detain and release nearby players or issue a $250 citation. Each action is role-gated, proximity-checked, and processed by the server; detention also locks on-foot movement until release or respawn.
+- Police Officers can detain nearby players, arrest and book detained players into the precinct for a 90-second sentence, release detainees, or issue a $250 citation. Arrests require prior detention; the server validates role, proximity, and custody state. The precinct includes holding cells and a release point.
 - Manhattan General Hospital has a usable reception kiosk: injured players can restore full health for $150 wallet cash. Paramedics can treat injured nearby players on foot; patient care is role-gated and server-validated.
 
 ## Removed legacy systems
