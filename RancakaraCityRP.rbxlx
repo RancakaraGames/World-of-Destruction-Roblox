@@ -100175,8 +100175,15 @@ local function removeJobObjects(state: JobState)
 	removeInstance(state.actor)
 	state.actor = nil
 	if state.serviceVehicle and state.serviceVehicle.Parent then
-		state.serviceVehicle:SetAttribute("ServiceVehicle", false)
-		state.serviceVehicle:SetAttribute("EmergencyLightsOn", false)
+		local serviceVehicle = state.serviceVehicle
+		serviceVehicle:SetAttribute("ServiceVehicle", false)
+		serviceVehicle:SetAttribute("EmergencyLightsOn", false)
+		serviceVehicle:SetAttribute("VehicleType", "SUV")
+		serviceVehicle:SetAttribute("DisplayName", "TITAN 4x4")
+		for _, name in ipairs({ "EMS_LightbarRed", "EMS_LightbarBlue", "EMS_RedCrossLeft", "EMS_RedCrossRight" }) do
+			local equipment = serviceVehicle:FindFirstChild(name)
+			if equipment then equipment:Destroy() end
+		end
 	end
 	state.serviceVehicle = nil
 end
