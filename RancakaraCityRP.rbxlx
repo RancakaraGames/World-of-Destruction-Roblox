@@ -105051,6 +105051,7 @@ local scale = gui:WaitForChild("ResponsiveScale") :: UIScale
 local top = gui:WaitForChild("PlayerInfo") :: Frame
 local cashLabel = top:WaitForChild("Cash") :: TextLabel
 local roleLabel = top:WaitForChild("Role") :: TextLabel
+local bankLabel = top:WaitForChild("Bank") :: TextLabel
 local jobsButton = gui:WaitForChild("JobsButton") :: TextButton
 local vehicleButton = gui:WaitForChild("VehicleButton") :: TextButton
 local repairButton = gui:WaitForChild("RepairButton") :: TextButton
@@ -105087,13 +105088,19 @@ repairButton.Activated:Connect(function()
 	fireRemote("RepairVehicle")
 end)
 
+local function formatMoney(value: any): string
+	local amount = math.max(0, math.floor(tonumber(value) or 0))
+	return "$" .. string.format("%d", amount):reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", "")
+end
+
 local function refreshIdentity()
-	local cash = math.max(0, math.floor(tonumber(player:GetAttribute("Cash")) or 500))
-	cashLabel.Text = "$" .. string.format("%d", cash):reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", "")
+	cashLabel.Text = formatMoney(player:GetAttribute("Cash") or 500)
+	bankLabel.Text = "BANK " .. formatMoney(player:GetAttribute("BankBalance") or 0)
 	roleLabel.Text = string.upper(tostring(player:GetAttribute("Role") or "CITIZEN"))
 end
 
 player:GetAttributeChangedSignal("Cash"):Connect(refreshIdentity)
+player:GetAttributeChangedSignal("BankBalance"):Connect(refreshIdentity)
 player:GetAttributeChangedSignal("Role"):Connect(refreshIdentity)
 refreshIdentity()
 
