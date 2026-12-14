@@ -590,6 +590,23 @@ def audit_real_avatar_clothing() -> List[str]:
     return errors
 
 
+def audit_persistent_vehicle_fuel() -> List[str]:
+    """Fuel level follows the player's personal vehicle across respawns and sessions."""
+    errors: List[str] = []
+    data = (SRC_DIR / "ServerScriptService" / "PlayerDataService.script.luau").read_text(encoding="utf-8")
+    vehicle = (SRC_DIR / "ServerScriptService" / "VehicleService.script.luau").read_text(encoding="utf-8")
+    fuel = (SRC_DIR / "ServerScriptService" / "FuelService.script.luau").read_text(encoding="utf-8")
+    for required in ("VehicleFuel: number", "VehicleFuel = 100", "raw.VehicleFuel", "copy.VehicleFuel = src.VehicleFuel", 'player:SetAttribute("VehicleFuel", profile.VehicleFuel)', 'player:GetAttribute("VehicleFuel")'):
+        if required not in data:
+            errors.append(f"Player profile is missing persistent fuel behavior: {required}")
+    if 'vehicle:SetAttribute("Fuel", math.clamp(tonumber(player:GetAttribute("VehicleFuel")) or 100, 0, 100))' not in vehicle:
+        errors.append("New personal vehicles must restore the saved fuel amount")
+    for required in ('player:SetAttribute("VehicleFuel", CAPACITY)', 'owner:SetAttribute("VehicleFuel", math.floor(fuel))'):
+        if required not in fuel:
+            errors.append(f"Fuel changes are not synchronized to the persistent profile: {required}")
+    return errors
+
+
 def audit_vehicle_economy_persistence() -> List[str]:
     """Purchased cars, selected paint, upgrades, and their cash debits must use the saved profile."""
     errors: List[str] = []
@@ -936,6 +953,7 @@ def main() -> int:
     progression_source_errors = audit_roleplay_progression_sources()
     progression_load_errors = audit_progression_load_order()
     fuel_errors = audit_vehicle_fuel_rp()
+    persistent_fuel_errors = audit_persistent_vehicle_fuel()
     avatar_clothing_errors = audit_real_avatar_clothing()
     vehicle_persistence_errors = audit_vehicle_economy_persistence()
     control_parity_errors = audit_gta_style_control_parity()
@@ -990,6 +1008,13 @@ def main() -> int:
         return 1
     else:
         print("  [PASS] Fuel system, station prompts, and permanent HUD gauge are connected.")
+
+    if persistent_fuel_errors:
+        for error in persistent_fuel_errors:
+            print(f"  [FAIL] {error}")
+        return 1
+    else:
+        print("  [PASS] Personal vehicle fuel is persisted and restored on respawn.")
 
     if avatar_clothing_errors:
         for error in avatar_clothing_errors:
