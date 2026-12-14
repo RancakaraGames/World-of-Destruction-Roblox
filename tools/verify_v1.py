@@ -42,6 +42,7 @@ EXPECTED_LUAU_FILES = [
     "src/ServerScriptService/VehicleService.script.luau",
     "src/ServerScriptService/FuelService.script.luau",
     "src/ServerScriptService/BankService.script.luau",
+    "src/ServerScriptService/MedicalService.script.luau",
     "src/ServerScriptService/ChaosAndEconomyService.script.luau",
     "src/ServerScriptService/PoliceHeatService.script.luau",
     "src/ServerScriptService/GarageAndShopService.script.luau",
@@ -406,6 +407,26 @@ def audit_police_roleplay_security() -> List[str]:
         errors.append("On-foot controller must enforce server-replicated detention state")
     return errors
 
+
+
+def audit_medical_roleplay_security() -> List[str]:
+    """Hospital check-in and paramedic treatment must be server-authoritative."""
+    errors: List[str] = []
+    medical = (SRC_DIR / "ServerScriptService" / "MedicalService.script.luau").read_text(encoding="utf-8")
+    world = (SRC_DIR / "ServerScriptService" / "WorldBuilderService.script.luau").read_text(encoding="utf-8")
+    for required in (
+        'player:GetAttribute("DataLoaded") ~= true',
+        'spendCash :: BindableFunction):Invoke(player, HOSPITAL_COST, "Hospital treatment")',
+        'paramedic:GetAttribute("Role") ~= "Paramedic"',
+        'patientHumanoid.Health = math.min(patientHumanoid.MaxHealth',
+        'CollectionService:GetInstanceAddedSignal("RoleplayHospitalReception")',
+        'MAX_DISTANCE',
+    ):
+        if required not in medical:
+            errors.append(f"MedicalService is missing server-side protection or treatment: {required}")
+    if 'CollectionService:AddTag(reception, "RoleplayHospitalReception")' not in world:
+        errors.append("Hospital reception must be tagged for the medical service")
+    return errors
 
 def audit_roleplay_progression_sources() -> List[str]:
     """XP must come from verified roleplay work, not retired arcade actions."""
@@ -883,6 +904,7 @@ def main() -> int:
     cash_errors = audit_cash_sanitization()
     job_errors = audit_roleplay_job_security()
     police_errors = audit_police_roleplay_security()
+    medical_errors = audit_medical_roleplay_security()
     vehicle_errors = audit_vehicle_remote_security()
     profile_init_errors = audit_profile_initialization()
     monetization_errors = audit_monetization_security()
@@ -979,6 +1001,13 @@ def main() -> int:
         return 1
     else:
         print("  [PASS] Police detention, release, citations, and movement locks are role-gated and server-validated.")
+
+    if medical_errors:
+        for error in medical_errors:
+            print(f"  [FAIL] {error}")
+        return 1
+    else:
+        print("  [PASS] Hospital treatment and paramedic patient care are role-gated, proximity-checked, and server-owned.")
 
     if cash_errors:
         for error in cash_errors:
