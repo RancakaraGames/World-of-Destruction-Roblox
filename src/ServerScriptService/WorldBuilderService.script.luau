@@ -1235,6 +1235,44 @@ local function spawnParkedAmbulanceProp(pos: Vector3, yawDeg: number)
 	tagDestructible(m, "TrafficVehicle", 300, 200, 12, false, 1)
 end
 
+
+-- Police precinct with a compact booking desk and secure holding cells.
+local function buildPolicePrecinct(origin: Vector3)
+	local model = Instance.new("Model")
+	model.Name = "RancakaraPolicePrecinct"
+	local base = origin + Vector3.new(0, 0.3, 0)
+	local floor = makePart(model, "PrecinctFloor", Vector3.new(78, 1, 58), CFrame.new(base + Vector3.new(0, 0.5, 0)), Color3.fromRGB(105, 112, 122), Enum.Material.Concrete, true)
+	makePart(model, "PrecinctRearWall", Vector3.new(78, 16, 2), CFrame.new(base + Vector3.new(0, 8, 28)), Color3.fromRGB(196, 205, 216), Enum.Material.Concrete, true)
+	makePart(model, "PrecinctLeftWall", Vector3.new(2, 16, 58), CFrame.new(base + Vector3.new(-38, 8, 0)), Color3.fromRGB(196, 205, 216), Enum.Material.Concrete, true)
+	makePart(model, "PrecinctRightWall", Vector3.new(2, 16, 58), CFrame.new(base + Vector3.new(38, 8, 0)), Color3.fromRGB(196, 205, 216), Enum.Material.Concrete, true)
+	makePart(model, "PrecinctRoof", Vector3.new(78, 1.5, 58), CFrame.new(base + Vector3.new(0, 16, 0)), Color3.fromRGB(48, 58, 72), Enum.Material.Metal, true)
+	makePart(model, "PrecinctFrontLeft", Vector3.new(27, 16, 2), CFrame.new(base + Vector3.new(-25.5, 8, -28)), Color3.fromRGB(196, 205, 216), Enum.Material.Concrete, true)
+	makePart(model, "PrecinctFrontRight", Vector3.new(27, 16, 2), CFrame.new(base + Vector3.new(25.5, 8, -28)), Color3.fromRGB(196, 205, 216), Enum.Material.Concrete, true)
+	local sign = makePart(model, "PrecinctSign", Vector3.new(24, 4, 1), CFrame.new(base + Vector3.new(0, 14, -29.2)), Color3.fromRGB(26, 54, 92), Enum.Material.Metal, true)
+	addSurfaceSign(sign, "RANCAKARA POLICE • PRECINCT 01", Color3.fromRGB(255, 225, 115), Enum.NormalId.Front)
+	-- Two small holding cells, separated from the public booking area.
+	makePart(model, "CellDivider", Vector3.new(2, 13, 28), CFrame.new(base + Vector3.new(12, 6.5, 12)), Color3.fromRGB(92, 104, 120), Enum.Material.Metal, true)
+	makePart(model, "CellRear", Vector3.new(28, 13, 2), CFrame.new(base + Vector3.new(0, 6.5, 27)), Color3.fromRGB(92, 104, 120), Enum.Material.Metal, true)
+	makePart(model, "CellLeft", Vector3.new(2, 13, 28), CFrame.new(base + Vector3.new(-14, 6.5, 13)), Color3.fromRGB(92, 104, 120), Enum.Material.Metal, true)
+	makePart(model, "CellRight", Vector3.new(2, 13, 28), CFrame.new(base + Vector3.new(14, 6.5, 13)), Color3.fromRGB(92, 104, 120), Enum.Material.Metal, true)
+	for x = -12, 12, 3 do
+		local bar = makePart(model, "CellSecurityBar", Vector3.new(0.35, 11, 0.35), CFrame.new(base + Vector3.new(x, 5.5, -1)), Color3.fromRGB(145, 158, 174), Enum.Material.Metal, true)
+		bar.CanCollide = true
+	end
+	local cellSpawn = makePart(model, "JailCellSpawn", Vector3.new(2, 1, 2), CFrame.new(base + Vector3.new(-7, 1.2, 13)), Color3.fromRGB(255, 255, 255), Enum.Material.SmoothPlastic, false)
+	cellSpawn.Transparency = 1
+	cellSpawn.CanTouch = false
+	cellSpawn.CanQuery = false
+	CollectionService:AddTag(cellSpawn, "RoleplayJailCellSpawn")
+	local releaseSpawn = makePart(model, "JailReleaseSpawn", Vector3.new(3, 1, 3), CFrame.new(base + Vector3.new(0, 1.2, -38)), Color3.fromRGB(255, 255, 255), Enum.Material.SmoothPlastic, false)
+	releaseSpawn.Transparency = 1
+	releaseSpawn.CanTouch = false
+	releaseSpawn.CanQuery = false
+	CollectionService:AddTag(releaseSpawn, "RoleplayJailReleaseSpawn")
+	model.PrimaryPart = floor
+	model.Parent = BuildingsFolder
+end
+
 local function buildHospitalBlock(origin: Vector3)
 	local m = Instance.new("Model")
 	m.Name = "ManhattanGeneralHospital"
@@ -1676,6 +1714,8 @@ local function buildRancakaraCity()
 			elseif bx == GRID_RADIUS or bx == -GRID_RADIUS then
 				-- East & West Waterfronts: Maritime Port Terminals, Wooden Piers & Docked 3D Boats (zero empty slabs!)
 				buildHarborPortAndBoats(origin, bx == GRID_RADIUS, bz)
+			elseif bx == 2 and bz == 1 then
+				buildPolicePrecinct(origin)
 			elseif bx == 2 and bz == 2 then
 				buildMidRiseCommercialBlock(origin, bx * 5 + bz * 11)
 				buildSpeedShop(origin + Vector3.new(0, 0, -32), 180)
