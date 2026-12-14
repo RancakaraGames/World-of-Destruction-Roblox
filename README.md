@@ -11,11 +11,20 @@ Direct city entry with no home lobby or lobby camera. Players spawn in the city,
 - Direct city spawn; no home lobby, play card, event lobby, or rotating live-event content.
 - RP roles: Citizen, Police Officer, Paramedic, Delivery Driver, and Mechanic. Taxi is not a core role or gameplay loop.
 - Compact HUD for cash, role, speed, jobs, and vehicle actions.
+- PC/Windows: WASD or arrow keys to drive, WASD to walk, Left Shift to sprint, F to enter/exit a nearby vehicle, E for world interaction prompts, V to request personal vehicle delivery, Space for handbrake, and L for headlights.
+- Mobile: on-foot movement uses the native touch joystick; vehicle driving shows dedicated left/right steering, accelerator, brake, and contextual enter/exit buttons. Keyboard/gamepad/touch input is detected automatically.
 - Player-owned vehicles, garage/shop, avatar customization, mobile steering and pedals, natural on-foot walking and sprinting, and camera.
 - Vehicle fuel is consumed while driving; players must park beside a fuel pump and pay through the central wallet to refill.
 - On-foot movement avoids arcade dodge-roll and double-jump abilities for a more grounded roleplay feel.
 - Paramedic patient characters are created only during an active shift. Mechanic work uses lightweight city checkpoints.
 - Server-owned cash payouts and player-data persistence. Verified job completions also grant roleplay XP; retired destruction, stunt, combo, and takedown actions no longer grant progression.
+
+## Control parity
+
+- PC and Windows keyboard controls use familiar GTA-style vehicle entry/exit (F) while preserving E for doors, fuel pumps, and other proximity interactions.
+- WASD/arrow vehicle steering and throttle are read directly; Space is the handbrake, and L toggles headlights.
+- Phones and tablets use touch movement plus a dedicated driving HUD; controls appear only while seated, with a contextual vehicle entry/exit button near a car.
+- Gamepad remains supported with manual vehicle entry/exit and menu navigation.
 
 ## Active city-life systems
 
