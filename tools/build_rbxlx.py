@@ -1339,13 +1339,14 @@ def make_hud_gui_xml(ref: RefGen) -> str:
     ], indent=4)
 
     speed_panel = item("Frame", "SpeedDisplay", [
-        udim2("Size", 0, 108, 0, 58), udim2("Position", 1, -14, 1, -116),
+        udim2("Size", 0, 118, 0, 82), udim2("Position", 1, -14, 1, -140),
         '<Vector2 name="AnchorPoint"><X>1</X><Y>1</Y></Vector2>',
         color("BackgroundColor3", (14, 22, 34)), '<float name="BackgroundTransparency">0.12</float>',
         '<int name="BorderSizePixel">0</int>', '<bool name="Visible">false</bool>'
     ], [
         label("Speed", "0", udim2("Size", 1, -12, 0, 34), udim2("Position", 0, 8, 0, 2), 27, (240, 245, 252)),
-        label("Unit", "KM/H", udim2("Size", 1, -12, 0, 15), udim2("Position", 0, 6, 0, 37), 10, (165, 188, 215))
+        label("Unit", "KM/H", udim2("Size", 1, -12, 0, 15), udim2("Position", 0, 6, 0, 37), 10, (165, 188, 215)),
+        label("Fuel", "FUEL 100%", udim2("Size", 1, -12, 0, 16), udim2("Position", 0, 6, 0, 58), 10, (112, 215, 160))
     ], indent=4)
 
     children = [
