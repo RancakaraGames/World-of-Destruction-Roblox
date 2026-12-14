@@ -7,6 +7,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
+local SpawnPlayerVehicleEvent = ServerStorage:WaitForChild("SpawnPlayerVehicleEvent", 20)
+
 local function ensureFolder(parent: Instance, name: string): Folder
 	local found = parent:FindFirstChild(name)
 	if found and found:IsA("Folder") then return found end
@@ -78,6 +80,7 @@ type JobState = {
 	targetName: string,
 	marker: Instance?,
 	actor: Instance?,
+	serviceVehicle: Model?,
 	completing: boolean,
 }
 
@@ -149,6 +152,11 @@ local function removeJobObjects(state: JobState)
 	removeJobMarker(state)
 	removeInstance(state.actor)
 	state.actor = nil
+	if state.serviceVehicle and state.serviceVehicle.Parent then
+		state.serviceVehicle:SetAttribute("ServiceVehicle", false)
+		state.serviceVehicle:SetAttribute("EmergencyLightsOn", false)
+	end
+	state.serviceVehicle = nil
 end
 
 -- Static, low-part-count character; no Humanoid, pathfinding, or background AI.
@@ -239,11 +247,10 @@ local function attachPatientToAmbulance(player: Player, actor: Instance): (boole
 	if not vehicle or not chassis or not chassis:IsA("BasePart") then
 		return false, "Your medical vehicle could not be found. Try again."
 	end
-	if tonumber(vehicle:GetAttribute("OwnerUserId")) ~= player.UserId then
-		return false, "Use your own vehicle for this paramedic shift."
+	if tonumber(vehicle:GetAttribute("OwnerUserId")) ~= player.UserId
+		or vehicle:GetAttribute("ServiceVehicle") ~= true then
+		return false, "Use the assigned Rancakara EMS ambulance for patient transport."
 	end
-	-- Until a dedicated ambulance model is added, any personal vehicle can transport the patient.
-	-- Ownership is still checked server-side; public and other players' vehicles are rejected.
 
 	local patientModel = actor :: Model
 	local root = patientModel.PrimaryPart
@@ -263,6 +270,79 @@ local function attachPatientToAmbulance(player: Player, actor: Instance): (boole
 	vehicleWeld.Part1 = root
 	vehicleWeld.Parent = root
 	return true, "Patient loaded. Drive back to the medical center."
+end
+
+local function addAmbulancePart(vehicle: Model, chassis: BasePart, name: string, size: Vector3, offset: CFrame, color: Color3, material: Enum.Material): BasePart
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Size = size
+	part.CFrame = chassis.CFrame * offset
+	part.Color = color
+	part.Material = material
+	part.Anchored = false
+	part.CanCollide = false
+	part.CanTouch = false
+	part.CanQuery = false
+	part.Massless = true
+	part.CastShadow = false
+	part.Parent = vehicle
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = chassis
+	weld.Part1 = part
+	weld.Parent = part
+	return part
+end
+
+local function equipAmbulance(vehicle: Model): boolean
+	local chassis = vehicle.PrimaryPart or vehicle:FindFirstChild("Chassis")
+	if not chassis or not chassis:IsA("BasePart") then return false end
+	vehicle:SetAttribute("ServiceVehicle", true)
+	vehicle:SetAttribute("EmergencyLightsOn", true)
+	vehicle:SetAttribute("DisplayName", "Rancakara EMS Ambulance")
+	vehicle:SetAttribute("VehicleType", "Ambulance")
+	addAmbulancePart(vehicle, chassis, "EMS_LightbarRed", Vector3.new(1.15, 0.35, 0.55), CFrame.new(-0.7, chassis.Size.Y * 0.5 + 1.25, -0.25), Color3.fromRGB(245, 35, 45), Enum.Material.Neon)
+	addAmbulancePart(vehicle, chassis, "EMS_LightbarBlue", Vector3.new(1.15, 0.35, 0.55), CFrame.new(0.7, chassis.Size.Y * 0.5 + 1.25, -0.25), Color3.fromRGB(35, 115, 255), Enum.Material.Neon)
+	addAmbulancePart(vehicle, chassis, "EMS_RedCrossLeft", Vector3.new(0.18, 1.15, 1.15), CFrame.new(-chassis.Size.X * 0.52, 0.55, 0), Color3.fromRGB(225, 35, 45), Enum.Material.Neon)
+	addAmbulancePart(vehicle, chassis, "EMS_RedCrossRight", Vector3.new(0.18, 1.15, 1.15), CFrame.new(chassis.Size.X * 0.52, 0.55, 0), Color3.fromRGB(225, 35, 45), Enum.Material.Neon)
+	task.spawn(function()
+		local redOn = true
+		while vehicle.Parent and vehicle:GetAttribute("ServiceVehicle") == true do
+			local red = vehicle:FindFirstChild("EMS_LightbarRed")
+			local blue = vehicle:FindFirstChild("EMS_LightbarBlue")
+			if red and red:IsA("BasePart") then red.Transparency = if redOn then 0 else 0.65 end
+			if blue and blue:IsA("BasePart") then blue.Transparency = if redOn then 0.65 else 0 end
+			redOn = not redOn
+			task.wait(0.45)
+		end
+	end)
+	return true
+end
+
+local function spawnParamedicAmbulance(player: Player): Model?
+	if not (SpawnPlayerVehicleEvent and SpawnPlayerVehicleEvent:IsA("BindableEvent")) then
+		sendMessage(player, "Ambulance dispatch is unavailable. Please try again.")
+		return nil
+	end
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not root or not root:IsA("BasePart") then return nil end
+	local look = Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z)
+	if look.Magnitude < 0.05 then look = Vector3.new(0, 0, -1) else look = look.Unit end
+	local spawnPosition = root.Position + look * 20 + Vector3.new(0, 2.5, 0)
+	SpawnPlayerVehicleEvent:Fire(player, "SUV", CFrame.lookAt(spawnPosition, spawnPosition + look), false)
+	local vehicles = Workspace:WaitForChild("Vehicles", 8)
+	if not vehicles then return nil end
+	local deadline = os.clock() + 8
+	while os.clock() < deadline do
+		for _, vehicle in ipairs(vehicles:GetChildren()) do
+			if vehicle:IsA("Model") and tonumber(vehicle:GetAttribute("OwnerUserId")) == player.UserId
+				and equipAmbulance(vehicle) then
+				return vehicle
+			end
+		end
+		task.wait(0.15)
+	end
+	return nil
 end
 
 local function isPatientSecuredForDelivery(player: Player, actor: Instance?): boolean
@@ -409,6 +489,7 @@ local function setupPlayer(player: Player)
 		targetName = "",
 		marker = nil,
 		actor = nil,
+		serviceVehicle = nil,
 		completing = false,
 	}
 	if player:GetAttribute("Role") == nil then player:SetAttribute("Role", "Citizen") end
@@ -448,6 +529,14 @@ StartRoleJob.OnServerEvent:Connect(function(player: Player)
 	if not route then
 		sendMessage(player, "Choose Police, Paramedic, Delivery, or Mechanic to start a shift.")
 		return
+	end
+	if role == "Paramedic" then
+		local ambulance = spawnParamedicAmbulance(player)
+		if not ambulance then
+			sendMessage(player, "Could not dispatch an ambulance. Your shift has not started.")
+			return
+		end
+		state.serviceVehicle = ambulance
 	end
 	state.active = true
 	state.stage = 1
