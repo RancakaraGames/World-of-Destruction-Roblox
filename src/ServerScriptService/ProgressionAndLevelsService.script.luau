@@ -2,16 +2,10 @@
 --[[
 	ProgressionAndLevelsService.script.luau
 	Rancakara City RP (Roblox) — Version 1.0
-	
-	50-level City RP progression system:
-	- Configures `Level` on `leaderstats` and Player Attributes (`Level`, `XP`,
-	  `XPRequired`, `TotalXP`, `RankTitle`, `NextRankTitle`, `XPProgressRatio`).
-	- Rank Titles from Lv.1 Street Rookie, Lv.5 City Resident, Lv.10 Neighborhood Regular,
-	  Lv.20 Senior Resident, Lv.35 Public Servant, up to Lv.50 City Legend.
-	- Awards XP for every prop destroyed, combo banked, stunt landed, mission
-	  completed, and police cruiser wrecked.
-	- Grants scaling Cash bonuses + unlocks milestone rewards on every Level Up,
-	  firing celebratory client notifications, HUD callouts, and 3D golden level-up VFX.
+
+	50-level City RP progression system. XP is granted only through the
+	server-only AwardXPEvent used by verified roleplay job completions.
+	Level rewards, rank attributes, and vehicle unlock progress remain server-owned.
 ]]
 
 local Players = game:GetService("Players")
@@ -239,13 +233,6 @@ type PlayerProgressionState = {
 	TotalXP: number,
 	XPRequired: number,
 	RankTitle: string,
-	LastDestructionXPAt: number,
-	LastTakedownXPAt: number,
-	TrackedDestructions: number,
-	TrackedTakedowns: number,
-	TrackedMissions: number,
-	PeakUnbankedComboCash: number,
-	PeakComboChain: number,
 }
 
 local playerProgression: { [number]: PlayerProgressionState } = {}
@@ -533,87 +520,13 @@ local function awardXP(player: Player, baseXP: number, sourceReason: string?)
 end
 
 --------------------------------------------------------------------------------
--- Event Listeners for Prop Destructions, Stunts, Combos, Missions & Cop Takedowns
---------------------------------------------------------------------------------
-local function onPropDestroyed(playerOrPayload: any, objectTypeOrInfo: any, baseCashReward: number?)
-	local player: Player = playerOrPayload
-	if type(playerOrPayload) == "table" and objectTypeOrInfo == nil then
-		player = playerOrPayload.player or playerOrPayload.Player
-		objectTypeOrInfo = playerOrPayload
-		baseCashReward = tonumber(playerOrPayload.cashEarned or playerOrPayload.CashReward)
-	end
-	if typeof(player) ~= "Instance" or not player:IsA("Player") then
-		return
-	end
-	local state = playerProgression[player.UserId]
-	if not state then
-		return
-	end
-	local now = os.clock()
-	if now - state.LastDestructionXPAt < 0.02 then
-		return
-	end
-	state.LastDestructionXPAt = now
-
-	local cashVal = tonumber(baseCashReward) or 25
-	if type(objectTypeOrInfo) == "table" then
-		cashVal = tonumber(objectTypeOrInfo.CashReward or objectTypeOrInfo.cashEarned or objectTypeOrInfo.CoinReward or objectTypeOrInfo.Value) or cashVal
-	elseif typeof(objectTypeOrInfo) == "Instance" then
-		cashVal = tonumber(objectTypeOrInfo:GetAttribute("CashReward") or objectTypeOrInfo:GetAttribute("CoinReward")) or cashVal
-	end
-
-	-- Prop destruction awards between 15 and 220 XP depending on target size
-	local xpReward = math.clamp(math.floor(12 + cashVal * 0.45), 15, 220)
-	awardXP(player, xpReward, "PropDestroyed")
-end
-
-local function onStuntLanded(player: Player, stuntType: string?, rawValue: number?)
-	if typeof(player) ~= "Instance" or not player:IsA("Player") then
-		return
-	end
-	local val = math.clamp(tonumber(rawValue) or 1, 0.5, 12)
-	local xpReward = math.clamp(math.floor(25 + val * 15), 30, 180)
-	awardXP(player, xpReward, "Stunt:" .. tostring(stuntType or "Jump"))
-end
-
-local function onPoliceTakedown(player: Player, _unitType: string?, _worldPos: Vector3?, customBonusCash: number?)
-	if typeof(player) ~= "Instance" or not player:IsA("Player") then
-		return
-	end
-	local state = playerProgression[player.UserId]
-	if not state then
-		return
-	end
-	local now = os.clock()
-	if now - state.LastTakedownXPAt < 0.05 then
-		return
-	end
-	state.LastTakedownXPAt = now
-
-	local bonus = tonumber(customBonusCash) or 175
-	local xpReward = math.clamp(math.floor(110 + bonus * 0.35), 120, 350)
-	awardXP(player, xpReward, "CopTakedown")
-end
-
-DestructionBindable.Event:Connect(onPropDestroyed)
-OnObjectDestroyedBindable.Event:Connect(onPropDestroyed)
-FolderDestructionBindable.Event:Connect(onPropDestroyed)
-
-local serverEventsAlt = ensureFolder(ServerStorage, "ServerEvents")
-local altDestructionBindable = ensureBindableEvent(serverEventsAlt, "DestructionOccurred")
-altDestructionBindable.Event:Connect(onPropDestroyed)
-
-StuntBindable.Event:Connect(onStuntLanded)
-FolderStuntBindable.Event:Connect(onStuntLanded)
-
-PoliceTakedownBindable.Event:Connect(onPoliceTakedown)
-FolderPoliceTakedownBindable.Event:Connect(onPoliceTakedown)
-
+-- Server-only XP entry point. RoleplayJobsService fires this only after a
+-- server-verified job route has been completed.
 AwardXPBindable.Event:Connect(function(player: Player, amount: number, reason: string?)
-	awardXP(player, amount, reason)
+	awardXP(player, amount, reason or "RoleplayJob")
 end)
 FolderAwardXPBindable.Event:Connect(function(player: Player, amount: number, reason: string?)
-	awardXP(player, amount, reason)
+	awardXP(player, amount, reason or "RoleplayJob")
 end)
 
 -- RemoteFunction so TutorialAndGuideUI can display the full 50-Level Rank Table
@@ -654,13 +567,6 @@ local function setupPlayerProgression(player: Player)
 		TotalXP = savedTotalXP,
 		XPRequired = getXPRequiredForLevel(savedLevel),
 		RankTitle = initialTier.Title,
-		LastDestructionXPAt = 0,
-		LastTakedownXPAt = 0,
-		TrackedDestructions = tonumber(player:GetAttribute("TotalDestructions")) or 0,
-		TrackedTakedowns = tonumber(player:GetAttribute("CopTakedowns")) or 0,
-		TrackedMissions = tonumber(player:GetAttribute("MissionsCompleted")) or 0,
-		PeakUnbankedComboCash = 0,
-		PeakComboChain = 0,
 	}
 	playerProgression[player.UserId] = state
 	syncProgressionAttributes(player, state)
@@ -673,83 +579,6 @@ local function setupPlayerProgression(player: Player)
 			syncNextVehicleUnlockProgress(player, state.Level)
 		end))
 	end
-
-	-- 1. Watch MissionsCompleted attribute for Mission Complete XP rewards (+250 XP)
-	table.insert(conns, player:GetAttributeChangedSignal("MissionsCompleted"):Connect(function()
-		local currentMissions = tonumber(player:GetAttribute("MissionsCompleted")) or 0
-		if currentMissions > state.TrackedMissions then
-			local delta = currentMissions - state.TrackedMissions
-			state.TrackedMissions = currentMissions
-			awardXP(player, delta * 250, "MissionCompleted")
-		end
-	end))
-
-	-- 2. Watch ComboCount & UnbankedComboCash to award Combo Banked XP when a combo finishes
-	table.insert(conns, player:GetAttributeChangedSignal("ComboCount"):Connect(function()
-		local chain = tonumber(player:GetAttribute("ComboCount")) or 0
-		if chain > state.PeakComboChain then
-			state.PeakComboChain = chain
-		elseif chain == 0 and state.PeakComboChain >= 3 then
-			local completedChain = state.PeakComboChain
-			local bankedCash = state.PeakUnbankedComboCash
-			state.PeakComboChain = 0
-			state.PeakUnbankedComboCash = 0
-
-			-- Only award Combo Banked XP if not busted
-			if player:GetAttribute("CurrentStreakName") ~= "BUSTED!" then
-				local comboXP = math.clamp(math.floor(completedChain * 12 + bankedCash * 0.08), 25, 600)
-				awardXP(player, comboXP, "ComboBanked_x" .. tostring(completedChain))
-			end
-		end
-	end))
-
-	table.insert(conns, player:GetAttributeChangedSignal("UnbankedComboCash"):Connect(function()
-		local unbanked = tonumber(player:GetAttribute("UnbankedComboCash")) or 0
-		if unbanked > state.PeakUnbankedComboCash then
-			state.PeakUnbankedComboCash = unbanked
-		end
-	end))
-
-	-- 3. Backup watcher on TotalDestructions in case another service increments it without firing Bindable
-	table.insert(conns, player:GetAttributeChangedSignal("TotalDestructions"):Connect(function()
-		local total = tonumber(player:GetAttribute("TotalDestructions")) or 0
-		if total > state.TrackedDestructions then
-			state.TrackedDestructions = total
-			if os.clock() - state.LastDestructionXPAt > 0.15 then
-				state.LastDestructionXPAt = os.clock()
-				awardXP(player, 25, "PropDestroyed")
-			end
-		end
-	end))
-
-	-- 4. Backup watcher on CopTakedowns
-	table.insert(conns, player:GetAttributeChangedSignal("CopTakedowns"):Connect(function()
-		local takedowns = tonumber(player:GetAttribute("CopTakedowns")) or 0
-		if takedowns > state.TrackedTakedowns then
-			state.TrackedTakedowns = takedowns
-			if os.clock() - state.LastTakedownXPAt > 0.15 then
-				state.LastTakedownXPAt = os.clock()
-				awardXP(player, 150, "CopTakedown")
-			end
-		end
-	end))
-
-	-- 5. Watch CampaignAct & CampaignCompleted for generous Campaign Story XP milestones!
-	local trackedAct = tonumber(player:GetAttribute("CampaignAct")) or 1
-	table.insert(conns, player:GetAttributeChangedSignal("CampaignAct"):Connect(function()
-		local currentAct = tonumber(player:GetAttribute("CampaignAct")) or 1
-		if currentAct > trackedAct then
-			local actsGained = currentAct - trackedAct
-			trackedAct = currentAct
-			awardXP(player, actsGained * 650, "CampaignActCompleted")
-		end
-	end))
-
-	table.insert(conns, player:GetAttributeChangedSignal("CampaignCompleted"):Connect(function()
-		if player:GetAttribute("CampaignCompleted") == true then
-			awardXP(player, 1500, "CampaignFinaleVictory")
-		end
-	end))
 
 	playerConnections[player.UserId] = conns
 end

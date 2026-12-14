@@ -46,6 +46,15 @@ if not (addCashEvent and addCashEvent:IsA("BindableEvent")) then
 	end
 end
 
+-- Progression receives XP only after the server validates and completes a job.
+local awardXPEvent = ServerStorage:FindFirstChild("AwardXPEvent")
+if not (awardXPEvent and awardXPEvent:IsA("BindableEvent")) then
+	local created = Instance.new("BindableEvent")
+	created.Name = "AwardXPEvent"
+	created.Parent = ServerStorage
+	awardXPEvent = created
+end
+
 -- Wait briefly for the city builder to publish its landmark positions.
 local readyDeadline = os.clock() + 30
 while Workspace:GetAttribute("RancakaraCityReady") ~= true and os.clock() < readyDeadline do
@@ -108,6 +117,7 @@ local routes: { [string]: { JobPoint } } = {
 }
 
 local rewards = { Mechanic = 350, Paramedic = 450, ["Delivery Driver"] = 300, ["Police Officer"] = 250 }
+local xpRewards = { Mechanic = 120, Paramedic = 180, ["Delivery Driver"] = 120, ["Police Officer"] = 100 }
 local states: { [number]: JobState } = {}
 
 local function sendMessage(player: Player, value: string)
@@ -117,6 +127,12 @@ end
 local function pay(player: Player, amount: number, reason: string)
 	if addCashEvent and addCashEvent:IsA("BindableEvent") then
 		addCashEvent:Fire(player, amount, reason)
+	end
+end
+
+local function awardJobXP(player: Player, role: string)
+	if awardXPEvent and awardXPEvent:IsA("BindableEvent") then
+		awardXPEvent:Fire(player, xpRewards[role] or 100, "RoleplayJob:" .. role)
 	end
 end
 
@@ -350,6 +366,7 @@ local function setTarget(player: Player, state: JobState, role: string, point: J
 				-- Pay only after the player has visited all three distinct patrol points.
 				state.completing = true
 				pay(player, rewards[role], "PolicePatrol")
+				awardJobXP(player, role)
 				state.checkpoint = 1
 				state.completing = false
 				sendMessage(player, "Full patrol circuit complete. +$" .. tostring(rewards[role]) .. ". Begin the next circuit.")
@@ -373,6 +390,7 @@ local function setTarget(player: Player, state: JobState, role: string, point: J
 			local amount = rewards[role] or 0
 			state.completing = true
 			pay(player, amount, role:gsub(" ", "") .. "Job")
+			awardJobXP(player, role)
 			clearJob(player, state, "Shift completed. +$" .. tostring(amount) .. ". Start another shift when ready.")
 		end
 	end)
