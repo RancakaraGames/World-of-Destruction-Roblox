@@ -304,7 +304,7 @@ Players.PlayerRemoving:Connect(function(player)
 	broadcast()
 end)
 
-Players.PlayerAdded:Connect(function(player)
+local function bindPlayer(player: Player)
 	player:GetAttributeChangedSignal("JobActive"):Connect(function()
 		if player:GetAttribute("JobActive") ~= true then releaseAssignedCalls(player) else broadcast() end
 	end)
@@ -312,11 +312,9 @@ Players.PlayerAdded:Connect(function(player)
 		if player:GetAttribute("Role") ~= "Paramedic" then releaseAssignedCalls(player) else broadcast() end
 	end)
 	player:GetAttributeChangedSignal("JobStage"):Connect(broadcast)
-end)
-for _, player in ipairs(Players:GetPlayers()) do
-	player:GetAttributeChangedSignal("JobActive"):Connect(broadcast)
-	player:GetAttributeChangedSignal("Role"):Connect(broadcast)
-	player:GetAttributeChangedSignal("JobStage"):Connect(broadcast)
 end
+
+Players.PlayerAdded:Connect(bindPlayer)
+for _, player in ipairs(Players:GetPlayers()) do bindPlayer(player) end
 
 print("[EmergencyDispatchService] In-game emergency calls and EMS dispatch are ready.")
