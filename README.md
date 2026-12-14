@@ -12,9 +12,15 @@ Direct city entry with no home lobby or lobby camera. Players spawn in the city,
 - RP roles: Citizen, Police Officer, Paramedic, Delivery Driver, and Mechanic. Taxi is not a core role or gameplay loop.
 - Compact HUD for cash, role, speed, jobs, and vehicle actions.
 - Player-owned vehicles, garage/shop, avatar customization, mobile steering and pedals, natural on-foot walking and sprinting, and camera.
+- Vehicle fuel is consumed while driving; players must park beside a fuel pump and pay through the central wallet to refill.
 - On-foot movement avoids arcade dodge-roll and double-jump abilities for a more grounded roleplay feel.
 - Paramedic patient characters are created only during an active shift. Mechanic work uses lightweight city checkpoints.
 - Server-owned cash payouts and player-data persistence. Verified job completions also grant roleplay XP; retired destruction, stunt, combo, and takedown actions no longer grant progression.
+
+## Active city-life systems
+
+- Gas stations have usable fuel pumps, parked-vehicle checks, server-validated refills, and fuel consumption while driving.
+- Refuelling is restricted to the owner's vehicle, requires the vehicle to be stopped, and charges the shared wallet rather than trusting client prices.
 
 ## Removed legacy systems
 
