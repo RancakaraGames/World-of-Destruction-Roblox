@@ -102838,8 +102838,36 @@ local function spawnGoldATM(pos: Vector3, yawDeg: number)
 	addSurfaceSign(screen, "MANHATTAN ATM\n[TIER 2]", Color3.fromRGB(238, 248, 242), Enum.NormalId.Front)
 	addSurfaceSign(kiosk, "MANHATTAN BANK ATM", Color3.fromRGB(214, 178, 88), Enum.NormalId.Back)
 
+	-- Permanent RP banking interactions: separate controls for deposit and withdrawal.
+	local depositPrompt = Instance.new("ProximityPrompt")
+	depositPrompt.Name = "BankDepositPrompt"
+	depositPrompt.ActionText = "Deposit $100"
+	depositPrompt.ObjectText = "City Bank ATM"
+	depositPrompt.KeyboardKeyCode = Enum.KeyCode.E
+	depositPrompt.GamepadKeyCode = Enum.KeyCode.ButtonX
+	depositPrompt.HoldDuration = 0.35
+	depositPrompt.MaxActivationDistance = 10
+	depositPrompt.RequiresLineOfSight = false
+	depositPrompt:SetAttribute("BankDirection", "Deposit")
+	depositPrompt:SetAttribute("BankAmount", 100)
+	depositPrompt.Parent = kiosk
+
+	local withdrawPrompt = Instance.new("ProximityPrompt")
+	withdrawPrompt.Name = "BankWithdrawPrompt"
+	withdrawPrompt.ActionText = "Withdraw $100"
+	withdrawPrompt.ObjectText = "City Bank ATM"
+	withdrawPrompt.KeyboardKeyCode = Enum.KeyCode.R
+	withdrawPrompt.GamepadKeyCode = Enum.KeyCode.ButtonY
+	withdrawPrompt.HoldDuration = 0.35
+	withdrawPrompt.MaxActivationDistance = 10
+	withdrawPrompt.RequiresLineOfSight = false
+	withdrawPrompt:SetAttribute("BankDirection", "Withdraw")
+	withdrawPrompt:SetAttribute("BankAmount", 100)
+	withdrawPrompt.Parent = kiosk
+
 	weldChildrenToPrimary(m, kiosk)
 	m.Parent = PropsFolder
+	CollectionService:AddTag(m, "RoleplayBankATM")
 	tagDestructible(m, "GoldATM", 120, 80, 12, false, 2)
 end
 
