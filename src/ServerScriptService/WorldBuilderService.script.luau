@@ -1254,6 +1254,21 @@ local function buildHospitalBlock(origin: Vector3)
 	makePart(m, "RedCrossVert", Vector3.new(4.5, 18, 1.4), CFrame.new(mainTowerPos + Vector3.new(0, 138, -21.6)), Color3.fromRGB(255, 42, 52), Enum.Material.Neon, true)
 	makePart(m, "RedCrossHoriz", Vector3.new(18, 4.5, 1.4), CFrame.new(mainTowerPos + Vector3.new(0, 138, -21.6)), Color3.fromRGB(255, 42, 52), Enum.Material.Neon, true)
 
+	-- Hospital reception kiosk: a real, server-bound check-in point beside the emergency bay.
+	local reception = makePart(m, "HospitalReception", Vector3.new(5, 4, 2), CFrame.new(origin + Vector3.new(16, 2.3, -18)), Color3.fromRGB(34, 62, 82), Enum.Material.Metal, true)
+	addSurfaceSign(reception, "HOSPITAL\nCHECK-IN", Color3.fromRGB(235, 248, 255), Enum.NormalId.Front)
+	local treatmentPrompt = Instance.new("ProximityPrompt")
+	treatmentPrompt.Name = "HospitalTreatmentPrompt"
+	treatmentPrompt.ActionText = "Check In • $150"
+	treatmentPrompt.ObjectText = "Manhattan General Hospital"
+	treatmentPrompt.KeyboardKeyCode = Enum.KeyCode.E
+	treatmentPrompt.GamepadKeyCode = Enum.KeyCode.ButtonX
+	treatmentPrompt.HoldDuration = 1
+	treatmentPrompt.MaxActivationDistance = 10
+	treatmentPrompt.RequiresLineOfSight = false
+	treatmentPrompt.Parent = reception
+	CollectionService:AddTag(reception, "RoleplayHospitalReception")
+
 	-- Emergency Ambulance Canopy
 	local canopy = makePart(m, "EmergencyBayCanopy", Vector3.new(48, 2.2, 22), CFrame.new(origin + Vector3.new(-16, 16, -18)), Color3.fromRGB(225, 38, 48), Enum.Material.Metal, true)
 	addSurfaceSign(canopy, "MANHATTAN GENERAL HOSPITAL • EMERGENCY", Color3.fromRGB(255, 255, 255), Enum.NormalId.Front)
