@@ -40,8 +40,8 @@ export type VehicleSpec = {
 local VEHICLE_CATALOG: { [string]: VehicleSpec } = {
 	Compact = {
 		Id = "Compact",
-		DisplayName = "TURBO POCKET",
-		Tagline = "Nimble cornering + drift pro",
+		DisplayName = "SPARK COMPACT",
+		Tagline = "Easy parking and nimble city handling",
 		Price = 0,
 		BaseHealth = 100,
 		BaseTopSpeed = 0.98,
@@ -52,8 +52,8 @@ local VEHICLE_CATALOG: { [string]: VehicleSpec } = {
 	},
 	Sedan = {
 		Id = "Sedan",
-		DisplayName = "CRUISER V8",
-		Tagline = "Balanced street bruiser with reinforced bumpers",
+		DisplayName = "CRUISER V8 SEDAN",
+		Tagline = "Comfortable everyday sedan with balanced performance",
 		Price = 1500,
 		BaseHealth = 125,
 		BaseTopSpeed = 1.00,
@@ -64,8 +64,8 @@ local VEHICLE_CATALOG: { [string]: VehicleSpec } = {
 	},
 	Muscle = {
 		Id = "Muscle",
-		DisplayName = "HELLFIRE GT",
-		Tagline = "Supercharged torque monster made for smoky burnouts",
+		DisplayName = "APEX SPORT GT",
+		Tagline = "High-performance coupe with strong acceleration",
 		Price = 4500,
 		BaseHealth = 140,
 		BaseTopSpeed = 1.05,
@@ -77,7 +77,7 @@ local VEHICLE_CATALOG: { [string]: VehicleSpec } = {
 	SUV = {
 		Id = "SUV",
 		DisplayName = "TITAN 4x4",
-		Tagline = "Heavy armor + strong impact",
+		Tagline = "Comfortable 4x4 for city trips and rough roads",
 		Price = 9000,
 		BaseHealth = 175,
 		BaseTopSpeed = 0.96,
@@ -88,8 +88,8 @@ local VEHICLE_CATALOG: { [string]: VehicleSpec } = {
 	},
 	Pickup = {
 		Id = "Pickup",
-		DisplayName = "RANCH RAMMER",
-		Tagline = "High-torque ramming truck",
+		DisplayName = "RANCH UTILITY PICKUP",
+		Tagline = "Practical pickup with a spacious utility bed",
 		Price = 15000,
 		BaseHealth = 185,
 		BaseTopSpeed = 0.97,
@@ -100,7 +100,7 @@ local VEHICLE_CATALOG: { [string]: VehicleSpec } = {
 	},
 	Sports = {
 		Id = "Sports",
-		DisplayName = "APEX GT",
+		DisplayName = "APEX HYPER GT",
 		Tagline = "Top speed + sharp handling",
 		Price = 28000,
 		BaseHealth = 130,
@@ -112,8 +112,8 @@ local VEHICLE_CATALOG: { [string]: VehicleSpec } = {
 	},
 	MonsterTruck = {
 		Id = "MonsterTruck",
-		DisplayName = "CRUSHER XL",
-		Tagline = "Oversized tires flatten traffic and street props",
+		DisplayName = "TITAN XL 6X6",
+		Tagline = "Large off-road 6x6 built for rough terrain",
 		Price = 50000,
 		BaseHealth = 250,
 		BaseTopSpeed = 1.02,
@@ -124,8 +124,8 @@ local VEHICLE_CATALOG: { [string]: VehicleSpec } = {
 	},
 	Bulldozer = {
 		Id = "Bulldozer",
-		DisplayName = "GOLIATH DOZER",
-		Tagline = "Colossal demolition siege rig",
+		DisplayName = "GOLIATH WORK VEHICLE",
+		Tagline = "Heavy industrial vehicle for construction roleplay",
 		Price = 95000,
 		BaseHealth = 380,
 		BaseTopSpeed = 0.90,
@@ -212,28 +212,28 @@ local UPGRADE_COSTS: { [number]: number } = {
 local TRACK_METADATA: { [string]: { Name: TrackName, DisplayName: string, Description: string } } = {
 	Engine = {
 		Name = "Engine",
-		DisplayName = "V8 TWIN-TURBO ENGINE",
-		Description = "Boosts Top Speed & Acceleration (+8% speed, +10% acceleration per level)",
+		DisplayName = "PERFORMANCE ENGINE",
+		Description = "Improves top speed and acceleration with each level",
 	},
 	Armor = {
 		Name = "Armor",
-		DisplayName = "REINFORCED CHASSIS ARMOR",
-		Description = "Increases Vehicle Max Health & Impact Resistance (+25% HP, -10% damage taken per level)",
+		DisplayName = "CHASSIS DURABILITY",
+		Description = "Increases vehicle durability and reduces collision damage",
 	},
 	Nitro = {
 		Name = "Nitro",
-		DisplayName = "HYPER NITRO INJECTOR",
-		Description = "Increases Boost Power & Nitro Recharge Rate (+12% power, +18% recharge per level)",
+		DisplayName = "BOOST SYSTEM",
+		Description = "Improves boost power and recharge rate with each level",
 	},
 	Plow = {
 		Name = "Plow",
-		DisplayName = "HEAVY DEMOLITION PLOW",
-		Description = "Amplifies Ramming Force & lowers Destruction Speed Threshold (+20% ramming force per level)",
+		DisplayName = "FRONT UTILITY ATTACHMENT",
+		Description = "Upgrades the vehicle front attachment for heavy-duty utility use",
 	},
 	Magnet = {
 		Name = "Magnet",
-		DisplayName = "CASH & CHAOS MAGNET",
-		Description = "Multiplies all Cash & Chaos Points earned up to 2.0x at Level 5",
+		DisplayName = "SERVICE REWARD BONUS",
+		Description = "Increases cash earned from completed city activities",
 	},
 }
 

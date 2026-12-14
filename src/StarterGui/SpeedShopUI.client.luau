@@ -34,7 +34,7 @@ for _,k in ipairs({"Speed","Handling","Armor","Utility"}) do bars[string.lower(k
 local vehicleData={
  {id="Compact",name="SPARK COMPACT",price=0,speed=.55,handling=.88,armor=.40,utility=.35,tier="CITY COMPACT • EVERYDAY DRIVE",color=Color3.fromRGB(65,205,255)},
  {id="Sedan",name="CRUISER V8 SEDAN",price=1500,speed=.65,handling=.78,armor=.55,utility=.50,tier="CITY SEDAN • DAILY DRIVER",color=Color3.fromRGB(75,235,130)},
- {id="Muscle",name="HELLFIRE MUSCLE",price=4500,speed=.82,handling=.68,armor=.65,utility=.72,tier="SPORT MUSCLE • PERFORMANCE",color=Color3.fromRGB(110,245,150)},
+ {id="Muscle",name="APEX SPORT GT",price=4500,speed=.82,handling=.68,armor=.65,utility=.72,tier="SPORT MUSCLE • PERFORMANCE",color=Color3.fromRGB(110,245,150)},
  {id="SUV",name="TITAN 4X4 SUV",price=9000,speed=.70,handling=.65,armor=.82,utility=.80,tier="UTILITY SUV • HEAVY DUTY",color=Color3.fromRGB(255,200,50)},
  {id="Pickup",name="RANCH UTILITY PICKUP",price=15000,speed=.74,handling=.64,armor=.85,utility=.86,tier="UTILITY PICKUP • WORK READY",color=Color3.fromRGB(255,175,45)},
  {id="Sports",name="APEX HYPER GT",price=28000,speed=.98,handling=.94,armor=.58,utility=.65,tier="SPORTS CLASS • HIGH PERFORMANCE",color=Color3.fromRGB(255,150,40)},

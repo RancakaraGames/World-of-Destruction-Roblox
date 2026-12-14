@@ -5,14 +5,14 @@
 	in Rancakara City RP (Rancakara City).
 
 	Archetypes:
-	  1. Compact      - Starter nimble hatchback ("TURBO POCKET")
-	  2. Sedan        - Balanced city cruiser ("CRUISER V8")
-	  3. Muscle       - High-torque drift machine with blower hood ("HELLFIRE GT")
-	  4. SUV          - Heavy off-road rammer ("TITAN 4x4")
-	  5. Pickup       - Utility truck with open bed ("RANCH RAMMER")
-	  6. Sports       - Superfast aerodynamic coupe with spoiler & neon accents ("APEX GT")
-	  7. MonsterTruck - Massive tires, high suspension, crushes smaller objects ("CRUSHER XL")
-	  8. Bulldozer    - Ultimate destruction vehicle with heavy front blade ("GOLIATH DOZER" / ArmoredTank)
+	  1. Compact      - Starter nimble hatchback ("SPARK COMPACT")
+	  2. Sedan        - Balanced city cruiser ("CRUISER V8 SEDAN")
+	  3. Muscle       - High-performance coupe ("APEX SPORT GT")
+	  4. SUV          - Everyday 4x4 ("TITAN 4x4")
+	  5. Pickup       - Utility truck with open bed ("RANCH UTILITY PICKUP")
+	  6. Sports       - High-performance aerodynamic coupe ("APEX HYPER GT")
+	  7. MonsterTruck - Large off-road 6x6 with elevated suspension ("TITAN XL 6X6")
+	  8. Bulldozer    - Heavy industrial work vehicle ("GOLIATH WORK VEHICLE" / ArmoredTank)
 ]]
 
 local CollectionService = game:GetService("CollectionService")
@@ -214,7 +214,7 @@ VehicleCatalog.Archetypes = {
 	SUV = {
 		Id = "SUV",
 		DisplayName = "TITAN 4x4",
-		Tagline = "Heavy off-road armor + strong impact",
+		Tagline = "Comfortable 4x4 for city trips and rough roads",
 		Category = "Heavy",
 		UnlockCost = 900,
 		CoinReward = 24,
@@ -246,8 +246,8 @@ VehicleCatalog.Archetypes = {
 
 	Pickup = {
 		Id = "Pickup",
-		DisplayName = "RANCH RAMMER",
-		Tagline = "High-torque utility ramming truck",
+		DisplayName = "RANCH UTILITY PICKUP",
+		Tagline = "Practical pickup with a spacious utility bed",
 		Category = "Heavy",
 		UnlockCost = 1200,
 		CoinReward = 26,
@@ -313,9 +313,9 @@ VehicleCatalog.Archetypes = {
 
 	MonsterTruck = {
 		Id = "MonsterTruck",
-		DisplayName = "CRUSHER XL",
-		Tagline = "Massive tires, high suspension, crushes obstacles",
-		Category = "Demolition",
+		DisplayName = "TITAN XL 6X6",
+		Tagline = "Large off-road 6x6 built for rough terrain",
+		Category = "Offroad",
 		UnlockCost = 3500,
 		CoinReward = 42,
 		SpawnWeight = 1,
@@ -347,8 +347,8 @@ VehicleCatalog.Archetypes = {
 
 	Bulldozer = {
 		Id = "Bulldozer",
-		DisplayName = "GOLIATH DOZER",
-		Tagline = "Ultimate armored destruction vehicle with heavy front plow",
+		DisplayName = "GOLIATH WORK VEHICLE",
+		Tagline = "Heavy industrial vehicle for construction roleplay",
 		Category = "Demolition",
 		UnlockCost = 5500,
 		CoinReward = 60,
