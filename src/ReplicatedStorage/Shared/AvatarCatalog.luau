@@ -479,12 +479,6 @@ function AvatarCatalog.ApplyLoadoutToCharacter(character: Model, loadout: Avatar
 
 	local torso = (character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso") or character:FindFirstChild("HumanoidRootPart")) :: BasePart?
 	local head = character:FindFirstChild("Head") :: BasePart?
-	local rightHand = (character:FindFirstChild("RightHand") or character:FindFirstChild("RightLowerArm") or character:FindFirstChild("Right Arm")) :: BasePart?
-	local leftArm = (character:FindFirstChild("LeftUpperArm") or character:FindFirstChild("Left Arm")) :: BasePart?
-	local rightArm = (character:FindFirstChild("RightUpperArm") or character:FindFirstChild("Right Arm")) :: BasePart?
-	local leftLeg = (character:FindFirstChild("LeftLowerLeg") or character:FindFirstChild("Left Leg")) :: BasePart?
-	local rightLeg = (character:FindFirstChild("RightLowerLeg") or character:FindFirstChild("Right Leg")) :: BasePart?
-
 	local skinItem = AvatarCatalog.Items[loadout.SkinTone or "SkinWarmTan"] or AvatarCatalog.Items.SkinWarmTan
 
 	-- Keep the avatar's uncovered body areas in the selected skin tone. The shirt and pants
@@ -501,85 +495,6 @@ function AvatarCatalog.ApplyLoadoutToCharacter(character: Model, loadout: Avatar
 	for _, child in ipairs(character:GetChildren()) do
 		if child:IsA("BasePart") and child.Name ~= "HumanoidRootPart" then
 			child.Color = skinItem.PrimaryColor
-		end
-	end
-
-	-- 1. Properly scaled headgear and roleplay accessories
-	if torso then
-		local tw = math.clamp(torso.Size.X, 1.6, 2.1)
-		local th = math.clamp(torso.Size.Y, 1.4, 2.0)
-		local td = math.clamp(torso.Size.Z, 0.85, 1.15)
-		local armorMat = if outfitItem.Id == "GoldenSovereignArmor" or outfitItem.Id == "TacticalSWATSet" or outfitItem.Id == "NeonCyberSuit"
-			then Enum.Material.Metal
-			else Enum.Material.SmoothPlastic
-
-		-- Contoured 3D Front & Back Armor Chestplate
-		weldPart(
-			folder,
-			torso,
-			"ChestArmorFront",
-			Vector3.new(tw * 0.94, th * 0.82, 0.16),
-			outfitItem.PrimaryColor,
-			armorMat,
-			CFrame.new(0, 0.06, -(td * 0.5 + 0.06))
-		)
-		weldPart(
-			folder,
-			torso,
-			"ChestArmorCore",
-			Vector3.new(0.46, 0.46, 0.22),
-			outfitItem.AccentColor,
-			Enum.Material.Neon,
-			CFrame.new(0, th * 0.14, -(td * 0.5 + 0.09)) * CFrame.Angles(0, 0, math.rad(45))
-		)
-		weldPart(
-			folder,
-			torso,
-			"ChestStripe",
-			Vector3.new(tw * 0.88, 0.16, 0.18),
-			outfitItem.AccentColor,
-			Enum.Material.Neon,
-			CFrame.new(0, th * 0.14, -(td * 0.5 + 0.07))
-		)
-		weldPart(
-			folder,
-			torso,
-			"UtilityBelt",
-			Vector3.new(tw * 1.04, 0.24, td * 1.06),
-			outfitItem.AccentColor,
-			Enum.Material.Metal,
-			CFrame.new(0, -th * 0.42, 0)
-		)
-
-		-- Dramatic 3D Shoulder Pauldrons & Raised Collar Trim
-		for _, sx in ipairs({ -1, 1 }) do
-			weldPart(
-				folder,
-				torso,
-				if sx < 0 then "CollarTrimL" else "CollarTrimR",
-				Vector3.new(0.18, 0.28, td * 0.82),
-				outfitItem.AccentColor,
-				Enum.Material.Neon,
-				CFrame.new(sx * (tw * 0.30), th * 0.52, 0) * CFrame.Angles(0, 0, math.rad(-sx * 14))
-			)
-			weldPart(
-				folder,
-				torso,
-				if sx < 0 then "LeftPauldron" else "RightPauldron",
-				Vector3.new(0.68, 0.36, td * 1.08),
-				outfitItem.PrimaryColor,
-				Enum.Material.Metal,
-				CFrame.new(sx * (tw * 0.58), th * 0.46, 0) * CFrame.Angles(0, 0, math.rad(-sx * 15))
-			)
-			weldPart(
-				folder,
-				torso,
-				if sx < 0 then "LeftPauldronTrim" else "RightPauldronTrim",
-				Vector3.new(0.72, 0.14, td * 1.12),
-				outfitItem.AccentColor,
-				Enum.Material.Neon,
-				CFrame.new(sx * (tw * 0.60), th * 0.56, 0) * CFrame.Angles(0, 0, math.rad(-sx * 15))
-			)
 		end
 	end
 
