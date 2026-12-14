@@ -5,6 +5,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
+local ServerStorage = game:GetService("ServerStorage")
 
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
 local function ensureEvent(name: string): RemoteEvent
@@ -20,6 +21,7 @@ local EmergencyCallRequest = ensureEvent("EmergencyCallRequest")
 local EmergencyDispatchAction = ensureEvent("EmergencyDispatchAction")
 local EmergencyDispatchUpdate = ensureEvent("EmergencyDispatchUpdate")
 local notification = remotes:WaitForChild("Notification") :: RemoteEvent
+local emergencyPatientPickupEvent = ServerStorage:WaitForChild("EmergencyPatientPickupEvent", 20)
 local markerFolder = Workspace:FindFirstChild("ActiveEmergencyCalls") or Instance.new("Folder")
 markerFolder.Name = "ActiveEmergencyCalls"
 markerFolder.Parent = Workspace
@@ -67,6 +69,7 @@ local function isOnDutyParamedic(player: Player): boolean
 		and player:GetAttribute("DataLoaded") == true
 		and player:GetAttribute("Role") == "Paramedic"
 		and player:GetAttribute("JobActive") == true
+		and player:GetAttribute("JobStage") == 0
 end
 
 local function destroyMarker(call: EmergencyCall)
@@ -229,6 +232,13 @@ EmergencyDispatchAction.OnServerEvent:Connect(function(player: Player, action: a
 			return
 		end
 		if not rootOf(player) then return end
+		local callerRoot = rootOf(call.caller)
+		if not callerRoot then
+			notify(player, "EMS DISPATCH", "The caller is no longer available.", "Warning")
+			return
+		end
+		call.position = callerRoot.Position
+		if call.marker then call.marker.Position = call.position + Vector3.new(0, 3, 0) end
 		call.status = "Assigned"
 		call.assignedTo = player
 		player:SetAttribute("EmergencyCallId", call.id)
@@ -251,8 +261,13 @@ EmergencyDispatchAction.OnServerEvent:Connect(function(player: Player, action: a
 			notify(player, "EMS DISPATCH", "Get within 18 studs of the caller before confirming arrival.", "Warning")
 			return
 		end
-		removeCall(call, "A Paramedic has arrived. Please follow their roleplay instructions.")
-		notify(player, "EMS ARRIVAL CONFIRMED", "You reached the emergency location. Continue patient roleplay and care.", "Success")
+		if not (emergencyPatientPickupEvent and emergencyPatientPickupEvent:IsA("BindableEvent")) then
+			notify(player, "EMS DISPATCH", "Patient pickup integration is unavailable. Please try again.", "Warning")
+			return
+		end
+		(emergencyPatientPickupEvent :: BindableEvent):Fire(player, call.caller, callerRoot.Position, call.description)
+		removeCall(call, "A Paramedic has arrived. Please follow the instructions from EMS.")
+		notify(player, "EMS ARRIVAL CONFIRMED", "Patient pickup has been added to your active EMS shift.", "Success")
 	end
 end)
 
