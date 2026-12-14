@@ -104388,7 +104388,8 @@ local function runPreviewQueue()
    local job=table.remove(previewQueue,1)
    local slot=job.Slot
    local description=getPreviewClothing(job.ItemId,job.Category)
-   local made,rig=false,nil
+   local made: boolean=false
+   local rig: Model?=nil
    if description then
     made,rig=pcall(function()
      return Players:CreateHumanoidModelFromDescriptionAsync(description,Enum.HumanoidRigType.R15)
