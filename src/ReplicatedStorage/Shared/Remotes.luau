@@ -39,6 +39,9 @@ local REMOTE_SPECS: { RemoteSpec } = {
 	{ Name = "ChallengeCompleted", ClassName = "RemoteEvent" },
 	{ Name = "SkipMission", ClassName = "RemoteEvent" },
 	{ Name = "Notification", ClassName = "RemoteEvent" },
+	{ Name = "EmergencyCallRequest", ClassName = "RemoteEvent" },
+	{ Name = "EmergencyDispatchAction", ClassName = "RemoteEvent" },
+	{ Name = "EmergencyDispatchUpdate", ClassName = "RemoteEvent" },
 	{ Name = "ExplosionEffect", ClassName = "RemoteEvent" },
 
 	-- Police & Wanted Heat Remotes
