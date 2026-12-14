@@ -476,6 +476,18 @@ def audit_real_avatar_clothing() -> List[str]:
         errors.append("Permanent wardrobe GUI does not have enough item cards for the expanded catalog")
     if "for i=1,12 do" not in (SRC_DIR / "StarterGui" / "CharacterCreatorAndWardrobeUI.client.luau").read_text(encoding="utf-8"):
         errors.append("Wardrobe client does not bind all permanent item cards")
+    wardrobe_client = (SRC_DIR / "StarterGui" / "CharacterCreatorAndWardrobeUI.client.luau").read_text(encoding="utf-8")
+    for required in (
+        "Players:CreateHumanoidModelFromDescriptionAsync(description,Enum.HumanoidRigType.R15)",
+        "local previewQueue={}",
+        "slot.PreviewVersion==job.Version",
+        "task.wait(0.12)",
+        'description.Shirt=item.ShirtAssetId',
+        'description.Pants=item.PantsAssetId',
+        "for i=1,12 do slots[i].Root.Visible=false",
+    ):
+        if required not in wardrobe_client:
+            errors.append(f"Wardrobe preview is missing real clothing rendering or mobile-safe queue behavior: {required}")
     if "AvatarCatalog.ApplyLoadoutToCharacter(character, state.Loadout)" not in avatar_service:
         errors.append("Server avatar customization is not applying the selected clothing loadout")
     for required in (
