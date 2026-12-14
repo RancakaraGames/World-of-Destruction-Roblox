@@ -11,6 +11,7 @@ Direct city entry with no home lobby or lobby camera. Players spawn in the city,
 - Direct city spawn; no home lobby, play card, event lobby, or rotating live-event content.
 - RP roles: Citizen, Police Officer, Paramedic, Delivery Driver, and Mechanic. Taxi is not a core role or gameplay loop.
 - Compact HUD for cash, role, speed, jobs, and vehicle actions.
+- In-game city smartphone with live wallet and bank balances, player profile, current-server contacts, work shortcut, and a city-services directory. Open it with the on-screen PHONE button or press P on PC.
 - PC/Windows: WASD or arrow keys to drive, WASD to walk, Left Shift to sprint, F to enter/exit a nearby vehicle, E for world interaction prompts, V to request personal vehicle delivery, Space for handbrake, and L for headlights.
 - Mobile: on-foot movement uses the native touch joystick; vehicle driving shows dedicated left/right steering, accelerator, brake, and contextual enter/exit buttons. Keyboard/gamepad/touch input is detected automatically.
 - Player-owned vehicles, garage/shop, avatar customization, mobile steering and pedals, natural on-foot walking and sprinting, and camera.
