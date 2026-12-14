@@ -719,6 +719,29 @@ def audit_permanent_gui_bindings() -> Tuple[int, List[str]]:
 
 
 
+
+def audit_gta_style_control_parity() -> List[str]:
+    errors: List[str] = []
+    onfoot = (SRC_DIR / "StarterPlayer" / "StarterPlayerScripts" / "OnFootController.client.luau").read_text(encoding="utf-8")
+    cross = (SRC_DIR / "StarterPlayer" / "StarterPlayerScripts" / "CrossPlatformController.client.luau").read_text(encoding="utf-8")
+    vehicle = (SRC_DIR / "StarterPlayer" / "StarterPlayerScripts" / "VehicleClientController.client.luau").read_text(encoding="utf-8")
+    readme = (ROOT_DIR / "README.md").read_text(encoding="utf-8")
+    if "Enum.KeyCode.F, Enum.KeyCode.ButtonY" not in onfoot:
+        errors.append("On-foot vehicle entry must use F on PC and retain gamepad entry")
+    if "input.KeyCode == Enum.KeyCode.F and isPlayerSeated()" not in cross:
+        errors.append("PC F key must exit a vehicle while seated")
+    if "Enum.KeyCode.E" in onfoot:
+        errors.append("E must remain available for ProximityPrompt/world interactions")
+    for required in ("Enum.KeyCode.W", "Enum.KeyCode.A", "Enum.KeyCode.S", "Enum.KeyCode.D", "Enum.KeyCode.Space", "Enum.KeyCode.L"):
+        if required not in vehicle:
+            errors.append(f"Vehicle PC control mapping is missing: {required}")
+    for required in ("F to enter/exit", "E for world interaction", "native touch joystick", "accelerator, brake"):
+        if required.lower() not in readme.lower():
+            errors.append(f"README control guide is missing: {required}")
+    return errors
+
+
+
 def audit_vehicle_damage_security() -> List[str]:
     errors: List[str] = []
     vehicle = (SRC_DIR / "ServerScriptService" / "VehicleService.script.luau").read_text(encoding="utf-8")
@@ -815,6 +838,7 @@ def main() -> int:
     fuel_errors = audit_vehicle_fuel_rp()
     avatar_clothing_errors = audit_real_avatar_clothing()
     vehicle_persistence_errors = audit_vehicle_economy_persistence()
+    control_parity_errors = audit_gta_style_control_parity()
 
     print("-" * 72)
     print(f"  Total Luau Scripts Verified : {len(all_luau_files)}")
@@ -823,6 +847,13 @@ def main() -> int:
     print(f"  Cross-Script Remote Calls   : {len(referenced_remotes)}")
     print(f"  Verified Roblox Enum.* Refs : {total_enum_refs} (Invalid: {len(invalid_enums)})")
     print(f"  Permanent GUI Builders      : {permanent_gui_count} (Runtime GUI creation errors: {len(gui_errors)})")
+
+    if control_parity_errors:
+        for error in control_parity_errors:
+            print(f"  [FAIL] {error}")
+        return 1
+    else:
+        print("  [PASS] GTA-style PC vehicle entry/exit and cross-platform control guide are present.")
 
     if progression_source_errors:
         for error in progression_source_errors:
