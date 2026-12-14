@@ -102234,13 +102234,15 @@ local ServerEvents, RemoteEvents = ensureEvents()
 --------------------------------------------------------------------------------
 -- CONSTANTS & GRID CONFIG
 --------------------------------------------------------------------------------
-local BLOCK_SIZE = 180 -- spacious 180-stud NYC blocks so buildings, plazas, and 4-lane avenues never overlap!
-local ROAD_WIDTH = 38 -- 4-lane NYC avenues
-local SIDEWALK_WIDTH = 10 -- bluestone sidewalk
-local GRID_RADIUS = 4 -- -4..4 = 9x9 (81) full city blocks (1,800 x 1,800 studs of dense Manhattan + Harbor!)
+local BLOCK_SIZE = 180 -- city block spacing; keeps the existing playable city footprint intact.
+local ROAD_WIDTH = 28 -- secondary streets: two lanes, with room left for sidewalks and frontage.
+local MAJOR_ROAD_WIDTH = 42 -- Grand Central Avenue remains the wider multi-lane city artery.
+local SIDEWALK_WIDTH = 10 -- bluestone sidewalk.
+local GRID_RADIUS = 4 -- 9x9 blocks; retain the existing city footprint and landmarks.
 
 Workspace:SetAttribute("RancakaraCityBlockSize", BLOCK_SIZE)
 Workspace:SetAttribute("RancakaraCityRoadWidth", ROAD_WIDTH)
+Workspace:SetAttribute("RancakaraCityMajorRoadWidth", MAJOR_ROAD_WIDTH)
 Workspace:SetAttribute("RancakaraCityGridRadius", GRID_RADIUS)
 
 local existingPreview = Workspace:FindFirstChild("RancakaraCity_EditPreview")
@@ -103606,12 +103608,12 @@ local function buildRancakaraCity()
 	-- Road Y = 0.0, Size Y = 0.32 -> top Y = 0.16
 	-- LaneDash Y = 0.21, Size Y = 0.08 -> top Y = 0.25 (strictly above Road top Y = 0.16!)
 	local gridExtent = (GRID_RADIUS + 1) * BLOCK_SIZE
-	local grandAve = makePart(RoadsFolder, "GrandCentralAveNS", Vector3.new(ROAD_WIDTH, 0.32, gridExtent * 2), CFrame.new(0, 0.0, 0), Color3.fromRGB(26, 30, 38), Enum.Material.Asphalt, true)
+	local grandAve = makePart(RoadsFolder, "GrandCentralAveNS", Vector3.new(MAJOR_ROAD_WIDTH, 0.32, gridExtent * 2), CFrame.new(0, 0.0, 0), Color3.fromRGB(26, 30, 38), Enum.Material.Asphalt, true)
 	grandAve.Reflectance = 0.14
 	for z = -gridExtent + 20, gridExtent - 20, 28 do
 		makePart(RoadsFolder, "GrandAveDashNS", Vector3.new(0.8, 0.08, 12), CFrame.new(0, 0.21, z), Color3.fromRGB(235, 190, 50), Enum.Material.SmoothPlastic, true)
-		makePart(RoadsFolder, "GrandAveWhiteLaneW", Vector3.new(0.45, 0.08, 9), CFrame.new(-ROAD_WIDTH * 0.25, 0.21, z), Color3.fromRGB(215, 222, 235), Enum.Material.SmoothPlastic, true)
-		makePart(RoadsFolder, "GrandAveWhiteLaneE", Vector3.new(0.45, 0.08, 9), CFrame.new(ROAD_WIDTH * 0.25, 0.21, z), Color3.fromRGB(215, 222, 235), Enum.Material.SmoothPlastic, true)
+		makePart(RoadsFolder, "GrandAveWhiteLaneW", Vector3.new(0.45, 0.08, 9), CFrame.new(-MAJOR_ROAD_WIDTH * 0.25, 0.21, z), Color3.fromRGB(215, 222, 235), Enum.Material.SmoothPlastic, true)
+		makePart(RoadsFolder, "GrandAveWhiteLaneE", Vector3.new(0.45, 0.08, 9), CFrame.new(MAJOR_ROAD_WIDTH * 0.25, 0.21, z), Color3.fromRGB(215, 222, 235), Enum.Material.SmoothPlastic, true)
 	end
 
 	-- Steaming NYC Manholes along Grand Central Avenue
