@@ -4,6 +4,7 @@
 -- Uses existing replicated player attributes and the existing Jobs UI; no client-side economy writes.
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
