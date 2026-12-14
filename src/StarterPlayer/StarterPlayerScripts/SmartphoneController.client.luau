@@ -204,6 +204,7 @@ local function makeAction(textValue: string, y: number, callback: () -> (), acce
 end
 
 local function showEmergencyPage()
+	local dispatchReady = player:GetAttribute("Role") == "Paramedic" and player:GetAttribute("JobActive") == true and player:GetAttribute("JobStage") == 0
 	currentPage = "Emergency"
 	clearContent()
 	makePageTitle("Emergency Services", "Request help or respond to a city emergency.")
@@ -288,11 +289,12 @@ local function showEmergencyPage()
 				TextColor3 = COLORS.navy,
 				TextSize = 10,
 				Font = Enum.Font.GothamBold,
-				Active = call.Status == "Open" or assigned,
-				AutoButtonColor = call.Status == "Open" or assigned,
+				Active = dispatchReady and (call.Status == "Open" or assigned),
+				AutoButtonColor = dispatchReady and (call.Status == "Open" or assigned),
 			}, card) :: TextButton
 			corner(action, 8)
 			action.Activated:Connect(function()
+				if not dispatchReady then return end
 				if assigned then
 					EmergencyDispatchAction:FireServer("Arrive", call.Id)
 				elseif call.Status == "Open" then
