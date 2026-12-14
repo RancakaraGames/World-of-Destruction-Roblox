@@ -477,15 +477,18 @@ def audit_profile_initialization() -> List[str]:
 
 
 def audit_city_rp_vehicle_presentation() -> List[str]:
-    """Keep player-facing vehicle catalog copy aligned with city roleplay."""
+    """Check only player-facing labels, not compatibility aliases or internal identifiers."""
     errors: List[str] = []
     garage = (SRC_DIR / "ServerScriptService" / "GarageAndShopService.script.luau").read_text(encoding="utf-8")
     catalog = (SRC_DIR / "ReplicatedStorage" / "Shared" / "VehicleCatalog.luau").read_text(encoding="utf-8")
     shop = (SRC_DIR / "StarterGui" / "SpeedShopUI.client.luau").read_text(encoding="utf-8")
+    legacy_terms = ("HELLFIRE", "RAMMER", "CRUSHER", "GOLIATH DOZER", "DEMOLITION", "CHAOS MAGNET", "DESTRUCTION")
+    visible_value = re.compile(r'\\b(?:DisplayName|Tagline|Category|name|tier)\\s*=\\s*"([^"]+)"')
     for label, source in (("garage catalog", garage), ("shared vehicle catalog", catalog), ("shop UI", shop)):
-        for legacy in ("HELLFIRE", "RAMMER", "CRUSHER", "GOLIATH DOZER", "DEMOLITION SIEGE", "CHAOS MAGNET"):
-            if legacy.lower() in source.lower():
-                errors.append(f"{label} still exposes legacy vehicle wording: {legacy}")
+        for value in visible_value.findall(source):
+            for legacy in legacy_terms:
+                if legacy.lower() in value.lower():
+                    errors.append(f"{label} exposes legacy player-facing wording: {value}")
     for required in ("SPARK COMPACT", "CRUISER V8 SEDAN", "APEX SPORT GT", "RANCH UTILITY PICKUP", "TITAN XL 6X6", "GOLIATH WORK VEHICLE"):
         if required not in garage or required not in catalog:
             errors.append(f"City RP vehicle display name is inconsistent or missing: {required}")

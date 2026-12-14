@@ -179,8 +179,8 @@ VehicleCatalog.Archetypes = {
 
 	Muscle = {
 		Id = "Muscle",
-		DisplayName = "HELLFIRE GT",
-		Tagline = "High-torque drift machine with supercharger blower",
+		DisplayName = "APEX SPORT GT",
+		Tagline = "Performance coupe with supercharger and responsive handling",
 		Category = "Muscle",
 		UnlockCost = 650,
 		CoinReward = 24,
