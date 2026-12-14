@@ -473,7 +473,7 @@ def audit_real_avatar_clothing() -> List[str]:
     for preset_id in ("PoliceDuty", "ParamedicDuty", "MechanicDuty", "DeliveryDuty"):
         if f'Id = "{preset_id}"' not in catalog:
             errors.append(f"Role-specific wardrobe preset is missing: {preset_id}")
-    if "for i in range(1,13):" not in (ROOT / "tools" / "build_rbxlx.py").read_text(encoding="utf-8"):
+    if "for i in range(1,13):" not in (ROOT_DIR / "tools" / "build_rbxlx.py").read_text(encoding="utf-8"):
         errors.append("Permanent wardrobe GUI does not have enough item cards for the expanded catalog")
     if "for i=1,12 do" not in (SRC_DIR / "StarterGui" / "CharacterCreatorAndWardrobeUI.client.luau").read_text(encoding="utf-8"):
         errors.append("Wardrobe client does not bind all permanent item cards")
