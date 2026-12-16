@@ -1,0 +1,64 @@
+name: Build Rustudio binary place
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "RancakaraCityRP.rbxlx"
+      - ".github/workflows/build-rustudio-binary.yml"
+permissions:
+  contents: read
+jobs:
+  convert-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout game project
+        uses: actions/checkout@v4
+      - name: Checkout rbx-dom converter
+        uses: actions/checkout@v4
+        with:
+          repository: Do-Big-Studios/rbx-dom
+          ref: b11cb6b507213ff8766f33c2ee7bfb2462b1bee8
+          path: rbx-dom
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Convert XML place to binary RBXL
+        run: |
+          cargo run --release --manifest-path rbx-dom/rbx_util/Cargo.toml -- convert RancakaraCityRP.rbxlx RancakaraCityRP-Rustudio.rbxl
+      - name: Verify binary signature and round-trip decode
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import struct
+          p = Path("RancakaraCityRP-Rustudio.rbxl")
+          data = p.read_bytes()
+          signature = bytes.fromhex("3c726f626c6f782189ff0d0a1a0a")
+          if not data.startswith(signature):
+              raise SystemExit("Output does not have the Roblox binary place signature")
+          if len(data) <= 16:
+              raise SystemExit("Binary place output is unexpectedly small")
+          print(f"Binary signature verified; size={len(data)} bytes")
+          PY
+          cargo run --release --manifest-path rbx-dom/rbx_util/Cargo.toml -- convert RancakaraCityRP-Rustudio.rbxl roundtrip.rbxlx
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          original = ET.parse("RancakaraCityRP.rbxlx").getroot()
+          roundtrip = ET.parse("roundtrip.rbxlx").getroot()
+          def item_count(root):
+              return sum(1 for node in root.iter() if node.tag == "Item")
+          a, b = item_count(original), item_count(roundtrip)
+          if a != b:
+              raise SystemExit(f"Instance count changed during binary round-trip: {a} -> {b}")
+          if b < 1:
+              raise SystemExit("Round-trip place contains no instances")
+          print(f"Round-trip XML decoded; instance count preserved: {a}")
+          print(f"Binary file size: {Path('RancakaraCityRP-Rustudio.rbxl').stat().st_size} bytes")
+          PY
+      - name: Upload binary place
+        uses: actions/upload-artifact@v4
+        with:
+          name: RancakaraCityRP-Rustudio-BINARY
+          path: RancakaraCityRP-Rustudio.rbxl
+          if-no-files-found: error
+          retention-days: 14
