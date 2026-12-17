@@ -22,6 +22,19 @@ jobs:
           path: rbx-dom
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
+      - name: Repair incorrectly typed numeric UI properties
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("RancakaraCityRP.rbxlx")
+          data = p.read_text(encoding="utf-8")
+          names = r"BackgroundTransparency|TextTransparency|TextStrokeTransparency|ImageTransparency"
+          pattern = rf'<bool name="({names})">([-+]?(?:\\d+(?:\\.\\d*)?|\\.\\d+))</bool>'
+          fixed, count = re.subn(pattern, r'<float name="\\1">\\2</float>', data)
+          p.write_text(fixed, encoding="utf-8")
+          print(f"Corrected {count} numeric transparency properties")
+          PY
       - name: Convert XML place to binary RBXL
         run: |
           cargo run --release --manifest-path rbx-dom/rbx_util/Cargo.toml -- convert RancakaraCityRP.rbxlx RancakaraCityRP-Rustudio.rbxl
