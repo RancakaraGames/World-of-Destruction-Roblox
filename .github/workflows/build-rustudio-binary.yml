@@ -29,8 +29,7 @@ jobs:
           import re
           p = Path("RancakaraCityRP.rbxlx")
           data = p.read_text(encoding="utf-8")
-          # Some inserted UI blocks contain literal backslash-n / backslash-t
-          # between XML tags. Normalize only inter-tag gaps, never script/text values.
+          # Normalize escaped newline/tab markers only in gaps between XML tags.
           data, whitespace_count = re.subn(
               r'(?<=>)(?:\\\\[nt])+(?=<)',
               lambda m: m.group(0).replace(r"\\n", "\n").replace(r"\\t", "\t"),
