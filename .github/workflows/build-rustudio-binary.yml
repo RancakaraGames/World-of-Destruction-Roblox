@@ -30,8 +30,8 @@ jobs:
           p = Path("RancakaraCityRP.rbxlx")
           data = p.read_text(encoding="utf-8")
           names = r"BackgroundTransparency|TextTransparency|TextStrokeTransparency|ImageTransparency"
-          pattern = rf'<bool name="({names})">([-+]?(?:\d+(?:\.\d*)?|\.\d+))</bool>'
-          fixed, count = re.subn(pattern, r'<float name="\1">\2</float>', data)
+          pattern = rf'<bool name="({names})">(true|false|[-+]?(?:\d+(?:\.\d*)?|\.\d+))</bool>'
+          fixed, count = re.subn(pattern, lambda m: f'<float name="{m.group(1)}">{1 if m.group(2) == "true" else 0 if m.group(2) == "false" else m.group(2)}</float>', data)
           p.write_text(fixed, encoding="utf-8")
           print(f"Corrected {count} numeric transparency properties")
           PY
