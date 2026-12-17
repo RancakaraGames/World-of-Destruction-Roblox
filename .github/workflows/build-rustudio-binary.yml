@@ -22,17 +22,25 @@ jobs:
           path: rbx-dom
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
-      - name: Repair incorrectly typed numeric UI properties
+      - name: Repair malformed XML whitespace and numeric UI properties
         run: |
           python - <<'PY'
           from pathlib import Path
           import re
           p = Path("RancakaraCityRP.rbxlx")
           data = p.read_text(encoding="utf-8")
+          # Some inserted UI blocks contain literal backslash-n / backslash-t
+          # between XML tags. Normalize only inter-tag gaps, never script/text values.
+          data, whitespace_count = re.subn(
+              r'(?<=>)(?:\\\\[nt])+(?=<)',
+              lambda m: m.group(0).replace(r"\\n", "\n").replace(r"\\t", "\t"),
+              data,
+          )
           names = r"BackgroundTransparency|TextTransparency|TextStrokeTransparency|ImageTransparency"
-          pattern = rf'<bool name="({names})">(true|false|[-+]?(?:\d+(?:\.\d*)?|\.\d+))</bool>'
+          pattern = rf'<bool name="({names})">(true|false|[-+]?(?:\\d+(?:\\.\\d*)?|\\.\\d+))</bool>'
           fixed, count = re.subn(pattern, lambda m: f'<float name="{m.group(1)}">{1 if m.group(2) == "true" else 0 if m.group(2) == "false" else m.group(2)}</float>', data)
           p.write_text(fixed, encoding="utf-8")
+          print(f"Normalized {whitespace_count} escaped inter-tag whitespace sequences")
           print(f"Corrected {count} numeric transparency properties")
           PY
       - name: Convert XML place to binary RBXL
@@ -42,7 +50,6 @@ jobs:
         run: |
           python - <<'PY'
           from pathlib import Path
-          import struct
           p = Path("RancakaraCityRP-Rustudio.rbxl")
           data = p.read_bytes()
           signature = bytes.fromhex("3c726f626c6f782189ff0d0a1a0a")
