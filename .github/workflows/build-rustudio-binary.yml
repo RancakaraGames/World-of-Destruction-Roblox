@@ -32,7 +32,7 @@ jobs:
           # Normalize escaped newline/tab markers only in gaps between XML tags.
           data, whitespace_count = re.subn(
               r'(?<=>)(?:\\[nt])+(?=<)',
-              lambda m: m.group(0).replace(r"\n", "\n").replace(r"\t", "\t"),
+              lambda m: "",
               data,
           )
           names = r"BackgroundTransparency|TextTransparency|TextStrokeTransparency|ImageTransparency"
